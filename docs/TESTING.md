@@ -57,6 +57,7 @@ folder. It is `ValEngine.exe --test <folder> <fps> <menu> [map]` underneath. The
 | `VAL_BOTS_RELOAD` | the bots stay at this second of the reload |
 | `VAL_AGENT` | every bot is this agent |
 | `VAL_EYE` | fixed study camera: `x y z yaw tilt`; or in front of the first bot: `bot <distance> <degrees to its side>` |
+| `VAL_TOUR` | how many views of the map to save (`q0`, `q1`…), from places one walks to and always the same ones, with where each was in `tour.txt`. With `VAL_VIEW=12` the scenery is drawn with our own formula instead of the programs of the game: comparing both tours shows what a program changed |
 | `VAL_TAB`, `VAL_SUBTAB`, `VAL_COLLECTION` | page of the menu, from 0; tab inside it; weapon, `Knife` or `Agent` to open in the Collection (page 1), or `Vandal/<file of a skin>` |
 | `VAL_RESOLUTION`, `VAL_TRUE_STRETCH`, `VAL_RENDER_SCALE` | `1440 1080`; `1` stretches the world too; in %. With a resolution, `VAL_CLICKS` is in its pixels |
 | `VAL_SHOP`, `VAL_FULLSCREEN`, `VAL_CROSSHAIR`, `VAL_TOGGLE`, `VAL_VOLUME`, `VAL_BLOOD`, `VAL_VOICES`, `VAL_TRACERS`, `VAL_BLOOM`, `VAL_NOFX` | interface, sound and image |

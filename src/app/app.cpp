@@ -19,9 +19,15 @@ static Refresher& refresherOf(Program& p, const std::filesystem::path& data) {
     return *p.refresher;
 }
 
+static MapReads& mapReadsOf(Program& p, const std::filesystem::path& data) {
+    if (!p.mapReads) p.mapReads = std::make_unique<MapReads>(data);
+    return *p.mapReads;
+}
+
 App::App(Options o, Program& p)
     : options(std::move(o)), test(options.test), program(p), renderer(p.renderer), dataFolder(std::filesystem::path(options.map).parent_path()),
-      reader(dataFolder), extractor(extractorOf(p, dataFolder)), extraction(p.extraction), extracting(p.extracting), refresher(refresherOf(p, dataFolder)), knifeReader(dataFolder, L"knife.log"),
+      reader(dataFolder), extractor(extractorOf(p, dataFolder)), extraction(p.extraction), extracting(p.extracting), refresher(refresherOf(p, dataFolder)), mapReads(mapReadsOf(p, dataFolder)),
+      knifeReader(dataFolder, L"knife.log"),
       impactsFile(dataFolder / L"Impacts.fx"), impactsReader(dataFolder, L"impacts.log"), spikeFile(dataFolder / L"Spike.spike"), spikeReader(dataFolder, L"spike.log"),
       abilitiesReader(dataFolder, L"abilities.log"),
       surfacesFolder(dataFolder / L"surfaces"), surfacesReader(dataFolder, L"surfaces.log"),
@@ -59,6 +65,7 @@ int App::run(HINSTANCE instance) {
     showScreen();
     if (isCurrent(hudFile, HudArt::kVersion)) loadHud();
     buildLevel(level, options.map);
+    mapReads.enter(level.name);
     if (!setup()) {
         close();
         return 0;
@@ -156,7 +163,7 @@ bool App::loadLevel() {
         std::string error;
         const bool isRead = loadLevelFile(level, error);
         loadingDone = loadingDone + .4f;
-        if (!isRead || !scene.init(renderer, level.map, error)) {
+        if (!isRead || !scene.init(renderer, level.map, error, &level.air)) {
             level.hasMap = false;
             if (test.on) std::ofstream(test.folder / L"measurement.txt") << "ERROR " << error << '\n';
             message(error, "Map not loaded", MB_ICONERROR);
@@ -164,8 +171,12 @@ bool App::loadLevel() {
         }
         if (level.hasMap) {
             startFromMap(level);
+            ambience.open(std::filesystem::path(level.file).replace_extension(L".amb").wstring());
             findWays();
             parts.init(level.map);
+            portals.init(level.map);
+            mapUse.init(&level.map, &parts);
+            bots.uses = &mapUse;
             placeParts();
         }
         dropDrawnMap();
@@ -201,11 +212,18 @@ bool App::startRhythm() {
     return true;
 }
 
-// Walking the whole map takes a moment: it goes on behind, over a copy, since the pieces of the map move meanwhile.
+// Walking the whole map takes a moment: it goes on behind, over a copy, since the pieces of the map move meanwhile. In it every door is open
+// and nothing that breaks is there: who gets to one opens it or breaks it (MapUse).
 void App::findWays() {
-    ways = std::async(std::launch::async, [world = level.world(), start = level.start.pos]() -> std::shared_ptr<const Ways> {
+    World world = level.world();
+    for (size_t k = 0; k < level.map.parts.size(); k++) {
+        const PartCpu& p = level.map.parts[k];
+        world.movePart(int(k), p.opens, p.turns != 0 || (dot(p.opens, p.opens) <= 0 && p.life > 0));
+    }
+    ways = std::async(std::launch::async, [world = std::move(world), start = level.start.pos, aids = WayAids{level.map.portals, level.map.ropes}]()
+        -> std::shared_ptr<const Ways> {
         auto r = std::make_shared<Ways>();
-        r->find(world, {start});
+        r->find(world, {start}, aids);
         return r;
     }).share();
 }
@@ -338,6 +356,9 @@ bool App::frame() {
     if (isPlaying && (drill || !ui.shopOpen)) narrate();
     if (test.on) testSequence();
     updateChat();
+    followParts();
+    ambience.update(sound, hasSound && level.hasMap && !level.isBackdrop && !level.isMenu && !editor, camera.eye,
+        [this](const Vec3& from) { return sideOf(from, camera.eye); }, time, dt);
     sound.update(test.on ? test.volume : settings.volume);
     menuSounds();
     if (test.on) testSound();
@@ -367,6 +388,7 @@ bool App::frame() {
     if (test.on) {
         testMatch();
         testStrip();
+        testTour();
         testFinish();
     }
     if (renderer.present(settings.vsync > 0)) return true;

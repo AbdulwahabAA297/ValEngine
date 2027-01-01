@@ -23,6 +23,7 @@ GameReader::~GameReader() { stop(); }
 void GameReader::stop() {
     if (process_) {
         TerminateProcess(process_, 1);
+        WaitForSingleObject(process_, 2000);  // until then it holds its files
         CloseHandle(process_);
         process_ = nullptr;
     }

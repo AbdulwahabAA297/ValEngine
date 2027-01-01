@@ -34,7 +34,7 @@ struct Settings {
     float loopKills = 0;  // 1: the kills of the round go from 1 to 5, the ace, and start again
     float endlessAbilities = 0;  // 1: using an ability does not spend it
     float leftHanded = 0;  // the hand that holds the weapons: 0 the right one, 1 the left one
-    float autoEquip = 1;  // which weapon comes back after the spike or an ability: 0 the most recent one, 1 the strongest
+    float autoEquip = 0;  // which weapon comes back after the spike or an ability: 0 the most recent one (as the game comes, on PC), 1 the strongest
     float botsArmor = 1, botsShoot = 1, botsHitboxes = 0;
     float narration = 1;  // the announcer and the agents speak
     float killBanner = 1, skull = 1;

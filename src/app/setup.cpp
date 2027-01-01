@@ -6,15 +6,19 @@
 #include <cstring>
 #include <imgui_impl_dx11.h>
 
-Setup::Setup(const std::filesystem::path& data) : data_(data) {
+Setup::Setup(const std::filesystem::path& data, bool ascentComes) : data_(data) {
     const auto add = [&](const char* name, std::vector<std::string> args, int parts = 1) {
         const std::wstring log = L"setup" + std::to_wstring(jobs.size() + 1) + L".log";
         jobs.push_back({name, "", std::move(args), parts, 0, Waiting, std::make_unique<GameReader>(data, log.c_str())});
     };
     const auto file = [&](const char* name) { return textOf(data / name); };
     if (!App::isCurrent(data / "Game.hud", HudArt::kVersion)) add("Interface", {"hud", file("Game.hud")});
-    if (!App::isCurrent(data / "Ascent.map", kMapVersion)) add("Ascent", {"map", "Ascent", file("Ascent.map")});
-    if (!App::isCurrent(data / "Sky.map", kMapVersion)) add("Sky", {"sky", file("Sky.map")});
+    // one that can still be read is read again while playing, if it is old (Refresher)
+    const auto opens = [&](const char* name) {
+        return std::any_of(std::begin(kMapVersions), std::end(kMapVersions), [&](const char* v) { return App::isCurrent(data / name, v); });
+    };
+    if (!ascentComes && !opens("Ascent.map")) add("Ascent", {"map", "Ascent", file("Ascent.map")});
+    if (!opens("Sky.map")) add("Sky", {"sky", file("Sky.map")});
     std::error_code e;
     bool pictures = App::isCurrent(SkinPictures::file(data / "icons", App::kKnife), SkinPictures::kVersion);
     for (const auto& w : catalog()) pictures = pictures && App::isCurrent(SkinPictures::file(data / "icons", w.name), SkinPictures::kVersion);
@@ -180,7 +184,7 @@ bool App::setup() {
     if (options.map.empty() || (test.on && !test.setup)) return true;
     std::error_code e;
     std::filesystem::create_directories(dataFolder, e);
-    Setup s(dataFolder);
+    Setup s(dataFolder, mapReads.of(L"Ascent") != MapReads::State::None && level.name != L"Ascent");
     if (!s.needed()) return true;
     const double start = now();
     double saved = start;

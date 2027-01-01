@@ -18,12 +18,15 @@
 #include "engine/render/scene.h"
 #include "engine/render/sign.h"
 #include "game/audio/narrator.h"
+#include "game/audio/ambience.h"
 #include "game/audio/surface_sounds.h"
 #include "game/bots/bot_renderer.h"
 #include "game/drills/drill.h"
 #include "game/modes/scoreboard.h"
 #include "game/maps/level.h"
 #include "game/maps/map_parts.h"
+#include "game/maps/portals.h"
+#include "game/maps/map_use.h"
 #include "game/maps/ways.h"
 #include "game/modes/game_mode.h"
 #include "game/settings/settings.h"
@@ -47,6 +50,7 @@
 #include <imgui.h>
 
 std::string mapTitle(const std::wstring& map);  // the name people know it by, and not the one of its file
+std::string mapName(const std::wstring& map);  // the same, as in a sentence
 
 class App {
 public:
@@ -148,6 +152,7 @@ private:
     Command testCommand();
     void simulate();
     void leaveFallZones();
+    void dieOfMap(const std::string& by);
     void playSteps(const MovementSettings& mov);  // after each step of the movement
     void placeCamera();
     float zoomedFov() const;
@@ -184,9 +189,25 @@ private:
     void resetParts();
     void placeParts();
     void stepParts();
-    void partSound(const std::string& name, const Vec3& at, bool stops);
+    Vec3 partHeardAt(int part) const;
+    void partSound(const std::string& name, int part, bool stops);
+    void followParts();
     void hitParts(const std::vector<Bullet>& bullets, const Damage& damage);
     void hudUse();
+    void drawUseAt(const Vec3& center, float unit, const std::string& what, bool ready);
+    int useKey() const;
+    SoundEvent* ropeSound(const std::string& name);
+    const Rope* ropeAtHand() const;
+    void ropeKey();
+    void stepRopes();
+    void stepPortals();
+    void lightPortals();
+    void showCrossings();
+    void portalSound(size_t which, const Vec3& at, bool own);
+    void endFall();
+    const Rope* ropeHeld = nullptr;
+    const char* ropeLoop = nullptr;  // the sound of going along it
+    float windSince = -1;  // seconds since falling into the void; -1: not falling
 
     // drawing.cpp
     void renderWorld(bool advance);  // advance: effects only move while playing
@@ -249,9 +270,11 @@ private:
 
     // menu/main_menu.cpp
     void playPage();
-    bool placeCard(const std::wstring& map, ImVec2 at, ImVec2 size, const std::string& title, const std::string& about, bool isChosen = false);
+    bool placeCard(const std::wstring& map, ImVec2 at, ImVec2 size, const std::string& title, const std::string& about, bool isChosen = false, bool isHere = true);
     void mapsPage();
     void mapDrills(const std::wstring& map, const std::string& title);
+    void addMap(const std::wstring& map, ImVec2 at, ImVec2 size);
+    bool updates(const std::wstring& map) const;
     enum class CardPress { None, Play, Share };
     CardPress drillCard(ImVec2 at, ImVec2 size, const SavedDrill& drill);
 
@@ -277,6 +300,7 @@ private:
     void collectionCard(ImVec2 at, ImVec2 size, const std::string& name);
     void collectionSquare(ImVec2 at, const std::string& weaponName, const Skin* look, bool isOpen, bool isWorn);
     void deleteAllSkins();
+    void deleteAllMaps();
 
     // menu/showcase.cpp: the skin being looked at
     void showSkin(const std::string& weaponName, const std::string& color, ImVec2 at, ImVec2 size);
@@ -321,6 +345,7 @@ private:
     void testSound();
     void testMatch();
     void testStrip();
+    void testTour();
     void testFinish();
 
     const Options options;
@@ -337,6 +362,8 @@ private:
     std::unique_ptr<GameMode> mode;
     Scene scene;
     MapParts parts;
+    Portals portals;
+    MapUse mapUse;  // of the bots
     Sign sign;
     Glass glass;
     std::unique_ptr<RhythmStage> rhythm;  // only in the rhythm room
@@ -352,14 +379,17 @@ private:
         double read = 0;
     };
     std::map<std::string, DrillList> drillLists;  // of each map, read again every second
-    std::vector<std::pair<std::wstring, std::string>> mapNames;  // the maps in the data folder and what they are called
+    std::vector<MapCard> mapCards;
     double mapsRead = 0;
+    int mapsEnded = 0;  // MapReads::ended, when they were looked for
     bool drillKeyDown = false;
     std::optional<std::pair<Player, float>> drillHome;  // where one starts in the map without a drill
     int drillStreak = 0;  // the last one seen
     Weapon weapon;
     std::string weaponError;
     HitSounds hitSounds;
+    std::vector<std::pair<int, size_t>> partsHeard;  // a part of the map and one of its sounds
+    Ambience ambience;  // before sound, which plays from its memory
     Sound sound;
     std::string soundError;
     bool hasSound = false;
@@ -374,6 +404,7 @@ private:
     Progress& extraction;
     int& extracting;
     Refresher& refresher;
+    MapReads& mapReads;
     int refreshFailures = 0;  // already told in the chat
     double extractionChecked = 0, readChecked = 0;
     std::map<std::string, std::vector<Skin>> skins;

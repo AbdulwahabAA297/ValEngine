@@ -119,7 +119,7 @@ void App::hudGame() {
         items[k] = {name, k < 2 ? capitals(name) : "MELEE", skin ? capitals(skin->name) : "", keyName(keys[0] ? keys[0] : keys[1])};
     }
     gameHud.drawInventory(items, hand);
-    if (parts.count()) hudUse();
+    hudUse();
     hudSpike();
     gameHud.drawKills();
 }
@@ -200,7 +200,7 @@ void App::hudTop() {
 void App::hudBoard() {
     const auto percent = [](int part, int all) { return std::to_string(all ? 100 * part / all : 0) + "%"; };
     const auto text = [](int n) { return std::to_string(n); };
-    GameHud::Board board{agentInUse, nameOf(agentInUse), level.name.empty() ? "" : "[ " + textOf(level.name) + " ]", alive, {}};
+    GameHud::Board board{agentInUse, nameOf(agentInUse), level.name.empty() ? "" : "[ " + mapName(level.name) + " ]", alive, {}};
     const Scoreboard& s = scoreboard;
     if (rhythm) {
         const RhythmStage::Standing r = rhythm->standing();

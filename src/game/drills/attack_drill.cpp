@@ -57,7 +57,7 @@ AttackDrill::AttackDrill(DrillPlan plan, const World& world, std::shared_ptr<con
     if (!plan_.spike) return;
     std::vector<Vec3> places;
     for (const DrillSpot& s : plan_.spots) places.push_back(s.pos);
-    routes_.find(world, plan_.spike->pos, places);
+    routes_.find(world, plan_.spike->pos, places, ways_.get());
 }
 
 DrillPlace AttackDrill::place(const DrillPlan& plan) {

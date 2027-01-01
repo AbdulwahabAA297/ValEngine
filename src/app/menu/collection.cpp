@@ -145,6 +145,8 @@ void App::collectionReading(ImVec2 at, float wide) {
         }
         at.y += size.y + 10;
         if (kit.button("DELETE SKINS READ", at, size, MenuKit::Look::Plain, !request.reading)) kit.ask("delete skins");
+        at.y += size.y + 10;
+        if (kit.button("DELETE MAPS READ", at, size, MenuKit::Look::Plain)) kit.ask("delete maps");
         const std::string text = !weaponNotice.empty() ? weaponNotice : extracting == 1
             ? std::to_string(extraction.doneCount) + " of " + std::to_string(extraction.total) + " skins are ready." + (extraction.failures ? " Some failed: see extraction.log in the data folder." : "")
             : extracting == 2 ? "The reading stopped. Read again to go on from where it was."
@@ -154,6 +156,9 @@ void App::collectionReading(ImVec2 at, float wide) {
     if (kit.confirm("delete skins", "DELETE THE SKINS READ",
         "Deletes the skins of all weapons and of the melee from this PC. Each one is read again when you equip it, and everything goes back to the standard look. Maps, bots, kill banners and your settings stay.", "DELETE"))
         deleteAllSkins();
+    if (kit.confirm("delete maps", "DELETE THE MAPS READ",
+        "Deletes the maps of the game from this PC. Ascent is read again by itself, and each of the others when you add it in Play. Your drills, skins and settings stay.", "DELETE"))
+        deleteAllMaps();
 }
 
 // A square of the list of skins: the weapon close by, tilted, with its grip in the middle.
@@ -204,6 +209,16 @@ void App::deleteAllSkins() {
     weaponNotice = std::to_string(gone) + " skins deleted." + (failed ? " " + std::to_string(failed) + " could not be deleted." : "");
     extracting = -1;
     extraction = {};
+}
+
+void App::deleteAllMaps() {
+    if (ChatJob& added = chatJobs["map"]; added.line) {
+        chat.change(added.line, ChatLog::Channel::System, "Stopped reading " + added.name, time, false);
+        added = {};
+    }
+    const auto [gone, failed] = mapReads.deleteAll(level.name);
+    weaponNotice = std::to_string(gone) + " maps deleted." + (mapReads.deletesLater() ? " The one you are in goes when you leave it." : "")
+        + (failed ? " " + std::to_string(failed) + " could not be deleted." : "");
 }
 
 void App::collectionSkins() {

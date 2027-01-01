@@ -26,7 +26,7 @@ namespace {
 
 void App::startChat() {
     chat.keepIn(test.on ? test.folder / L"chat.txt" : dataFolder / L"chat.log");
-    chat.say(Channel::System, "ValEngine " + options.version + " on " + textOf(level.name), time);
+    chat.say(Channel::System, "ValEngine " + options.version + " on " + mapName(level.name), time);
 }
 
 void App::chatDrill() {
@@ -105,6 +105,19 @@ void App::chatReaders() {
     follow("spike", readingSpike, spikeReader, "the spike");
     follow("abilities", readingAbilities, abilitiesReader, "the abilities");
     follow("skin", request.reading, reader, request.skinName.empty() ? "the " + request.weapon : request.skinName + " (" + request.weapon + ")");
+
+    // the maps added in the main menu
+    ChatJob& added = chatJobs["map"];
+    const std::string adding = mapReads.now().empty() ? "" : mapTitle(mapReads.now());
+    if (added.line && added.name != adding) {
+        std::string why;
+        for (const auto& [map, title] : gameMaps())
+            if (title == added.name) why = mapReads.failure(map);
+        chat.change(added.line, why.empty() ? Channel::System : Channel::Error, why.empty() ? "Ready: " + added.name + ", in " + minutes(time - added.since)
+            : "Could not read " + added.name + ": " + why, time, false);
+        added = {};
+    }
+    if (!adding.empty() && !added.line) added = {chat.say(Channel::System, "Reading " + adding + " from your VALORANT", time, true), time, adding};
 
     // what an update changed
     ChatJob& again = chatJobs["refresh"];

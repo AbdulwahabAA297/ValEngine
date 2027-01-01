@@ -56,6 +56,8 @@ static partial class KillBanners {
         && k.EndsWith(".uasset") && Brief(k).StartsWith("KillBannerData", StringComparison.OrdinalIgnoreCase)
         && !k.Contains("_Parent")).Select(k => "/Game" + k["ShooterGame/Content".Length..^7]).Order(StringComparer.Ordinal)];
 
+    public static bool Again;  // reads the drawings and the sounds that are already there too
+
     // All the banners and the list of which one each skin color uses. banners <data> [part of the name]
     public static int Everything(DefaultFileProvider game, string cache, string? filter) {
         var folder = Path.Combine(cache, "banners");
@@ -134,7 +136,8 @@ static partial class KillBanners {
                 return $"{l[1]}\tso\tKillBannerData_Base";
             } catch (Exception e) { return $"{l[1]}\tso\tKillBannerData_Base\tFAILED {e.Message}"; }
         }).ToList();
-        File.WriteAllLines(output, lines);
+        File.WriteAllLines(output + ".parcial", lines);
+        File.Move(output + ".parcial", output, true);
         Log.Step("Banner list ready",
             $"{lines.Count} cores, {lines.Count(l => l.Contains("KillBannerData_Base"))} with the common banner, {lines.Count(l => l.Contains("FAILED"))} failures");
     }

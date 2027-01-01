@@ -1,10 +1,12 @@
-// What goes on when the player leaves one place for another: the window, the video card, the interface and the reading of all the skins. Everything
-// else belongs to App, which is born and ends with each place.
+// What goes on when the player leaves one place for another: the window, the video card, the interface the reading of all the skins and the updates.
+// Everything else belongs to App, which is born and ends with each place.
 #pragma once
 #include "app/game_hud/hud_art.h"
+#include "app/refresher.h"
 #include "engine/audio/sound.h"
 #include "engine/render/renderer.h"
 #include "game/weapons/skins.h"
+#include "update/updater.h"
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -16,6 +18,10 @@ struct Program {
     Renderer renderer;
     std::shared_ptr<const HudPack> hud;  // the drawings of the interface
     std::unique_ptr<GameReader> extractor;
+    std::unique_ptr<Refresher> refresher;
+    std::unique_ptr<update::Updater> updater;  // null: not installed, as in the folder of the project
+    std::string notOpened;  // a new version that the launcher had to take back
+    bool restarted = false, pressed = false;  // for the update; pressed: by a test
     Progress extraction;
     int extracting = -1;  // -1 nothing, 0 reading, 1 finished, 2 failed
 

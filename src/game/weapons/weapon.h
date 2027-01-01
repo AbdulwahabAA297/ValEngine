@@ -33,6 +33,7 @@ public:
     void ask(Renderer& v, const std::string& name, const std::wstring& file, const std::wstring& skin);
     int receive(Sound& sound, std::string& error, bool waitFor = false);  // -1 nothing, 0 reading, 1 swapped, 2 failed
     void reset();
+    void forget(const std::string& name);  // its file is another one now: the next ask reads it again
     void refill(const std::string& name) { ammo_.erase(name); }  // refill: bought again, comes back with full ammo
 
     // Pulls out the one already loaded. instant: the short draw of a weapon that comes back by itself; it also counts for one that
@@ -49,6 +50,13 @@ public:
             putOut();
             startAction(drawing());
         }
+    }
+
+    // One frame out of the hand. The game keeps the moment of the next shot as an instant (FiringStateComponent, CanFire), and the
+    // scope that waits for it too: the bolt of the Operator goes on through a dash instead of standing still until it ends.
+    void rest(float dt) {
+        wait_ = std::max(0.f, wait_ - dt);
+        closes_ = std::max(0.f, closes_ - dt);
     }
 
     // leaves the hand: stops aiming, forgets the burst and silences what its actions were playing
@@ -459,7 +467,7 @@ private:
     HandsPose handsPose_;
     const Hands* fxHands_ = nullptr;  // whose effects are on
     std::shared_ptr<Item> item_;
-    std::vector<std::shared_ptr<Item>> stored_;
+    std::vector<std::shared_ptr<Item>> stored_, retired_;  // retired: forgotten, until the next one is in the hand
     std::future<std::shared_ptr<Item>> reading_;
     std::string requestedName_;
     std::wstring requestedFile_, requestedSkin_;

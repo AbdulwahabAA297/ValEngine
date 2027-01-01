@@ -215,7 +215,8 @@ sealed partial class Weapon {
     public void Catalog(string output) {
         var lines = Skins().Select(s => $"{s.Name}\t{s.Color}\t{s.Level}").ToList();
         lines.Sort(StringComparer.OrdinalIgnoreCase);
-        File.WriteAllLines(output, lines, new UTF8Encoding(false));
+        File.WriteAllLines(output + ".parcial", lines, new UTF8Encoding(false));
+        File.Move(output + ".parcial", output, true);
         Log.Step("Skin list ready", $"{lines.Count} options");
     }
 

@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cctype>
 #include <iterator>
-#include <shellapi.h>
 
 void App::say(MenuKit::Cue cue) {
     if (test.on) cuesSaid += std::to_string(int(cue)) + ' ';
@@ -84,8 +83,8 @@ void App::drawMenu() {
         subpage = wanted.subpage;
         shelf = wanted.shelf;
     } else if (kit.picked() >= 0) subpage[size_t(current)] = kit.picked();
-    if (const std::string now = reading(); !now.empty())
-        kit.art.text(HudArt::Regular, 9, {24, 1050}, "Still reading from your VALORANT: " + now, MenuKit::cream(.5f));
+    if (const std::string now = readingLine(); !now.empty())
+        kit.art.text(HudArt::Regular, 9, {24, 1050}, now, MenuKit::cream(.5f));
     kit.end();
 }
 
@@ -114,7 +113,7 @@ void App::matchSide() {
     if (!editor && kit.side("RESTART")) restartMatch();
     if (kit.side("CHANGE MODE")) go(L"Menu");
     if (kit.side("QUIT GAME")) kit.ask("quit");
-    if (updateReady() && (kit.side("UPDATE AND RESTART", MenuKit::Look::Green) || (test.update && elapsed() > 2))) openUpdate(level.name);
+    updateButton(true);
     kit.sideGap(18);
     if (kit.confirm("quit", "QUIT GAME", "Close ValEngine? Your settings and your weapons are saved.", "QUIT")) ui.quit = true;
 }
@@ -188,21 +187,4 @@ void App::skinTestRows() {
     kit.slider("Kills in the Match", q.total, 0, 40);
     kit.slider("Kills This Round", q.inRound, 0, 10);
     kit.endList();
-}
-
-bool App::updateReady() {
-    static double checked = -10;
-    static bool ready = false;
-    if (time - checked < 1) return ready;
-    checked = time;
-    std::error_code e;
-    const auto folder = options.exe.parent_path();
-    return ready = folder.filename() == L"play" && std::filesystem::exists(folder / L"next", e);
-}
-
-void App::openUpdate(const std::wstring& map) {
-    if (ui.quit || (ui.unattended && !test.update)) return;
-    const auto launcher = options.exe.parent_path().parent_path() / L"ValEngine.exe";
-    AllowSetForegroundWindow(ASFW_ANY);  // the new window comes to the front, as this one was
-    if (INT_PTR(ShellExecuteW(nullptr, L"open", launcher.c_str(), (L"\"" + map + L"\" wait").c_str(), nullptr, SW_SHOWNORMAL)) > 32) ui.quit = true;
 }

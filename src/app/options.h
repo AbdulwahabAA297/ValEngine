@@ -53,6 +53,8 @@ struct TestOptions {
     int tab = -1, subtab = 0;
     std::string collection;  // weapon to open in the Collection, or "Agent"
     bool toggle = false;
+    bool refresh = false;  // reads again what is of an older version
+    std::string updateFrom;  // where the new versions are, instead of GitHub: http://127.0.0.1:<port>
     bool update = false;  // presses the update button at 2 s
     double shotAt = 2.8;
     bool noEffects = false, download = false;

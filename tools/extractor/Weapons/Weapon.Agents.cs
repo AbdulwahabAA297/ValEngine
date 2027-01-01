@@ -13,15 +13,17 @@ using CUE4Parse.UE4.Objects.UObject;
 // always has on (the face of KAY/O).
 sealed partial class Weapon {
     // Every agent, or those with this part in the name, and the list the application shows.
-    public static int AgentBodies(DefaultFileProvider game, string data, string? filter) {
+    public static int AgentBodies(DefaultFileProvider game, string data, string? filter, bool whole = false) {
         var folder = Directory.CreateDirectory(Path.Combine(data, "agents")).FullName;
         var all = Agents(game);
         var failed = 0;
         // one at a time, and only those missing: the person may be playing meanwhile
-        foreach (var a in all.Where(a => filter == null || a.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))) {
+        foreach (var a in all.Where(a => Passes(a, filter, whole))) {
             var file = Path.Combine(folder, a.File + ".agent");
-            if (filter == null && Ready(file)) continue;
-            try { new Weapon(game, ofPerson: true).WriteAgent(a, file); } catch (Exception e) {
+            if (filter == null && Ready(file) && Versions.IsCurrent(file)) continue;
+            try { new Weapon(game, ofPerson: true).WriteAgent(a, file);
+                Versions.Done(file);
+            } catch (Exception e) {
                 failed++;
                 Log.Step("Notice", $"{a.Name} not read: {e.Message}");
             }

@@ -184,9 +184,14 @@ std::string App::reading() const {
     return all;
 }
 
+std::string App::readingLine() const {
+    const std::string all = reading(), again = refresher.news();
+    return !all.empty() ? "Still reading from your VALORANT: " + all : !again.empty() ? "Updating what comes from your VALORANT: " + again : "";
+}
+
 void App::drawReading() {
-    const std::string all = reading();
+    const std::string all = readingLine();
     if (all.empty()) return;
     const float u = ImGui::GetIO().DisplaySize.y / 1080;
-    hud::drawLeft(hud::Font::Text, {24 * u, 1080 * u - 24 * u}, 22 * u, hud::kPale, ("Still reading from your VALORANT: " + all).c_str());
+    hud::drawLeft(hud::Font::Text, {24 * u, 1080 * u - 24 * u}, 22 * u, hud::kPale, all.c_str());
 }

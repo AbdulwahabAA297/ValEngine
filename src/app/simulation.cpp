@@ -294,6 +294,8 @@ void App::updateWeapons() {
     if (hand != 2 && free)
         weapon.update(dt, buttons, state(weapon.ready() ? weapon.num().speed : settings.mov.weaponFactor), camera.eye, yaw, pitch,
             world, sound);
+    else
+        weapon.rest(dt);
     // the scope that has just opened or closed is of this same image: one frame late, the weapon came back with the view still zoomed
     if (!bots.fallen) camera.fovH = zoomedFov();
     // looking for the sun through a whole map is slow: again only after some steps

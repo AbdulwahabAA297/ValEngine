@@ -17,6 +17,7 @@ static class Icons {
                 var output = Path.Combine(folder, name + ".icons");
                 if (name == Behind) ReadWallpapers(game, output);
                 else Read(game, name, output);
+                Versions.Done(output);
             } catch (Exception e) {
                 Interlocked.Increment(ref failures);
                 Log.Step("FAILED to read the pictures of the skins", $"{name}: {e.Message}");

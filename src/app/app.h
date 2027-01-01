@@ -88,6 +88,9 @@ private:
     // Weapon or skin change. Empty color: standard look. take: puts it in the hand, or else only the look changes
     void use(const std::string& name, const std::string& color, bool take = true);
     void pollReaders();
+    void pollRefresher();  // what an update changed in the files read from the game
+    bool refreshes() const { return !test.on || test.refresh; }
+    std::string skinName(const Skin& skin) const { return "skins/" + textOf(skinFile(dataFolder, skin).filename()); }
     void pollWeapons();
     void changeHand();
     static constexpr const char* kKnife = "Knife";  // its data file and its line in the loadout
@@ -105,6 +108,7 @@ private:
     friend class Setup;
     bool setup();  // setup.cpp
     std::string reading() const;  // what is still being read; empty: nothing
+    std::string readingLine() const;  // the two things that may be going on, as the screen says them
     void drawReading();
     static bool isCurrent(const std::filesystem::path& file, const char* version = "TRAm");  // false for a file of another version
     static int slotOf(const std::string& name);
@@ -299,7 +303,10 @@ private:
     void tellOfDrills(const std::string& text) { drillNotice = text, drillNoticeAt = time; }
     bool drillNoticeShows() const { return !drillNotice.empty() && time - drillNoticeAt < 10; }
     void loadoutCard(ImVec2 at);
-    bool updateReady();  // tools/dev.ps1 publish left a new version in play/next
+    bool updateReady();  // a new version is in play/next: downloaded, or left there by tools/dev.ps1 publish
+    void startUpdater();
+    void pollUpdater();
+    void updateButton(bool isSide);  // in the main menu, or in the column of the Esc menu
     void openUpdate(const std::wstring& map);  // closes this one, puts the new version in and opens it
 
     // test_run.cpp: only with --test
@@ -365,6 +372,8 @@ private:
     GameReader& extractor;
     Progress& extraction;
     int& extracting;
+    Refresher& refresher;
+    int refreshFailures = 0;  // already told in the chat
     double extractionChecked = 0, readChecked = 0;
     std::map<std::string, std::vector<Skin>> skins;
     std::map<std::string, std::string> skinInUse;  // weapon -> path of the skin in use

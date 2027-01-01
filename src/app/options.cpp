@@ -72,6 +72,8 @@ namespace {
         t.collection = env("VAL_COLLECTION");
         t.toggle = !env("VAL_TOGGLE").empty();
         t.update = isOn("VAL_UPDATE");
+        t.updateFrom = env("VAL_UPDATE_FROM");
+        t.refresh = isOn("VAL_REFRESH");
         t.shotAt = number("VAL_SHOT", 2.8);
         t.noEffects = isOn("VAL_NOFX");
         t.download = isOn("VAL_DOWNLOAD");

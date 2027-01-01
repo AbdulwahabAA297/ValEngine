@@ -51,7 +51,7 @@ gh attestation verify <file.zip> --repo koalabrezo/ValEngine
 
 ## In the game
 
-B opens the buy menu, which changes the weapon, and Esc the menu with everything else: the match, the Collection, where the
+B opens the buy menu, which changes the weapon and lets you keep walking, and Esc the menu with everything else: the match, the Collection, where the
 skins are chosen, and the settings. The chat, on the left, says what is being read, how each round went and what went
 wrong; Enter opens it, with everything said so far, and the mouse wheel scrolls it. With "Show Chat" or
 "Show HUD" off no message comes up, but Enter still opens it. `data/chat.log` keeps all of it.

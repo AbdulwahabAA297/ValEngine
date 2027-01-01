@@ -44,8 +44,9 @@ void App::readKeys() {
     valid = clicked = {};
     for (size_t q = 0; q < kActionCount; q++) {
         for (int tc : settings.keys.t[q]) valid[q] = valid[q] || (tc && pressed[size_t(tc)]);
-        if (typing || ui.menuOpen || (ui.shopOpen && q != ActShop))
-            valid[q] = false;  // with the shop open only its key works: the other letters go to the search
+        // with the buy menu open the player still walks, as in the game; the mouse and the other keys are of the menu
+        const bool walks = q <= ActWalk || q == ActShop;
+        if (typing || ui.menuOpen || (ui.shopOpen && !walks)) valid[q] = false;
         clicked[q] = valid[q] && !wasValid[q];
     }
     wasValid = valid;

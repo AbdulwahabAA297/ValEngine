@@ -134,15 +134,14 @@ Deviation Recoil::kick() const {
         attached(l, t[2], t[3]) * curveValue(shown().lateral.empty() ? shown().vertical : shown().lateral, x)};
 }
 
-// The kick while aiming is smaller (AdsCameraPopTuning). The fraction applies to the whole shot, using the aim at the time of the
-// shot: when checked every frame, releasing the aim mid shot returned the full kick in a single frame.
+// Read from the code of the game: the view is the aim, the part of the recoil it follows and the whole kick, scoped or not. What
+// AdsCameraPopTuning says is how much of that kick the weapon goes along with while aiming, never the view.
 Deviation Recoil::rawCamera() const {
     const Deviation r = leftScope_ ? Deviation{} : recoilOf(active_), p = kick();
-    const auto& t = shown().size;
-    return {r.vertical * shown().follows[0] + p.vertical * (1 + (t[4] - 1) * shotAim_),
-        r.lateral * shown().follows[1] + p.lateral * (1 + (t[5] - 1) * shotAim_)};
+    return {r.vertical * shown().follows[0] + p.vertical, r.lateral * shown().follows[1] + p.lateral};
 }
 
+// Seen from the view: the weapon aims where the bullet goes.
 Deviation Recoil::rawWeapon() const {
     const Deviation r = leftScope_ ? Deviation{} : recoilOf(active_), p = kick();
     const auto& t = shown().size;

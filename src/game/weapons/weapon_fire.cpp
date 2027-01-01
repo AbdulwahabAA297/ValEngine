@@ -175,6 +175,7 @@ void Weapon::update(float dt, const WeaponButtons& b, ShotState state, const Vec
     tAction_ += dt;
     for (Splice& e : splice_) e.t += dt;
     tShot_ += dt;
+    const float armBefore = tArmShot_ > 0 ? tArmShot_ : -1;
     tArmShot_ += dt;
     tStep_ += dt;
     // The idle of a knife's pieces starts over each time it comes back on screen (bReinitializeOnBecomingRelevant): its first frame
@@ -226,6 +227,10 @@ void Weapon::update(float dt, const WeaponButtons& b, ShotState state, const Vec
                 }
         tSound_ = t;
     };
+    // what the hands do to the weapon after a shot: the bolt of the Operator, the lever of the Marshal, the pump of the Bucky
+    if (const Anim* shot = action_.empty() && tArmShot_ < 90 ? anim(armShot_, 0) : nullptr)
+        for (const auto& s : shot->sounds)
+            if (s.first > armBefore && s.first <= tArmShot_) sound.play(shot->owner->events[size_t(s.second)]);
     auto refill = [&](int q) {
         q = std::min({q, n.magazine - bullets, reserve});
         bullets += q;

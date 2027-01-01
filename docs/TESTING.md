@@ -14,13 +14,13 @@ powershell -ExecutionPolicy Bypass -File tools/dev.ps1 publish
 
 | | Played | Worked on |
 | --- | --- | --- |
-| Application | `play/`, opened by `Val Engine.exe` | `build/Release/` |
+| Application | `play/`, opened by the `ValEngine.exe` outside it | `build/Release/` |
 | Data | `data/` | `build/data/` |
 | Beatmaps | `beatmaps/` | `build/beatmaps/` |
 | Drills | `drills/` | `build/drills/` |
 
 The played copy may live in a folder of its own, with only what the game needs: `local/play-folder.txt` has its path in the first line.
-Then the left column is in that folder, `dev.ps1` publishes there, with `Val Engine.exe`, the key and the mappings, and the one of
+Then the left column is in that folder, `dev.ps1` publishes there, with that `ValEngine.exe`, the key and the mappings, and the one of
 the project opens that one. Without the file, everything is in the project. What the person makes (settings, drills, beatmaps, skins in
 use) only exists there: never delete it. Copies between the two take almost no space, and deleting on one side leaves the other as it is.
 

@@ -223,7 +223,7 @@ void App::playPage() {
     sub = std::clamp(sub, 0, 1);
     if (kit.button("QUIT GAME", {kSide, 988}, {220, 52})) kit.ask("quit");
     if (updateReady() && kit.bottom("UPDATE AND RESTART", 0, MenuKit::Look::Green)) openUpdate(level.name);
-    const std::string version = "Val Engine " + options.version;
+    const std::string version = "ValEngine " + options.version;
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, version).x, 1010}, version, MenuKit::cream(.5f));
     kit.subtabs({"MAPS", "MODES"}, sub);
     if (sub == 0) mapsPage();
@@ -236,5 +236,5 @@ void App::playPage() {
         }
     }
 
-    if (kit.confirm("quit", "QUIT GAME", "Close Val Engine? Your settings and your weapons are saved.", "QUIT")) ui.quit = true;
+    if (kit.confirm("quit", "QUIT GAME", "Close ValEngine? Your settings and your weapons are saved.", "QUIT")) ui.quit = true;
 }

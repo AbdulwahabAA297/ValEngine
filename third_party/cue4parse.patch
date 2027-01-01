@@ -34,7 +34,7 @@ index 6ab7516b..8d0d239a 100644
 -                // Not needed for resolving audio
 -                if (hirc.Type is EAKBKHircType.AudioBus or EAKBKHircType.ActorMixer)
 -                    continue;
-+                // Val Engine: AudioBus and ActorMixer are kept, because the volume of each sound depends on them.
++                // ValEngine: AudioBus and ActorMixer are kept, because the volume of each sound depends on them.
  
                  uint id = hirc.Data.Id;
                  if (_wwiseHierarchyTables.TryGetValue(id, out var existing))

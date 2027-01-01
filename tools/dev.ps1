@@ -63,7 +63,7 @@ function New-Package {
     [void](New-Item -ItemType Directory -Force "$folder\local")
     Copy-Item "$out\cmake\Release\ValEngine.exe" "$folder\play"
     Copy-Item "$root\VERSION" "$folder\play\version.txt"
-    Copy-Item "$out\cmake\Release\Val Engine.exe", "$root\.env.example", "$root\README.md", "$root\LICENSE", "$root\THIRD_PARTY.md" $folder
+    Copy-Item "$out\cmake\launcher\Release\ValEngine.exe", "$root\.env.example", "$root\README.md", "$root\LICENSE", "$root\THIRD_PARTY.md" $folder
     Copy-Item "$root\third_party\licenses" "$folder\licenses" -Recurse
     Set-Content "$folder\local\put the usmap here.txt" 'The type mappings go in this folder, as valorant.usmap. README.md says more, in "Play".' -Encoding ascii
     & "$PSScriptRoot\check_clean.ps1" $folder
@@ -144,7 +144,7 @@ function Update-Copy {
 
 # What opens the game, and the key and the mappings it reads VALORANT with.
 function Update-Launchers {
-    $files = @(Get-Item "$build\Release\Val Engine.exe", "$root\.env" -Force) + @(Get-ChildItem "$root\local\*.usmap")
+    $files = @(Get-Item "$build\launcher\Release\ValEngine.exe", "$root\.env" -Force) + @(Get-ChildItem "$root\local\*.usmap")
     foreach ($f in $files) {
         $to = if ($f.Extension -eq '.exe') { "$player\$($f.Name)" } else { $player + $f.FullName.Substring($root.Length) }
         if ((Test-Path $to) -and (Get-FileHash $to).Hash -eq (Get-FileHash $f.FullName).Hash) { continue }
@@ -226,7 +226,7 @@ switch ($Command) {
         $failed = $LASTEXITCODE
         if (!$failed) {
             Copy-Item "$root\VERSION" "$build\Release\version.txt" -Force
-            Copy-Item "$build\Release\Val Engine.exe" $root -Force
+            Copy-Item "$build\launcher\Release\ValEngine.exe" $root -Force
         }
         exit $failed
     }

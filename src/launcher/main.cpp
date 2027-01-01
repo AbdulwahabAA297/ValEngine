@@ -1,6 +1,6 @@
-// "Val Engine.exe", the only file the player opens. It opens the game from its own folder, "play", so that building and testing never
+// The ValEngine.exe the player opens. It opens the game, which has the same name, from its own folder, "play", so that building and testing never
 // touch the one being played. play/next is what tools/dev.ps1 publish left ready: it goes in here, when the game is not open.
-//   "Val Engine.exe" [map] [wait]     wait: the update button of the game, which is closing
+//   "ValEngine.exe" [map] [wait]     wait: the update button of the game, which is closing
 #include <windows.h>
 #include <shellapi.h>
 #include <filesystem>
@@ -66,7 +66,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     if (!fs::exists(game, e)) game = root / L"build" / L"Release" / L"ValEngine.exe";
     if (!fs::exists(game, e)) {
         MessageBoxW(nullptr, L"The rest of the game is not next to this file.\n\n"
-            L"Extract the whole .zip to a folder and open \"Val Engine\" from there.", L"Val Engine", MB_ICONINFORMATION);
+            L"Extract the whole .zip to a folder and open \"ValEngine\" from there.", L"ValEngine", MB_ICONINFORMATION);
         return 1;
     }
     std::wstring command = L"\"" + game.wstring() + L"\" --map \"" + (root / L"data" / (map + L".map")).wstring() + L"\"";
@@ -76,7 +76,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     AllowSetForegroundWindow(ASFW_ANY);  // the game comes to the front, as this one would
     if (!CreateProcessW(game.c_str(), command.data(), nullptr, nullptr, FALSE, 0, nullptr, root.c_str(), &si, &pi)) {
         const std::wstring text = L"Windows did not open the game (error " + std::to_wstring(GetLastError()) + L"):\n\n" + game.wstring();
-        MessageBoxW(nullptr, text.c_str(), L"Val Engine", MB_ICONERROR);
+        MessageBoxW(nullptr, text.c_str(), L"ValEngine", MB_ICONERROR);
         return 1;
     }
     CloseHandle(pi.hThread);

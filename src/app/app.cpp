@@ -369,7 +369,7 @@ bool App::frame() {
         testStrip();
         testFinish();
     }
-    if (renderer.present()) return true;
+    if (renderer.present(settings.vsync > 0)) return true;
     message(renderer.error(), "Video error", MB_ICONERROR);
     return false;
 }

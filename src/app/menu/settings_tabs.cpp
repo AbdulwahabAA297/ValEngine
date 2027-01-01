@@ -167,6 +167,7 @@ void App::videoPage() {
     int scale = int(settings.renderScale);
     if (kit.slider("Render Scale", scale, 50, 200, "Of the world only. Below 100: more FPS and less detail. Above it: smoother edges and fewer FPS.", nullptr, "%"))
         settings.renderScale = float(scale);
+    kit.onOff("VSync", settings.vsync, "Locks presentation to your monitor refresh rate to eliminate tearing and smooth frame pacing.");
     kit.section("LIMIT FPS");
     fps("Max FPS in Game", settings.gameFps);
     fps("Max FPS in Menus", settings.menuFps);

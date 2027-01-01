@@ -60,6 +60,7 @@ void App::editDrill(const std::filesystem::path& file) {
     bots.pilot = nullptr;
     drill.reset();
     editor = std::make_unique<DrillEditor>(plan, file);
+    editor->map = &level.map;
     changeMatch(&plan);
     // stays where the player was looking from
     editor->eye = test.hasCamera ? test.camera.eye : eye;
@@ -108,7 +109,7 @@ const DrillPlan* App::importDrill() {
         if (savePlan(importedDrill, newDrillFile(drillsFolder()))) {
             drillLists.clear();
             tellOfDrills("\"" + importedDrill.fullTitle() + "\" imported, in " + place + ", " + (importedDrill.defense ? "DEFENSE." : "ATTACK.")
-                + (std::filesystem::exists(dataFolder / (importedDrill.map + ".map"), e) ? "" : " It shows up when you have that map."));
+                + (std::filesystem::exists(dataFolder / (importedDrill.map + ".map"), e) ? "" : " Add that map to play it."));
             return &importedDrill;
         }
         why = "Could not save it in the drills folder.";

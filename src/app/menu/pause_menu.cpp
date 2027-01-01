@@ -107,7 +107,7 @@ void App::restartMatch() {
 
 // The column on the left: what is being played and the ways out of it.
 void App::matchSide() {
-    std::string title = drill || editor ? drillTitle : rhythm ? "Rhythm" : level.isSkinsRange ? "Skins range" : textOf(level.name);
+    std::string title = drill || editor ? drillTitle : rhythm ? "Rhythm" : level.isSkinsRange ? "Skins range" : mapName(level.name);
     for (char& c : title) c = char(std::toupper(static_cast<unsigned char>(c)));
     kit.sideTitle(editor ? "EDITING" : "PLAYING", title);
     if (!editor && kit.side("RESTART")) restartMatch();

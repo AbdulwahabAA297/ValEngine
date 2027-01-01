@@ -263,12 +263,12 @@ void App::pollAgents() {
         readingAgents = !agentsReader.check();
         pool.refresh();
     }
+    pool.wear(agentInUse);  // the body of the player is seen when it falls, with bots or without them
     if (!mode->hasBots(settings)) return;
     std::vector<int> used;
     for (const Bot& b : bots.list)
         if (b.exists) used.push_back(b.agent);
     pool.step(used, bots.rules.living, test.on && elapsed() < 1);  // a test starts with every agent ready
-    pool.wear(agentInUse);
     bots.agents = pool.bodies();
     for (int i = 0; i < int(bots.agents.size()); i++)
         if (const AgentBody* a = pool.at(i)) {
@@ -408,6 +408,11 @@ void App::pollReaders() {
         if (r == 1) skins.erase(kKnife);
         if (r == 1 && isCurrent(weaponFile(kKnife))) requestKnife();
     }
+    if (static double mapsChecked = 0; isTime(mapsChecked, time, .2)) {
+        // an old map opens wrong, and they are few: they do not wait for the skins
+        if (refreshes()) mapReads.renew();
+        mapReads.step();
+    }
     pollRefresher();
 }
 
@@ -427,7 +432,7 @@ void App::pollRefresher() {
     }
     first.push_back("hands/" + agentInUse + ".hands");
     for (const auto& w : catalog()) addSkin(w.name);
-    refresher.step(first, request.reading || extracting == 0 || readingSpike || readingAbilities || !reading().empty());
+    refresher.step(first, request.reading || extracting == 0 || mapReads.isReading() || readingSpike || readingAbilities || !reading().empty());
 
     // in the hand, they change while the menu is open, never in the middle of a fight; the rest, when the next place opens
     if (playing() || request.reading || refresher.fresh.empty()) return;

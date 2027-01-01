@@ -19,7 +19,6 @@ configure_file(src/engine/core/data_versions_text.h.in generated/data_versions_t
 
 # Rules without video or sound: everything here is tested without opening a window.
 add_library(val_rules STATIC
-  src/engine/assets/puddles.cpp
   src/engine/core/data_versions.cpp
   src/engine/core/safe_file.cpp
   src/engine/physics/collision.cpp
@@ -38,6 +37,9 @@ add_library(val_rules STATIC
   src/game/drills/spike_routes.cpp
   src/game/drills/walker.cpp
   src/game/maps/map_parts.cpp
+  src/game/maps/map_use.cpp
+  src/game/maps/portals.cpp
+  src/engine/physics/rope.cpp
   src/game/maps/ways.cpp
   src/game/modes/narration.cpp
   src/game/player/footsteps.cpp
@@ -82,6 +84,7 @@ target_link_libraries(val_engine PUBLIC val_rules gdi32 d3d11 dxgi d3dcompiler x
 # Weapons, bots, levels and modes on top of the engine.
 add_library(val_game STATIC
   src/game/audio/narrator.cpp
+  src/game/audio/ambience.cpp
   src/game/audio/surface_sounds.cpp
   src/game/abilities/ability_view.cpp
   src/game/bots/agent_pool.cpp
@@ -132,7 +135,7 @@ add_executable(ValEngine WIN32
   src/app/game_hud/hud_art.cpp
   src/app/game_hud/key_icon.cpp
   src/app/game_hud/match_hud.cpp
-  src/app/game_hud/spike_hud.cpp
+  src/app/game_hud/prompts.cpp
   src/app/game_hud/round_hud.cpp
   src/app/hud.cpp
   src/app/hud_style.cpp
@@ -147,6 +150,9 @@ add_executable(ValEngine WIN32
   src/app/menu/showcase.cpp
   src/app/menu/skin_pictures.cpp
   src/app/map_parts.cpp
+  src/app/portals.cpp
+  src/app/ropes.cpp
+  src/app/map_reads.cpp
   src/app/spike_play.cpp
   src/app/main.cpp
   src/app/narration.cpp

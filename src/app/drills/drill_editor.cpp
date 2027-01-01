@@ -65,7 +65,7 @@ void DrillEditor::checkPaths(const World& world) {
         const bool walked = same(s.pos, q.pos) && s.way == q.way && std::equal(s.path.begin(), s.path.end(), q.path.begin(), q.path.end(), same);
         if (walked && s.yaw == q.yaw && same(plan.start, paths_[i].start)) continue;
         rehearsal.watched[i] = watched(s, plan.start, world);
-        paths_[i] = {s, plan.start, walked ? paths_[i].blocked : blockedAt(s, world)};
+        paths_[i] = {s, plan.start, walked ? paths_[i].blocked : blockedAt(s, world, map)};
         return;
     }
 }

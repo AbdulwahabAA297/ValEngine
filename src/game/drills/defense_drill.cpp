@@ -19,7 +19,7 @@ DefenseDrill::DefenseDrill(DrillPlan plan, const World& world, std::shared_ptr<c
         watched_.push_back(watched(s, plan_.start, world));
         ends.push_back(s.looksFrom());
     }
-    if (plan_.spike) routes_.find(world, plan_.spike->pos, ends);
+    if (plan_.spike) routes_.find(world, plan_.spike->pos, ends, ways_.get());
 }
 
 DrillPlace DefenseDrill::place(const DrillPlan& plan) {

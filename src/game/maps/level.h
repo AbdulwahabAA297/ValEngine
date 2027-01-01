@@ -33,7 +33,6 @@ struct Level {
     std::wstring file;  // empty when nothing was requested on the command line
     bool hasMap = false;  // true: drawn from map; false: drawn from blocks
     MapCpu map;
-    World puddles;  // what is wet on the ground
     AirLight air;  // what lights weapons and people
     std::vector<Block> blocks;
     std::vector<GlassBox> glass;  // drawn over the map
@@ -59,4 +58,4 @@ struct Level {
 void buildLevel(Level& level, const std::wstring& request);
 // Reads the .map file. The drawing data (textures, meshes, pieces) can be dropped once the scene has it.
 bool loadLevelFile(Level& level, std::string& error);
-void startFromMap(Level& level);  // the player spawns at the first spawn point of the map
+void startFromMap(Level& level);  // the player spawns at the first spawn point of the map, which is of the defenders

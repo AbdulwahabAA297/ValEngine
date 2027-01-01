@@ -24,42 +24,58 @@ namespace {
         return all;
     }
 
-    // Every map in the data folder shows up by itself.
-    std::vector<Place> mapsIn(const std::filesystem::path& data) {
-        std::vector<Place> r;
+    // Every map of the game, and any other in the data folder.
+    std::vector<MapCard> mapsIn(const std::filesystem::path& data) {
+        std::vector<MapCard> r;
         std::error_code e;
+        for (const auto& [map, title] : gameMaps()) r.push_back({map, title, std::filesystem::exists(data / (map + L".map"), e)});
         for (const auto& f : std::filesystem::directory_iterator(data, e)) {
             const std::wstring name = f.path().stem().wstring();
             if (f.path().extension() != L".map" || name == L"Sky") continue;  // the sky is only a backdrop
-            r.push_back({name, mapTitle(name), ""});
+            if (std::none_of(r.begin(), r.end(), [&](const MapCard& m) { return m.map == name; })) r.push_back({name, mapTitle(name), true});
         }
-        std::sort(r.begin(), r.end(), [](const Place& a, const Place& b) { return a.title < b.title; });
+        std::sort(r.begin(), r.end(), [](const MapCard& a, const MapCard& b) { return a.title < b.title; });
         return r;
     }
 }
 
 // The files of the game call most of the maps by another name.
 std::string mapTitle(const std::wstring& map) {
-    static constexpr std::pair<const wchar_t*, const char*> kNames[]{{L"Ascent", "ASCENT"}, {L"Bonsai", "SPLIT"}, {L"Triad", "HAVEN"}, {L"Duality", "BIND"},
-        {L"Port", "ICEBOX"}, {L"Foxtrot", "BREEZE"}, {L"Canyon", "FRACTURE"}, {L"Pitt", "PEARL"}, {L"Jam", "LOTUS"}, {L"Juliett", "SUNSET"},
-        {L"Infinity", "ABYSS"}, {L"Rook", "CORRODE"}, {L"Plummet", "SUMMIT"}};
-    for (const auto& [file, title] : kNames)
+    for (const auto& [file, title] : gameMaps())
         if (map == file) return title;
     return upper(textOf(map));
 }
 
-// The card of a place, with its picture. True when it was chosen.
-bool App::placeCard(const std::wstring& map, ImVec2 at, ImVec2 size, const std::string& title, const std::string& about, bool isChosen) {
+std::string mapName(const std::wstring& map) {
+    std::string s = mapTitle(map);
+    for (size_t i = 1; i < s.size(); i++) s[i] = char(std::tolower(static_cast<unsigned char>(s[i])));
+    return s;
+}
+
+// It is here, but from a version before this one, and is being read again. One that could not be stays as it was.
+bool App::updates(const std::wstring& map) const {
+    return mapReads.renews(map);
+}
+
+// The card of a place, with its picture. True when it was chosen. A map that is not here yet is dark, and says so.
+bool App::placeCard(const std::wstring& map, ImVec2 at, ImVec2 size, const std::string& title, const std::string& about, bool isChosen, bool isHere) {
     HudArt& art = kit.art;
     ImGui::PushID(title.c_str());
     const bool chosen = kit.zone("place", at, size, nullptr, HudArt::MenuHover, HudArt::MenuClick);
     ImGui::PopID();
-    const float w = kit.warm(), light = isChosen ? 1.f : .5f + .4f * w, up = 6 * w, points = about.empty() ? 25.f : 30.f;
+    const float w = kit.warm(), light = (isChosen ? 1.f : .5f + .4f * w) * (isHere ? 1.f : .35f), up = 6 * w, points = about.empty() ? 25.f : 30.f;
     art.rect(at, size, MenuKit::dark());
     art.cover(art.find("mode:" + textOf(map)), at, size, {light, light, light}, 1 + .06f * w - .03f * kit.held());
     const HudColor none = MenuKit::dark(0), full = MenuKit::dark(.95f);
     kit.skewed(at.x, at.x + size.x, at.y + size.y - std::min(size.y, 150.f), at.y + size.y, 0, {none, none, full, full});
-    art.text(HudArt::Title, points, {at.x + 18, at.y + size.y - (about.empty() ? 48 : 84) - up}, title, MenuKit::cream());
+    art.text(HudArt::Title, points, {at.x + 18, at.y + size.y - (about.empty() ? 48 : 84) - up}, title, MenuKit::cream(isHere ? 1.f : .6f));
+    if (!isHere) {
+        const MapReads::State s = mapReads.of(map);
+        const bool reads = s == MapReads::State::Reading;
+        art.text(HudArt::Medium, 9, {at.x + 18, at.y + 14}, reads ? updates(map) ? "UPDATING" : "ADDING" : s == MapReads::State::Waiting ? "IN LINE" : s == MapReads::State::Failed ? "NOT ADDED: FAILED" : "NOT ADDED",
+            reads ? MenuKit::green() : s == MapReads::State::Failed ? MenuKit::red() : MenuKit::cream(.7f));
+        if (reads) art.rect({at.x, at.y + size.y - 4}, {size.x * kit.glide("adding card", mapReads.part(), 3), 4}, MenuKit::green());
+    }
     if (!about.empty()) art.text(HudArt::Regular, 11, {at.x + 19, at.y + size.y - 38 - up}, kit.shortened(HudArt::Regular, 11, about, size.x - 36), MenuKit::cream(.6f + .3f * w));
     if (w > .01f) art.rect(at, size, MenuKit::green(.05f * w + .1f * kit.held()));
     kit.cardEdge(at, size);
@@ -109,23 +125,27 @@ namespace {
 }
 
 void App::mapsPage() {
-    if (time - mapsRead > 2 || mapsRead == 0) {
+    // a reading that just ended changes the card at once, and not on the next look at the folder
+    if (time - mapsRead > 2 || mapsRead == 0 || mapsEnded != mapReads.ended()) {
         mapsRead = time;
-        mapNames.clear();
-        for (const Place& p : mapsIn(dataFolder)) mapNames.emplace_back(p.map, p.title);
+        mapsEnded = mapReads.ended();
+        mapCards = mapsIn(dataFolder);
     }
-    if (mapNames.empty()) return;
     std::wstring& chosen = program.map;
-    if (std::none_of(mapNames.begin(), mapNames.end(), [&](const auto& m) { return m.first == chosen; })) chosen = mapNames[0].first;
+    if (std::none_of(mapCards.begin(), mapCards.end(), [&](const MapCard& m) { return m.map == chosen; })) {
+        const auto first = std::find_if(mapCards.begin(), mapCards.end(), [](const MapCard& m) { return m.isHere; });
+        chosen = (first == mapCards.end() ? mapCards.front() : *first).map;
+    }
     // all of them at once, with no scrolling
-    const int n = int(mapNames.size()), columns = n > 6 ? 2 : 1, rows = (n + columns - 1) / columns;
+    const int n = int(mapCards.size()), columns = n > 6 ? 2 : 1, rows = (n + columns - 1) / columns;
     constexpr float kApart = 10;
     const float wide = (kListWide - kApart * float(columns - 1)) / float(columns), tall = std::min(120.f, (kBottom - kTopY - kApart * float(rows - 1)) / float(rows));
     for (int k = 0; k < n; k++) {
-        const auto& [map, title] = mapNames[size_t(k)];
-        if (placeCard(map, {kListX + (wide + kApart) * float(k % columns), kTopY + (tall + kApart) * float(k / columns)}, {wide, tall}, title, "", map == chosen)) chosen = map;
+        const auto& [map, title, isHere] = mapCards[size_t(k)];
+        if (placeCard(map, {kListX + (wide + kApart) * float(k % columns), kTopY + (tall + kApart) * float(k / columns)}, {wide, tall}, title, "", map == chosen, isHere && !updates(map))) chosen = map;
     }
-    for (const auto& [map, title] : mapNames)
+    mapReads.hurry(chosen);
+    for (const auto& [map, title, isHere] : mapCards)
         if (map == chosen) mapDrills(map, title);
 }
 
@@ -140,6 +160,10 @@ void App::mapDrills(const std::wstring& map, const std::string& title) {
     kit.skewed(at.x, at.x + size.x, at.y + 20, at.y + size.y, 0, {none, none, full, full});
     kit.border(at, size, MenuKit::cream(.3f));
     art.text(HudArt::Title, 46, {at.x + 26, at.y + size.y - 86}, title, MenuKit::cream());
+    if (std::any_of(mapCards.begin(), mapCards.end(), [&](const MapCard& m) { return m.map == map && !m.isHere; }) || updates(map)) {
+        addMap(map, at, size);
+        return;
+    }
     constexpr float kButton = 240;
     const ImVec2 button{at.x + size.x - kButton - 20, at.y + size.y - 64};
     if (kit.button("WALK THE MAP", button, {kButton, 46})) go(map);
@@ -209,12 +233,37 @@ void App::mapDrills(const std::wstring& map, const std::string& title) {
     // at the end: it reads again the lists that were being drawn
     if (!imports) return;
     if (const DrillPlan* fresh = importDrill()) {
-        for (const auto& [file, name] : mapNames) {
+        for (const auto& [file, name, isHere] : mapCards) {
             if (textOf(file) != fresh->map) continue;
             program.map = file;
             program.defense = fresh->defense;
         }
     }
+}
+
+// In the place of the drills, for a map that was not read from VALORANT yet. at, size: of its picture.
+void App::addMap(const std::wstring& map, ImVec2 at, ImVec2 size) {
+    HudArt& art = kit.art;
+    constexpr float kButton = 240;
+    const ImVec2 button{at.x + size.x - kButton - 20, at.y + size.y - 64};
+    const MapReads::State s = mapReads.of(map);
+    const float y = at.y + size.y + 26;
+    if (s == MapReads::State::Reading) {
+        kit.button(updates(map) ? "UPDATING..." : "ADDING...", button, {kButton, 46}, MenuKit::Look::Plain, false);
+        art.rect({at.x, at.y + size.y - 4}, {size.x * kit.glide("adding", mapReads.part(), 3), 4}, MenuKit::green());
+        art.text(HudArt::Regular, 11.5f, {at.x, y}, mapReads.doing() + "...", MenuKit::cream(.85f));
+        art.text(HudArt::Regular, 11, {at.x, y + 30}, updates(map) ? "This version changed the maps. It opens as soon as it is read again." : "You can play meanwhile. If you close the game, it starts over.", MenuKit::cream(.6f));
+        return;
+    }
+    if (s == MapReads::State::Waiting) {
+        kit.button("IN LINE", button, {kButton, 46}, MenuKit::Look::Plain, false);
+        kit.paragraph(HudArt::Regular, 11.5f, {at.x, y}, size.x, "It starts when the one before it ends.", MenuKit::cream(.75f));
+        return;
+    }
+    const bool failed = s == MapReads::State::Failed;
+    if (kit.button(failed ? "TRY AGAIN" : "ADD MAP", button, {kButton, 46}, MenuKit::Look::Main)) mapReads.want(map);
+    if (failed) kit.paragraph(HudArt::Regular, 11.5f, {at.x, y}, size.x, "It could not be read: " + mapReads.failure(map), MenuKit::red());
+    else kit.paragraph(HudArt::Regular, 11.5f, {at.x, y}, size.x, "This map is not here yet. Adding it reads it from your VALORANT, and takes up to 550 MB of your disk.", MenuKit::cream(.75f));
 }
 
 void App::playPage() {

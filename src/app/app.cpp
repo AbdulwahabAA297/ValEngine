@@ -295,7 +295,7 @@ bool App::frame() {
     pollAbilities();
     pollWeapons();
     // in a drill, the end of the round is what brings the player back
-    if (playing() && (drill ? drill->over() && !ui.shopOpen : life <= 0 && time - diedAt > mode->respawnDelay())) respawn();
+    if (playing() && (drill ? drill->over() : life <= 0 && time - diedAt > mode->respawnDelay())) respawn();
     alive = life > 0;
     // The menus change what is open during the frame; the decisions of this frame use what was open at its start.
     const bool isPlaying = playing();
@@ -313,24 +313,25 @@ bool App::frame() {
         }
     }
     if (drill) {
-        if (isPlaying && !ui.shopOpen) {
+        if (isPlaying) {
             if (clicked[ActRestart]) restartDrill();
             roundSounds();
             countdown.update(sound, drill->wait());
         } else countdown.reset();
     }
     if (isPlaying && !editor && !(drill && drill->wait() > 0)) matchTime += dt;
-    // choosing a weapon does not cost the streak of the horde or of a drill
+    // Choosing a weapon does not cost the streak of the horde. A drill goes on behind the buy menu, as a round of the game does, and
+    // the player walks with it open.
     if (editor) isPlaying ? editorFrame() : editor->release();
-    else if (isPlaying && !((horde || drill) && ui.shopOpen)) simulate();
+    else if (isPlaying && !(horde && ui.shopOpen)) simulate();
     else jumpRequested = false;
     placeCamera();
     if (isPlaying && !editor) updateWeapons();
     else triggerReleased = false;  // the click on "Resume" does not become a shot
-    seeSpike(isPlaying && !ui.shopOpen && drill && drill->wait() <= 0);
+    seeSpike(isPlaying && drill && drill->wait() <= 0);
     if (rhythm) rhythmKills();
     if (drill) drillKills();
-    if (isPlaying && !ui.shopOpen) narrate();
+    if (isPlaying && (drill || !ui.shopOpen)) narrate();
     if (test.on) testSequence();
     updateChat();
     sound.update(test.on ? test.volume : settings.volume);

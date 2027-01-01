@@ -71,7 +71,9 @@ struct WeaponStats {
     Stability released, sight, altStability;
     int magazine = 1, reserve = 0;
     Reload reload, empty;
-    float equip = 1, instantEquip = .2f, speed = .8f;  // instantEquip: when the weapon comes back by itself after the spike
+    // instantEquip: when the weapon comes back by itself after the spike; quickEquip: after an ability, with the same animation at
+    // another pace
+    float equip = 1, instantEquip = .2f, quickEquip = .6f, quickPace = 1, speed = .8f;
     Curve opacity;
 
     // How the camera shows the shots. size: vertical min and max, lateral min and max, fractions while aiming

@@ -30,7 +30,7 @@ void App::pollAbilities() {
         abilityView.forget();
         abilities = kitOf(agentInUse);
         abilitiesError.clear();
-        if (std::exchange(abilityTook, false)) (hand == 2 ? knife : weapon).unholster(false);
+        if (std::exchange(abilityTook, false)) (hand == 2 ? knife : weapon).unholster();
     }
     if (static double checked = 0; readingAbilities && time - checked > .5) {
         checked = time;
@@ -48,7 +48,7 @@ void App::refillAbilities() {
     if (!abilities) return;
     abilityClicks = {};
     abilities->refill();
-    if (std::exchange(abilityTook, false) && !abilities->takesHands()) (hand == 2 ? knife : weapon).unholster(false);
+    if (std::exchange(abilityTook, false) && !abilities->takesHands()) (hand == 2 ? knife : weapon).unholster();
 }
 
 // Once per frame, before the steps: a click waits for the step that will use it.
@@ -95,7 +95,7 @@ void App::stepAbilities(const Command& c) {
         if (settings.autoEquip > 0) pickStrongest();
         return;
     }
-    (hand == 2 ? knife : weapon).unholster(wasQuick);
+    (hand == 2 ? knife : weapon).unholster(wasQuick ? Weapon::Draw::Quick : Weapon::Draw::Normal);
 }
 
 // The knives that left in the last steps, and what is seen and heard of everything.

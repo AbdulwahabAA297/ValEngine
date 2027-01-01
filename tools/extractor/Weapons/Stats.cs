@@ -257,6 +257,7 @@ sealed class Stats(DefaultFileProvider game, string weapon) {
         Everything[Names.Equip] = [Num(pulls, "ReadyingTimes[0]", .6f)];
         // The file does not say the instant time of the knife: a third of the fast one, as on the guns.
         Everything[Names.StatInstantEquip] = [Num(pulls, "ReadyingTimes[2]", Num(pulls, "ReadyingTimes[1]", .3f) / 3)];
+        Everything[Names.StatQuickEquip] = [Num(pulls, "ReadyingTimes[1]", .3f), 1];
         Everything[Names.StatKnife] = [Num(category, "ComboTime1", .25f)];
         foreach (var (n, c) in new[] { ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("alt", "_Alt") })
             // swing instant, duration, range, radius, damage, backstab damage, backstab angle
@@ -286,6 +287,7 @@ sealed class Stats(DefaultFileProvider game, string weapon) {
                     Num(r, "bReloadFullClip", 1) > 0 ? 0 : 1];
         Everything[Names.Equip] = [Num(Component(category, "ReadyingState"), "ReadyingTimes[0]", 1)];
         Everything[Names.StatInstantEquip] = [Num(Component(category, "ReadyingState"), "ReadyingTimes[2]", .2f)];
+        Everything[Names.StatQuickEquip] = [Num(Component(category, "ReadyingState"), "ReadyingTimes[1]", .6f), 1];
         Everything[Names.StatSpeed] = [Num(category, "AlwaysMovementRatio", 1)];
         var v = Component(category, "StabilityVisualization");
         Kick("", v);

@@ -172,7 +172,8 @@ void Weapon::update(float dt, const WeaponButtons& b, ShotState state, const Vec
     applySway(dt, yaw, tilt, state.onGround);
     run(dt);
     dtFx_ += dt;
-    tAction_ += dt;
+    const float acts = quick_ ? dt * n.quickPace : dt;
+    tAction_ += acts;
     for (Splice& e : splice_) e.t += dt;
     tShot_ += dt;
     const float armBefore = tArmShot_ > 0 ? tArmShot_ : -1;
@@ -187,7 +188,7 @@ void Weapon::update(float dt, const WeaponButtons& b, ShotState state, const Vec
     tIdle_ = action_.empty() ? tIdle_ + dt : 0;
     if (item_ && item_->skinPack) {
         for (const auto& t : item_->skinPack->turns)
-            if (t.action == action_ && tAction_ >= t.at && tAction_ - dt < t.at) {
+            if (t.action == action_ && tAction_ >= t.at && tAction_ - acts < t.at) {
                 changeForm();
                 break;
             }
@@ -237,7 +238,7 @@ void Weapon::update(float dt, const WeaponButtons& b, ShotState state, const Vec
         if (!infiniteReserve) reserve -= q;
         full_ = true;
     };
-    bool attachedTo = equipping() && tAction_ < (action_ == names::kFastEquip ? n.instantEquip : n.equip);
+    bool attachedTo = equipping() && tAction_ < (quick_ ? n.quickEquip * n.quickPace : action_ == names::kFastEquip ? n.instantEquip : n.equip);
     if (reloading()) {
         const Reload& r = reload();
         if (!r.perBullet) {

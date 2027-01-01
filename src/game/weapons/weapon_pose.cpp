@@ -19,7 +19,7 @@ const Weapon::Anim* Weapon::anim(const std::string& n, int m) const {
     return i == item_->base->anims.end() ? nullptr : &i->second;
 }
 
-const char* Weapon::drawing() const { return instant_ && item_ && anim(names::kFastEquip, 0) ? names::kFastEquip : names::kEquip; }
+const char* Weapon::drawing() const { return draw_ != Draw::Normal && item_ && anim(names::kFastEquip, 0) ? names::kFastEquip : names::kEquip; }
 
 // Knives with two forms (Nocturnum, Naru-Kami, Holoflare and Protocol) alternate between them: the first two in the middle of the
 // inspection, with another model, the others on each swing, where only the grip changes and the swing itself goes to its end.
@@ -51,8 +51,9 @@ void Weapon::startAction(const char* n) {
     const bool fromInspection = action_ == names::kInspect;
     if (!action_.empty()) wasCut_ = true;
     settleForm();
+    quick_ = item_ && draw_ == Draw::Quick && !std::strcmp(n, names::kFastEquip);
     if (!splice) {
-        instant_ = false;
+        draw_ = Draw::Normal;
         for (Splice& e : splice_) e.clear();
         // Knives with two grips come out in either of them. The files only show the change on the swings; the roll on the pullout is
         // how players see them in the game.

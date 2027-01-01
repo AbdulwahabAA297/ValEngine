@@ -6,6 +6,7 @@ static class Names {
     public const string Equip = "equipar";
     public const string FastEquip = "equiparrapido";
     public const string StatInstantEquip = "equipar.instantaneo";
+    public const string StatQuickEquip = "equipar.rapido";
     public const string Inspect = "inspecionar";
     public const string Arrive = "chegar";
     public const string Shoot = "atirar";

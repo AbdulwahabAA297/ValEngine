@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using CUE4Parse.FileProvider;
 
 // Extracts all weapons and skins at once, and keeps the original files of knives and buddies. Local data only: none of this goes
@@ -20,6 +21,21 @@ static class Extract {
         p.Files.Values.Where(f => f.Path.Contains(where, StringComparison.OrdinalIgnoreCase));
     static string Destination(string cache, string folder, string where, string path) => Path.Combine(cache, folder,
         path[(path.IndexOf(where, StringComparison.OrdinalIgnoreCase) + where.Length)..]);
+
+    [StructLayout(LayoutKind.Sequential)] struct Memory {
+        public uint Size, Load;
+        public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, FreeExtended;
+    }
+    [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Memory m);
+
+    // Half of the cores, up to 8: leaves machine to play while extracting. Each worker opens the game's files by itself, so more
+    // than 5 also need 2 GB of free memory each.
+    static int Workers() {
+        var n = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
+        var m = new Memory { Size = (uint)Marshal.SizeOf<Memory>() };
+        var fit = GlobalMemoryStatusEx(ref m) ? (int)(m.Free >> 31) : 0;
+        return Math.Min(n, Math.Max(fit, 5));
+    }
 
     public static int Everything(DefaultFileProvider p, string cache, string? filter) {
         cache = Path.GetFullPath(cache);
@@ -65,11 +81,7 @@ static class Extract {
         var start = doneCount;
         var gate = new object();
         Console.WriteLine($"PROGRESS {doneCount} {total} 0 -1");
-        // Use full available cores (up to 12) for fast extraction; override via VAL_WORKERS.
-        var n = int.TryParse(Environment.GetEnvironmentVariable("VAL_WORKERS"), out var customN) && customN > 0
-            ? Math.Clamp(customN, 1, 16)
-            : Math.Clamp(Environment.ProcessorCount - 1, 2, 12);
-        var lowPrio = Environment.GetEnvironmentVariable("VAL_LOW_PRIORITY") == "1";
+        var n = Workers();
         var children = new List<Process>();
         for (var i = 0; i < n && tasks.Count > 0; i++) {
             var s = new ProcessStartInfo(Environment.ProcessPath!) { RedirectStandardOutput = true, UseShellExecute = false,
@@ -79,7 +91,7 @@ static class Extract {
             foreach (var x in new[] { "worker", cache, i.ToString(), n.ToString(), Environment.ProcessId.ToString() })
                 s.ArgumentList.Add(x);
             var f = Process.Start(s)!;
-            if (lowPrio) try { f.PriorityClass = ProcessPriorityClass.BelowNormal; } catch {}
+            try { f.PriorityClass = ProcessPriorityClass.BelowNormal; } catch {}
             children.Add(f);
             f.OutputDataReceived += (_, e) => {
                 if (e.Data is not {} l || !(l.StartsWith("DONE\t") || l.StartsWith("FAILED\t"))) return;
@@ -147,9 +159,8 @@ static class Extract {
         return 0;
     }
 
-    // Optional NTFS compression (VAL_COMPACT=1). Skipped by default because spawning compact.exe per weapon stalls extraction.
+    // Windows' own compression: the file takes about a third less space and opens the same. If it fails, it stays at normal size.
     public static void Shrink(string file) {
-        if (Environment.GetEnvironmentVariable("VAL_COMPACT") != "1") return;
         try {
             using var c = Process.Start(new ProcessStartInfo("compact.exe", ["/c", "/exe:xpress8k", file]) { CreateNoWindow =
                 true, UseShellExecute = false, RedirectStandardOutput = true });

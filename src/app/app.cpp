@@ -276,7 +276,7 @@ void App::beginInterface() {
 }
 
 bool App::frame() {
-    if (settings.vsync <= 0) limiter.waitFor(ui.menuOpen ? settings.menuFps : settings.gameFps);
+    limiter.waitFor(ui.menuOpen ? settings.menuFps : settings.gameFps);
     frameStart = now();
     MSG m;
     while (PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE)) {

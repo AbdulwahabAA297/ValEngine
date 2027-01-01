@@ -77,7 +77,7 @@ int main() {
         "EAresBoolSettingName::HoldInputForADS=True\n"
         "EAresBoolSettingName::HoldInputForSniperScopes=True\n"
         "EAresBoolSettingName::ToggleCrouch=True\n"
-        "EAresBoolSettingName::LeftHandedMode=True\n"
+        "EAresBoolSettingName::LeftHanded=True\n"
         "EAresBoolSettingName::ShowBulletTracers=False\n"
         "EAresIntSettingName::ColorBlindMode=2\n"
         "EAresStringSettingName::SavedCrosshairProfileData=" + escapedProfiles + "\n");
@@ -87,7 +87,13 @@ int main() {
         "  \"actionMappings\": [\n"
         "    {\"name\": \"Jump\", \"bindIndex\": 1, \"key\": \"MouseScrollDown\"},\n"
         "    {\"name\": \"EquipLastUsed\", \"bindIndex\": 0, \"key\": \"MouseScrollUp\"},\n"
-        "    {\"name\": \"Activate_Level\", \"bindIndex\": 1, \"key\": \"ThumbMouseButton\"},\n"
+        "    {\"name\": \"Activate_Level\", \"bindIndex\": 0, \"key\": \"G\"},\n"
+        "    {\"name\": \"UseAlternateObject\", \"bindIndex\": 1, \"key\": \"ThumbMouseButton\"},\n"
+        "    {\"name\": \"Activate_GrenadeAbility\", \"bindIndex\": 0, \"key\": \"T\"},\n"
+        "    {\"name\": \"ToggleShop\", \"bindIndex\": 0, \"key\": \"N\"},\n"
+        "    {\"name\": \"ShowScoreboard\", \"bindIndex\": 0, \"key\": \"CapsLock\"},\n"
+        "    {\"name\": \"TeamChat\", \"bindIndex\": 0, \"key\": \"U\"},\n"
+        "    {\"name\": \"Walk\", \"bindIndex\": 0, \"key\": \"O\", \"shift\": true},\n"
         "    {\"name\": \"Activate_Ability1\", \"bindIndex\": 0, \"key\": \"ThumbMouseButton2\"},\n"
         "    {\"name\": \"Inspect\", \"bindIndex\": 0, \"key\": \"None\", \"characterName\": \"None\"},\n"
         "    {\"name\": \"Reload\", \"bindIndex\": 0, \"key\": \"P\", \"characterName\": \"Wushu\"},\n"
@@ -107,6 +113,7 @@ int main() {
         verifies("accounts sorted newest first", accounts.size() == 2 && accounts[0].filename() == L"account-newer-eu");
 
         Settings s;
+        s.keys.bind(ActRestart, 0, VK_F6);
         ValorantImport res;
         std::string err;
         const bool ok = importLatestValorantConfig(s, res, err, tempRoot);
@@ -146,6 +153,33 @@ int main() {
             && s.keys.t[ActAbilityQ][0] == VK_XBUTTON2 && s.keys.t[ActInspect][0] == 0
             && s.keys.t[ActForward][0] == 'Z');
         verifies("the key of a single agent is left out", s.keys.t[ActReload][0] == 'R');
+        verifies("names of the game: ability C, shop, scoreboard and chat", s.keys.t[ActAbilityC][0] == 'T' && s.keys.t[ActShop][0] == 'N'
+            && s.keys.t[ActScoreboard][0] == VK_CAPITAL && s.keys.t[ActChat][0] == 'U');
+        verifies("a key with Shift is left out", s.keys.t[ActWalk][0] == VK_LSHIFT);
+        verifies("the key to restart a drill stays", s.keys.t[ActRestart][0] == VK_F6);
+    }
+
+    // What is not in the file is the standard of VALORANT, and no longer what was here.
+    {
+        Settings s;
+        s.adsSens = s.scopeSens = .5f;
+        s.toggleAim = s.toggleScope = s.tracers = s.blood = 0;
+        s.toggleCrouch = s.toggleWalk = s.leftHanded = s.autoEquip = s.outlineColor = 1;
+        s.crosshairs[0].name = "KeepMe";
+        ValorantImport res;
+        std::string err;
+        verifies("what is missing is the standard of the game", importValorantConfig(s, oldAcct, res, err) && nearby(s.sens, .95f)
+            && s.adsSens == 1 && s.scopeSens == 1 && s.toggleAim == 1 && s.toggleScope == 1 && s.tracers == 1 && s.blood == 1
+            && s.toggleCrouch == 0 && s.toggleWalk == 0 && s.leftHanded == 0 && s.autoEquip == 0 && s.outlineColor == 0);
+        verifies("no saved crosshair and no keys: the ones here stay", s.crosshairs[0].name == "KeepMe" && res.crosshairs == 0 && res.keys == 0);
+
+        writeFile(oldAcct / L"WindowsClient" / L"BackupKeybinds.json", "{}");
+        std::filesystem::last_write_time(oldAcct / L"WindowsClient" / L"BackupKeybinds.json", now + std::chrono::hours(1), ec);
+        verifies("the last account used comes first, even without new settings", valorantAccounts(tempRoot).front() == oldAcct);
+
+        writeFile(tempRoot / L"account-empty" / L"Windows" / L"RiotUserSettings.ini", "");
+        s.sens = .55f;
+        verifies("an empty file changes nothing", !importValorantConfig(s, tempRoot / L"account-empty", res, err) && nearby(s.sens, .55f));
     }
 
     // 3. Corrupt JSON in crosshairs and keybinds does not crash or corrupt existing crosshairs.

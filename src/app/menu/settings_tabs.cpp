@@ -32,10 +32,10 @@ void App::importValorantSettings() {
 
 void App::generalPage() {
     if (kit.side("IMPORT FROM VALORANT")) kit.ask("import valorant");
-    kit.sideText("Copies sensitivity, aim toggles, enemy highlight color, crosshair profiles and key bindings from your local VALORANT installation.");
+    kit.sideText("Copies your sensitivity, crosshairs, key bindings and the other settings both games have from the VALORANT on this PC.");
     if (!settingsNotice.empty() && time - settingsNoticeAt < 10) kit.sideText(settingsNotice);
     if (kit.confirm("import valorant", "IMPORT FROM VALORANT",
-            "Overwrites sensitivity, aim toggles, enemy highlight color, crosshair profiles and key bindings with your most recent local VALORANT account.",
+            "Replaces your sensitivity, crosshairs, key bindings, hold or toggle, auto-equip, weapon hand, blood, tracers and enemy highlight color with those of the last VALORANT account used on this PC.",
             "IMPORT"))
         importValorantSettings();
     kit.beginList("general", MenuKit::kTop);

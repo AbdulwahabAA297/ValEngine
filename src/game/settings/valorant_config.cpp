@@ -376,15 +376,15 @@ namespace {
         return c;
     }
 
+    // The names of the game's DefaultInput.ini. Equip Spike (Activate_Level) has no key of its own here.
     int actionOf(const std::string& name) {
         static const std::pair<const char*, Action> kMap[]{
             {"PrimaryTrigger", ActFire}, {"SecondaryTrigger", ActAim}, {"Reload", ActReload}, {"Jump", ActJump},
             {"Crouch", ActCrouch}, {"Walk", ActWalk}, {"Activate_Primary", ActPrimary}, {"Activate_Secondary", ActSecondary},
-            {"Activate_Melee", ActMelee}, {"EquipLastUsed", ActLastWeapon}, {"Activate_Grenade", ActAbilityC}, {"Activate_Ability1", ActAbilityQ},
+            {"Activate_Melee", ActMelee}, {"EquipLastUsed", ActLastWeapon}, {"Activate_GrenadeAbility", ActAbilityC}, {"Activate_Ability1", ActAbilityQ},
             {"Activate_Ability2", ActAbilityE}, {"Activate_Ultimate", ActUltimate}, {"Inspect", ActInspect},
-            {"UseObject", ActUse}, {"Activate_Level", ActSpike}, {"UseAlternateObject", ActSpike},
-            {"OpenArmory", ActShop}, {"OpenScoreboard", ActScoreboard}, {"ToggleScoreboard", ActScoreboard},
-            {"OpenChat", ActChat}};
+            {"UseObject", ActUse}, {"UseAlternateObject", ActSpike}, {"ToggleShop", ActShop},
+            {"ShowScoreboard", ActScoreboard}, {"TeamChat", ActChat}};
         for (const auto& [k, a] : kMap)
             if (name == k) return a;
         return -1;
@@ -425,6 +425,14 @@ namespace {
         return agent.empty() || agent == "None";
     }
 
+    // With Shift, Ctrl or Alt: there is no such key here, and the standard one stays.
+    bool isCombination(const Json& entry) {
+        for (const char* k : {"shift", "ctrl", "alt", "cmd"})
+            if (const Json* f = entry.get(k); f && f->asBool(false)) return true;
+        return false;
+    }
+
+    // The file only has what differs from the standard keys of the game, which are the ones here too.
     int importKeybinds(Keys& keys, const std::filesystem::path& file) {
         std::string raw;
         if (!readFile(file, raw)) return 0;
@@ -433,9 +441,10 @@ namespace {
 
         Keys next;
         next.standard();
+        next.t[ActRestart] = {};
         if (const Json* actions = root.get("actionMappings"); actions && actions->kind == Json::Array) {
             for (const Json& entry : actions->items) {
-                if (!isForAll(entry)) continue;
+                if (!isForAll(entry) || isCombination(entry)) continue;
                 const int act = actionOf(entry.get("name") ? entry.get("name")->asString() : "");
                 const int slot = entry.get("bindIndex") ? int(entry.get("bindIndex")->asNumber(-1)) : -1;
                 const int code = keyCodeOf(entry.get("key") ? entry.get("key")->asString() : "");
@@ -456,8 +465,16 @@ namespace {
             }
         }
 
+        // VALORANT has no drill to restart: that key stays as it was, unless the game uses it for something else
+        for (size_t s = 0; s < 2; s++) {
+            const int k = keys.t[ActRestart][s];
+            const bool used = std::any_of(next.t.begin(), next.t.end(), [&](const auto& a) { return a[0] == k || a[1] == k; });
+            if (k && !used) next.t[ActRestart][s] = k;
+        }
+
         Keys base;
         base.standard();
+        base.t[ActRestart] = next.t[ActRestart];
         int changed = 0;
         for (size_t i = 0; i < kActionCount; i++)
             for (size_t s = 0; s < 2; s++)
@@ -488,7 +505,12 @@ std::vector<std::filesystem::path> valorantAccounts(const std::filesystem::path&
         if (!item.is_directory(e)) continue;
         const auto ini = item.path() / L"Windows" / L"RiotUserSettings.ini";
         if (!std::filesystem::is_regular_file(ini, e)) continue;
-        found.push_back({item.path(), std::filesystem::last_write_time(ini, e)});
+        // the keys are written on every visit to the game, and the settings only when they change
+        auto modified = std::filesystem::last_write_time(ini, e);
+        std::error_code none;
+        const auto keys = std::filesystem::last_write_time(item.path() / L"WindowsClient" / L"BackupKeybinds.json", none);
+        if (!none) modified = std::max(modified, keys);
+        found.push_back({item.path(), modified});
     }
     std::sort(found.begin(), found.end(), [](const Entry& a, const Entry& b) {
         if (a.modified != b.modified) return a.modified > b.modified;
@@ -511,39 +533,46 @@ bool importValorantConfig(Settings& settings, const std::filesystem::path& accou
     }
 
     const auto ini = readRiotIni(content);
+    if (ini.empty()) {
+        error = "The VALORANT settings file is empty.";
+        return false;
+    }
     Settings next = settings;
 
+    // The file only has what differs from the standard of the game: what is missing is the standard, read from the setting of that
+    // name in the game files (/Game/Settings/DataAssets).
     const auto readNumber = [&](const char* key, float& target, float lo, float hi, bool round3) -> bool {
         const auto it = ini.find(key);
-        float v = 0;
-        if (it == ini.end() || !parseFloat(it->second, v)) return false;
+        float v = 1;
+        if (it != ini.end() && !parseFloat(it->second, v)) return false;
         v = std::clamp(v, lo, hi);
         target = round3 ? std::round(v * 1000.f) / 1000.f : std::round(v * 10000.f) / 10000.f;
         return true;
     };
-    const auto readFlag = [&](const char* key, float& target, bool invert) {
+    const auto readFlag = [&](const char* key, float& target, bool standard, bool invert = false) {
         const auto it = ini.find(key);
-        bool b = false;
-        if (it != ini.end() && parseBool(it->second, b)) target = (invert ? !b : b) ? 1.f : 0.f;
+        bool b = standard;
+        if (it == ini.end() || parseBool(it->second, b)) target = b != invert ? 1.f : 0.f;
     };
 
     result.sens = readNumber("MouseSensitivity", next.sens, .001f, 10.f, false);
     readNumber("MouseSensitivityADS", next.adsSens, .01f, 10.f, true);
     readNumber("MouseSensitivityZoomed", next.scopeSens, .01f, 10.f, true);
-    readFlag("HoldInputForADS", next.toggleAim, true);
-    readFlag("HoldInputForSniperScopes", next.toggleScope, true);
+    readFlag("HoldInputForADS", next.toggleAim, false, true);
+    readFlag("HoldInputForSniperScopes", next.toggleScope, false, true);
     readFlag("ToggleCrouch", next.toggleCrouch, false);
     readFlag("ToggleWalk", next.toggleWalk, false);
-    readFlag("LeftHandedMode", next.leftHanded, false);
-    readFlag("bLeftHandedMode", next.leftHanded, false);
-    readFlag("ShowBulletTracers", next.tracers, false);
-    readFlag("ShowBlood", next.blood, false);
+    readFlag("LeftHanded", next.leftHanded, false);
+    readFlag("AutoEquipPrioritizeStrongest", next.autoEquip, false);
+    readFlag("ShowBulletTracers", next.tracers, true);
+    readFlag("ShowBlood", next.blood, true);
 
-    if (const auto it = ini.find("ColorBlindMode"); it != ini.end()) {
+    if (const auto it = ini.find("ColorBlindMode"); it == ini.end()) next.outlineColor = 0;
+    else {
         float cb = 0;
         if (parseFloat(it->second, cb)) {
             const int mode = int(std::lround(cb));
-            // VALORANT: 0 Red, 1 Purple (Tritanopia), 2/3 Yellow (Deuteranopia/Protanopia).
+            // VALORANT: 0 Red, 1 Purple (Tritanopia), 2 Yellow (Deuteranopia), 3 Yellow (Protanopia)
             next.outlineColor = mode == 0 ? 0.f : mode == 1 ? 1.f : 2.f;
         }
     }

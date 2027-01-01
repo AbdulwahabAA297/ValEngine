@@ -388,6 +388,7 @@ private:
     std::array<std::string, 2> loadout{"Vandal", "Classic"};  // primary and secondary
     int hand = 0;  // 0 primary, 1 secondary, 2 knife
     int previousHand = 0, lastHand = 1;
+    int abilityHand = 0;  // what was in the hand when the ability took its place
     bool hasWeapons = false;
     char filter[64]{};
     std::ofstream traceFile;

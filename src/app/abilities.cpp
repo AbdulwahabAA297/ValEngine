@@ -92,6 +92,7 @@ void App::stepAbilities(const Command& c) {
     if (takes == std::exchange(abilityTook, takes)) return;
     if (takes) {
         (hand == 2 ? knife : weapon).store(sound);
+        abilityHand = hand;
         if (settings.autoEquip > 0) pickStrongest();
         return;
     }

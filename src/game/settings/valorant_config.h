@@ -1,4 +1,5 @@
-// Reads the player's local VALORANT settings (sensitivity, toggles, enemy highlight color, crosshairs and key bindings).
+// Reads the player's local VALORANT settings (sensitivity, toggles, hand, blood, tracers, enemy highlight color,
+// crosshairs and key bindings).
 // Files are only read, never written. Independent of window and video so it can be tested without opening the game.
 #pragma once
 #include "game/settings/settings.h"

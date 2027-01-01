@@ -202,7 +202,7 @@ bool App::updateReady() {
 
 void App::openUpdate(const std::wstring& map) {
     if (ui.quit || (ui.unattended && !test.update)) return;
-    const auto play = options.exe.parent_path().parent_path() / L"tools" / L"play.bat";
+    const auto launcher = options.exe.parent_path().parent_path() / L"Val Engine.exe";
     AllowSetForegroundWindow(ASFW_ANY);  // the new window comes to the front, as this one was
-    if (INT_PTR(ShellExecuteW(nullptr, L"open", play.c_str(), (L"\"" + map + L"\" wait").c_str(), nullptr, SW_HIDE)) > 32) ui.quit = true;
+    if (INT_PTR(ShellExecuteW(nullptr, L"open", launcher.c_str(), (L"\"" + map + L"\" wait").c_str(), nullptr, SW_SHOWNORMAL)) > 32) ui.quit = true;
 }

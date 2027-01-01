@@ -7,6 +7,8 @@ app  ->  game  ->  engine
 Each layer only uses the ones to its right. The rules that need neither video nor sound are in a separate library, `val_rules`, so
 the tests run without a window.
 
+`src/launcher` is `Val Engine.exe`, which puts an update in its place and opens the game.
+
 `App::frame()` in `src/app/app.cpp` is the place to start reading: it goes through input, simulation, weapons and drawing in order.
 
 ## Adding things

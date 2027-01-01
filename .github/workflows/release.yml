@@ -52,4 +52,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           { echo 'Download the `.zip`, extract it and follow "Play" in the README.'; echo; echo 'SHA-256:'; echo '```'; cat build/package/SHA256SUMS.txt; echo '```'; } > notes.md
-          gh release create "$GITHUB_REF_NAME" build/package/*.zip build/package/SHA256SUMS.txt --draft --title "Val Engine ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
+          gh release create "$GITHUB_REF_NAME" build/package/*.zip build/package/SHA256SUMS.txt --draft --title "ValEngine ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes

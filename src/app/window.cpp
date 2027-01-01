@@ -84,8 +84,8 @@ HWND createWindow(HINSTANCE instance, bool full) {
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(1));
     RegisterClassExW(&wc);
-    return full ? CreateWindowExW(0, wc.lpszClassName, L"Val Engine", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX, 0, 0,
+    return full ? CreateWindowExW(0, wc.lpszClassName, L"ValEngine", WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX, 0, 0,
         GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), nullptr, nullptr, instance, nullptr)
-        : CreateWindowExW(0, wc.lpszClassName, L"Val Engine", WS_OVERLAPPEDWINDOW, 80, 60, 1296, 759, nullptr, nullptr,
+        : CreateWindowExW(0, wc.lpszClassName, L"ValEngine", WS_OVERLAPPEDWINDOW, 80, 60, 1296, 759, nullptr, nullptr,
         instance, nullptr);
 }

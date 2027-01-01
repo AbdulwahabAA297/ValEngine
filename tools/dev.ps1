@@ -55,16 +55,15 @@ function New-Package {
     $cmake = Find-Tool cmake; $out = "$root\build\package"; $folder = "$out\ValEngine"
     if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
     & $cmake -S $root -B "$out\cmake" -A x64 '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded' | Out-Host; Assert-Done 'cmake'
-    & $cmake --build "$out\cmake" --config Release --target ValEngine --parallel -- /v:m /nologo /nr:false | Out-Host; Assert-Done 'The build'
+    & $cmake --build "$out\cmake" --config Release --target ValEngine launcher --parallel -- /v:m /nologo /nr:false | Out-Host; Assert-Done 'The build'
     dotnet publish "$root\tools\extractor" -c Release -r win-x64 --self-contained -o "$folder\play\extractor" `
         -p:DebugType=none -p:DebugSymbols=false "-p:PathMap=$root=/ValEngine" --artifacts-path "$out\dotnet" -v:m -nologo | Out-Host
     Assert-Done 'The extractor'
     if (!(Test-Path "$folder\play\extractor\CUE4Parse-Natives.dll")) { throw 'CUE4Parse-Natives.dll was not built' }
-    [void](New-Item -ItemType Directory -Force "$folder\tools", "$folder\local")
+    [void](New-Item -ItemType Directory -Force "$folder\local")
     Copy-Item "$out\cmake\Release\ValEngine.exe" "$folder\play"
     Copy-Item "$root\VERSION" "$folder\play\version.txt"
-    Copy-Item "$root\tools\play.bat" "$folder\tools"
-    Copy-Item "$root\Open Val Engine.bat", "$root\.env.example", "$root\README.md", "$root\LICENSE", "$root\THIRD_PARTY.md" $folder
+    Copy-Item "$out\cmake\launcher\Release\ValEngine.exe", "$root\.env.example", "$root\README.md", "$root\LICENSE", "$root\THIRD_PARTY.md" $folder
     Copy-Item "$root\third_party\licenses" "$folder\licenses" -Recurse
     Set-Content "$folder\local\put the usmap here.txt" 'The type mappings go in this folder, as valorant.usmap. README.md says more, in "Play".' -Encoding ascii
     & "$PSScriptRoot\check_clean.ps1" $folder
@@ -124,7 +123,7 @@ function Update-Copy {
     foreach ($p in $theirs.Keys) {
         if ($mine[$p] -eq $theirs[$p]) {
             $known[$p] = $theirs[$p]
-            # an update puts a second copy there: back to one on the disk
+            # two copies of the same: back to one on the disk
             if ($p -notmatch $rewritten -and [Val.Links]::Count("$data\$p") -eq 1) { Copy-Light "$data\$p" "$copy\$p" }
             continue
         }
@@ -145,19 +144,13 @@ function Update-Copy {
 
 # What opens the game, and the key and the mappings it reads VALORANT with.
 function Update-Launchers {
-    $files = @(Get-ChildItem "$root\Open *.bat") + @(Get-Item "$root\tools\play.bat", "$root\.env" -Force) + @(Get-ChildItem "$root\local\*.usmap")
+    $files = @(Get-Item "$build\launcher\Release\ValEngine.exe", "$root\.env" -Force) + @(Get-ChildItem "$root\local\*.usmap")
     foreach ($f in $files) {
-        $to = $player + $f.FullName.Substring($root.Length)
+        $to = if ($f.Extension -eq '.exe') { "$player\$($f.Name)" } else { $player + $f.FullName.Substring($root.Length) }
         if ((Test-Path $to) -and (Get-FileHash $to).Hash -eq (Get-FileHash $f.FullName).Hash) { continue }
         [void][IO.Directory]::CreateDirectory((Split-Path $to))
         Copy-Item $f.FullName $to -Force
         "updated: $($f.Name)"
-    }
-    # a launcher the project no longer has; any other .bat of the player stays
-    foreach ($f in Get-ChildItem "$player\Open *.bat") {
-        if ((Test-Path "$root\$($f.Name)") -or (Get-Content $f.FullName -Raw) -notmatch 'tools\\play\.bat" \w+\s*$') { continue }
-        Remove-Item $f.FullName
-        "removed: $($f.Name)"
     }
 }
 
@@ -231,7 +224,10 @@ switch ($Command) {
         if (!(Test-Path "$build\CMakeCache.txt")) { & $cmake -S $root -B $build -A x64 }
         & $cmake --build $build --config Release --parallel ([Math]::Max(1, [Environment]::ProcessorCount - 2)) -- /v:m /nologo /nr:false
         $failed = $LASTEXITCODE
-        if (!$failed) { Copy-Item "$root\VERSION" "$build\Release\version.txt" -Force }
+        if (!$failed) {
+            Copy-Item "$root\VERSION" "$build\Release\version.txt" -Force
+            Copy-Item "$build\launcher\Release\ValEngine.exe" $root -Force
+        }
         exit $failed
     }
     'test' {

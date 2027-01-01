@@ -147,6 +147,11 @@ add_executable(ValEngine WIN32
   src/app/app.rc)
 target_link_libraries(ValEngine PRIVATE val_game imgui winmm)
 
+# What the player opens, next to the folder of the game.
+add_executable(launcher WIN32 src/launcher/main.cpp src/app/app.rc)
+set_target_properties(launcher PROPERTIES OUTPUT_NAME ValEngine RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/launcher")
+target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
 foreach(name abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene)

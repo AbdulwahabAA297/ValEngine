@@ -14,18 +14,17 @@ powershell -ExecutionPolicy Bypass -File tools/dev.ps1 publish
 
 | | Played | Worked on |
 | --- | --- | --- |
-| Application | `play/`, opened by `Open Val Engine.bat` | `build/Release/` |
+| Application | `play/`, opened by the `ValEngine.exe` outside it | `build/Release/` |
 | Data | `data/` | `build/data/` |
 | Beatmaps | `beatmaps/` | `build/beatmaps/` |
 | Drills | `drills/` | `build/drills/` |
 
 The played copy may live in a folder of its own, with only what the game needs: `local/play-folder.txt` has its path in the first line.
-Then the left column is in that folder, `dev.ps1` publishes there, with the `.bat` file, the key and the mappings, and the one of
+Then the left column is in that folder, `dev.ps1` publishes there, with that `ValEngine.exe`, the key and the mappings, and the one of
 the project opens that one. Without the file, everything is in the project. What the person makes (settings, drills, beatmaps, skins in
 use) only exists there: never delete it. Copies between the two take almost no space, and deleting on one side leaves the other as it is.
 
-- `dev.ps1 data` creates `build/data`, or brings what is new from `data`. It takes almost no space; run it again after an
-  update was opened, to go back to one copy on the disk. **Extract to `build/data`, never
+- `dev.ps1 data` creates `build/data`, or brings what is new from `data`. It takes almost no space. **Extract to `build/data`, never
   to `data`**; to undo an experiment, delete its file there and run it again.
 - `dev.ps1 publish` delivers the build and the data that changed, with a new version, which shows in the corner of the screen. It
   comes from `VERSION`, and the third and the last numbers go up by themselves; a new feature raises the second by hand. The open game shows a notice and an

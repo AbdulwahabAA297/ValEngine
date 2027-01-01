@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/logo.png" width="160" alt="Val Engine">
+<img src="assets/logo.png" width="160" alt="ValEngine">
 
-# Val Engine
+# ValEngine
 
 An aim and skins trainer for Windows, with the feel, weapons and look of VALORANT, on its own engine in C++ and Direct3D 11.
 
@@ -20,7 +20,7 @@ An aim and skins trainer for Windows, with the feel, weapons and look of VALORAN
 Models, sounds and stats are read from the game installed on your computer. The game itself is never changed or opened, and nothing of
 it is distributed here.
 
-Val Engine is a free project made by fans. It is not affiliated with Riot Games nor endorsed by it. VALORANT and everything read from it belong to
+ValEngine is a free project made by fans. It is not affiliated with Riot Games nor endorsed by it. VALORANT and everything read from it belong to
 Riot Games.
 
 ## Play
@@ -30,7 +30,7 @@ You need 64-bit Windows 10 or 11 and VALORANT installed.
 1. Download the `.zip` of the [latest release](https://github.com/koalabrezo/ValEngine/releases/latest) and extract it to a folder of its own.
 2. Copy `.env.example` to `.env` and fill in the key of the installed game version. Put its type mappings in `local/valorant.usmap`. This project does not
    provide either, and some game updates change them.
-3. Open `Open Val Engine.bat`.
+3. Open `ValEngine.exe`.
 
 The first time, the game reads the maps, the weapons and the sounds from your VALORANT before it opens, which takes a few
 minutes: the screen shows what is being read and what went wrong, if anything. The agents, the voices and the banners keep being read
@@ -92,7 +92,7 @@ powershell -ExecutionPolicy Bypass -File tools/dev.ps1 setup
 powershell -ExecutionPolicy Bypass -File tools/dev.ps1 build
 ```
 
-Then open `Open Val Engine.bat`. `dev.ps1 package` makes the same `.zip` of a release, in `build/package`.
+Then open `ValEngine.exe`, which the build leaves in the folder of the project. `dev.ps1 package` makes the same `.zip` of a release, in `build/package`.
 
 ## Structure
 

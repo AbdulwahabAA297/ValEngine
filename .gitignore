@@ -1,4 +1,5 @@
 build/
+/ValEngine.exe
 data/
 bin/
 obj/

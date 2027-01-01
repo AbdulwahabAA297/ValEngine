@@ -51,6 +51,13 @@ public:
         }
     }
 
+    // One frame out of the hand. The game keeps the moment of the next shot as an instant (FiringStateComponent, CanFire), and the
+    // scope that waits for it too: the bolt of the Operator goes on through a dash instead of standing still until it ends.
+    void rest(float dt) {
+        wait_ = std::max(0.f, wait_ - dt);
+        closes_ = std::max(0.f, closes_ - dt);
+    }
+
     // leaves the hand: stops aiming, forgets the burst and silences what its actions were playing
     void store(Sound& sound);
     void update(float dt, const WeaponButtons& b, ShotState state, const Vec3& eye, float yaw, float tilt, const World& world,

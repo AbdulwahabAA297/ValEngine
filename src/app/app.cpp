@@ -146,7 +146,6 @@ bool App::loadLevel() {
     }
     if (std::string e; !level.glass.empty() && !glass.init(renderer.dev(), level.glass, e) && test.on)
         std::ofstream(test.folder / L"glass.txt") << e;
-    if (level.arena) horde = std::make_unique<Horde>(*level.arena);
     if (level.isBackdrop) openBackdrop();
     else if (!level.file.empty()) {
         std::string error;
@@ -320,10 +319,9 @@ bool App::frame() {
         } else countdown.reset();
     }
     if (isPlaying && !editor && !(drill && drill->wait() > 0)) matchTime += dt;
-    // Choosing a weapon does not cost the streak of the horde. A drill goes on behind the buy menu, as a round of the game does, and
-    // the player walks with it open.
+    // the game goes on behind the buy menu, as in a round of the game, and the player walks with it open
     if (editor) isPlaying ? editorFrame() : editor->release();
-    else if (isPlaying && !(horde && ui.shopOpen)) simulate();
+    else if (isPlaying) simulate();
     else jumpRequested = false;
     placeCamera();
     if (isPlaying && !editor) updateWeapons();

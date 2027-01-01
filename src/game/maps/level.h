@@ -6,7 +6,6 @@
 #include "engine/render/glass.h"
 #include "engine/render/renderer.h"
 #include "game/drills/drill.h"
-#include "game/horde/arena.h"
 #include "game/player/movement.h"
 #include <optional>
 #include <string>
@@ -46,7 +45,6 @@ struct Level {
     std::vector<Vec3> botSpots;  // place of each bot, in order; empty: they roll on the map
     std::optional<SignSpot> sign;
     std::optional<WallScreen> screen;
-    std::optional<HordeArena> arena;
     std::optional<DrillPlace> drill;  // the map is whole, and one part of it is used
     std::optional<Vec3> skyColor;  // linear light; empty: the renderer's own
     bool isSkinsRange = false;

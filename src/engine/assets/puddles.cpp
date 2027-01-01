@@ -79,7 +79,7 @@ World findPuddles(const MapCpu& map) {
         const MeshCpu& mesh = map.meshes[size_t(p.mesh)];
         for (const SectionCpu& s : mesh.s) {
             if (s.material < 0 || size_t(s.material) >= std::min(p.materials.size(), p.surfaces.size())
-                || p.surfaces[size_t(s.material)] != kWater) continue;  // the pieces made for the horde have no surfaces
+                || p.surfaces[size_t(s.material)] != kWater) continue;
             const MaterialCpu& m = map.materials[size_t(p.materials[size_t(s.material)])];
             if (m.mode != 3) continue;
             const Opacity opacity(m.color >= 0 ? &map.textures[size_t(m.color)] : nullptr);

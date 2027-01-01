@@ -56,7 +56,7 @@ static class Hud {
         // of each place of the main menu, by the name of its map; loading: while it opens
         ("loading:Menu", "/Game/UI/OutOfGame/MainMenu/Backgrounds/UI_HomepageFallback"),
         ("loading:Skins", "/Game/UI/OutOfGame/Transitions/Assets/Loading_Range"),
-        ("mode:Horde", Modes + "BotQueue"), ("mode:Rhythm", Modes + "AROS"),
+        ("mode:Rhythm", Modes + "AROS"),
         ("mode:Skins", Modes + "Range")];
     // every map of the game: how its files call it, its name and the picture seen while it opens
     static readonly (string File, string Name, string? Loading)[] Maps = [("Ascent", "Ascent", "Loading_Ascent"), ("Bonsai", "Split", "Loading_Split"),

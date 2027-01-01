@@ -2,8 +2,7 @@
 #include "app/app.h"
 
 void App::renderWorld(bool advance) {
-    // the arena is a little brighter than Ascent, where it stands
-    const Light light = level.arena ? Light{1.15f, 1.3f, 1.12f, 1, 1.9f} : Light{};
+    const Light light;
     const Camera& view = viewCamera();
     if (level.hasMap) {
         scene.draw(renderer, view, light);

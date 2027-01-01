@@ -18,7 +18,7 @@ namespace {
     const std::vector<Place>& modes() {
         static const std::vector<Place> all = [] {
             std::vector<Place> r{{L"Skins", "SKINS RANGE", "Five still targets, to try weapons and skins."},
-                {L"Horde", "HORDE", "Enemies from every side, without end."}, {L"Rhythm", "RHYTHM", "Shoot the orbs of a song."}};
+                {L"Rhythm", "RHYTHM", "Shoot the orbs of a song."}};
             return r;
         }();
         return all;

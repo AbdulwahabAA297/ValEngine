@@ -29,8 +29,7 @@ Something any mode could use, such as the video player or the wall screen, goes 
 - `loadLevel` runs in another thread, without the interface. What needs it, or the video services of Windows, starts after, as in
   `startRhythm`.
 - A wait before the start uses `Countdown` (`src/game/ui/countdown.h`): the beeps of the game in the last three seconds.
-- Pause everything of the mode when the menu is open, and with the shop too, except in the drills: there the round goes on and the
-  player walks behind it.
+- Pause everything of the mode when the menu is open. Behind the buy menu a round goes on and the player walks; only a song waits.
 
 ## Checking that nothing else changed
 

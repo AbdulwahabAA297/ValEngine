@@ -22,16 +22,13 @@ void App::testSettings() {
         weapon.clearKills();  // the weapon read at start already wore the first one
     }
     settings.botsEnabled = test.bots.empty() ? 0.f : 1.f;
-    if (!test.bots.empty()) settings.botsCount = settings.hordeCount = float(std::atof(test.bots.c_str()));
+    if (!test.bots.empty()) settings.botsCount = float(std::atof(test.bots.c_str()));
     const auto has = [&](char c) { return test.botsMode.find(c) != std::string::npos; };
     settings.botsNear = has('p');
     if (has('c')) settings.botsHitboxes = 1;
     if (has('x')) settings.botsMode = 1;
     for (char m : test.botsMode)
-        if (m >= '0' && m <= '6') {
-            settings.botsMode = float(std::min(m - '0', 4));
-            settings.hordeApproach = float(m - '0');
-        }
+        if (m >= '0' && m <= '4') settings.botsMode = float(m - '0');
     if (has('s')) settings.outline = 0;
     if (has('h')) settings.showHud = 0;
     if (has('m')) settings.showChat = 0;
@@ -259,8 +256,6 @@ void App::testFinish() {
         return;
     }
     if (elapsed() <= test.time) return;
-    if (horde) std::ofstream(test.folder / L"horde.txt") << "kills " << scoreboard.kills << " reached " << horde->reached() << " streak "
-        << horde->streak() << " best " << horde->bestStreak() << '\n';
     if (drill) std::ofstream(test.folder / L"drill.txt") << "kills " << scoreboard.kills << " streak " << drill->number() << " of_skins "
         << Weapon::match.total << " in_round " << Weapon::match.inRound << '\n';
     if (rhythm) std::ofstream(test.folder / L"rhythm.txt") << rhythm->summary() << " kills " << weapon.match.total << " in_round " << weapon.match.inRound << '\n';

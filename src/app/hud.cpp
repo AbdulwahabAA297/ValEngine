@@ -95,16 +95,14 @@ std::pair<float, float> App::lifeAndArmor() const {
     return {100 - (suffered - absorbed), 50 - absorbed};
 }
 
-// Where nobody is hurt, the life stays full; the horde has no life at all, nor hints of where the enemies come from.
+// Where nobody is hurt, the life stays full.
 void App::hudGame() {
     const Vec3 eye = camera.eye;
-    if (!horde) {
-        gameHud.drawDamage(eye, yaw);
-        gameHud.drawWeak(alive && lifeAndArmor().first < GameHud::kWeak);
-        if (alive) gameHud.drawDanger(eye, yaw, 2 / .0174532925f * std::atan(std::tan(camera.fovH * .00872664626f) * 9 / 16 * renderer.aspect()));
-        const auto [health, armor] = lifeAndArmor();
-        if (alive) gameHud.drawLife(health, armor, 50);
-    }
+    gameHud.drawDamage(eye, yaw);
+    gameHud.drawWeak(alive && lifeAndArmor().first < GameHud::kWeak);
+    if (alive) gameHud.drawDanger(eye, yaw, 2 / .0174532925f * std::atan(std::tan(camera.fovH * .00872664626f) * 9 / 16 * renderer.aspect()));
+    const auto [health, armor] = lifeAndArmor();
+    if (alive) gameHud.drawLife(health, armor, 50);
     if (weaponInHand() && alive && !mode->endlessMagazine(settings))
         gameHud.drawAmmo(weapon.name(), weapon.bullets, weapon.num().magazine, weapon.reserve, weapon.reloading());
     if (alive) hudAbilities();
@@ -180,7 +178,7 @@ void App::hudTop() {
     } else {
         top.mine.score = drill ? drill->number() : scoreboard.kills;
         if (drill && drill->wait() > 0) top.clock = std::ceil(drill->wait());
-        top.theirs.score = horde ? horde->reached() : deaths;
+        top.theirs.score = deaths;
         if (botsActive())
             for (const Bot& b : bots.list)
                 if (const AgentBody* a = b.alive ? botRenderer.agents.at(b.agent) : nullptr) top.theirs.alive.push_back(a->file);
@@ -191,7 +189,7 @@ void App::hudTop() {
     }
     if (const Spike* s = spikeHere()) top.spike = s->state() == Spike::Planted && drill->wait() <= 0;
     // the free game of a map starts where the defenders do
-    if (drill ? !drill->attacks() : level.hasMap && !level.isBackdrop && !horde) top.role = GameHud::Role::Defender;
+    if (drill ? !drill->attacks() : level.hasMap && !level.isBackdrop) top.role = GameHud::Role::Defender;
     else if (drill) top.role = GameHud::Role::Attacker;
     gameHud.drawTop(top);
     if (!drill) return;
@@ -216,9 +214,6 @@ void App::hudBoard() {
         board.columns = {{"KILLS", 0, {text(s.kills)}}, {"DEATHS", 0, {text(deaths)}}, {"ACCURACY", 0, {percent(s.hits, s.shots)}},
             {"HS %", 0, {percent(s.head, s.hits)}}};
         for (const auto& [name, value] : drill->columns()) board.columns.push_back({name, 0, {value}});
-    } else if (horde) {
-        board.columns = {{"KILLS", 0, {text(s.kills)}}, {"ACCURACY", 0, {percent(s.hits, s.shots)}}, {"HEADSHOTS", 0, {percent(s.head, s.hits)}},
-            {"STREAK", 0, {text(horde->streak())}}, {"BEST", 0, {text(horde->bestStreak())}}, {"REACHED", 0, {text(horde->reached())}}};
     } else {
         // nobody plays from afar: the ping never changes
         board.columns = {{"ULTIMATE", 144, {abilities ? text(abilities->ultimate.now) + " / " + text(abilities->ultimate.most) : "0 / 7"}}, {"KDA", 144, {text(s.kills), text(deaths), "0"}},

@@ -7,7 +7,7 @@
 
 // Only in a map of the game.
 bool App::takesDrills() const {
-    return level.hasMap && !level.isBackdrop && !level.arena && !level.isSkinsRange && !rhythm;
+    return level.hasMap && !level.isBackdrop && !level.isSkinsRange && !rhythm;
 }
 
 std::filesystem::path App::drillsFolder() const { return dataFolder.parent_path() / L"drills"; }

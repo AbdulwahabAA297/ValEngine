@@ -142,7 +142,7 @@ float4 ps(V i, bool front : SV_IsFrontFace) : SV_Target {
         l = bakedLight(e, i.l);
         float y = dot(l, float3(.3, .59, .11)), base = min(y, .6);
         l *= (base * light.y + (y - base) * light.x) / max(y, 1e-4) * indirect.rgb;
-        // What nobody could see in the map was baked black, and shows when the arena moves the buildings.
+        // What nobody could see in the map was baked black, and shows when something moves the buildings: a light with open over 1 fills it.
         dark = eye.w > 1 ? 1 - smoothstep(.02, .45, y) : 0;
         if (dot(n, v) < 0) n = -n;
     }

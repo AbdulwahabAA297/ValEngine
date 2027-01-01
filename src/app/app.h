@@ -21,7 +21,6 @@
 #include "game/audio/surface_sounds.h"
 #include "game/bots/bot_renderer.h"
 #include "game/drills/drill.h"
-#include "game/horde/horde.h"
 #include "game/modes/scoreboard.h"
 #include "game/maps/level.h"
 #include "game/maps/map_parts.h"
@@ -219,7 +218,6 @@ private:
     void chatMatch();
     void chatDrill();
     void chatDeath(const BotShot& shot);
-    void chatStreak(int before, int best);
     std::string chatNumbers(double seconds) const;
     bool chatShows() const;
     bool chatPopups() const;
@@ -239,7 +237,6 @@ private:
     void menuSounds();  // once per frame: the volume, and what opens and closes
     void matchPage();
     void matchSide();
-    void hordeRows();
     void abilityRow();
     void rangeRows();
     void skinTestRows();
@@ -335,7 +332,6 @@ private:
     Sign sign;
     Glass glass;
     std::unique_ptr<RhythmStage> rhythm;  // only in the rhythm room
-    std::unique_ptr<Horde> horde;  // only in the arena
     std::unique_ptr<Drill> drill;  // only in a drill of a map
     std::string drillTitle, drillNotice;
     double drillNoticeAt = 0, drillSharedAt = -9;
@@ -501,7 +497,6 @@ private:
         double at = 0;
         bool waits = false, songEnded = false;
         std::string news;
-        int streak = 0;
     } chatFrom;
     double chatTick = -99, chatCalm = 0, chatStopped = -99, chatSkinFailed = -99;
     double frameGap = 0;  // seconds of the last frame, however long

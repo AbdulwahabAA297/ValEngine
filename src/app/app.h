@@ -257,6 +257,7 @@ private:
 
     // menu/settings_tabs.cpp and menu/crosshair_tab.cpp
     void generalPage();
+    void importValorantSettings();
     void controlsPage();
     void videoPage();
     void resolutionRow();
@@ -340,8 +341,8 @@ private:
     Glass glass;
     std::unique_ptr<RhythmStage> rhythm;  // only in the rhythm room
     std::unique_ptr<Drill> drill;  // only in a drill of a map
-    std::string drillTitle, drillNotice;
-    double drillNoticeAt = 0, drillSharedAt = -9;
+    std::string drillTitle, drillNotice, settingsNotice;
+    double drillNoticeAt = 0, drillSharedAt = -9, settingsNoticeAt = -99;
     DrillPlan importedDrill;
     std::unique_ptr<DrillEditor> editor;  // instead of the drill, while it is being made
     std::filesystem::path drillShared;

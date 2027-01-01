@@ -1,9 +1,43 @@
 // The settings: general, controls, video and audio. The crosshair has a file of its own.
 #include "app/app.h"
+#include "game/settings/valorant_config.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+
+void App::importValorantSettings() {
+    ValorantImport imported;
+    std::string error;
+    if (!importLatestValorantConfig(settings, imported, error)) {
+        settingsNotice = error;
+        settingsNoticeAt = time;
+        return;
+    }
+    if (!test.on && !settingsFile.empty()) saveSettings(settings, settingsFile);
+    char sensBuf[32];
+    std::snprintf(sensBuf, sizeof sensBuf, "%.3g", double(settings.sens));
+    std::string summary = "Imported from VALORANT: ";
+    if (imported.sens) summary += "sens " + std::string(sensBuf);
+    if (imported.crosshairs > 0)
+        summary += (imported.sens ? ", " : "") + std::to_string(imported.crosshairs)
+            + (imported.crosshairs == 1 ? " crosshair" : " crosshairs");
+    if (imported.keys > 0)
+        summary += (imported.sens || imported.crosshairs > 0 ? ", " : "") + std::to_string(imported.keys)
+            + (imported.keys == 1 ? " custom key" : " custom keys");
+    if (!imported.sens && imported.crosshairs == 0 && imported.keys == 0) summary += "settings updated";
+    summary += ".";
+    settingsNotice = std::move(summary);
+    settingsNoticeAt = time;
+}
 
 void App::generalPage() {
+    if (kit.side("IMPORT FROM VALORANT")) kit.ask("import valorant");
+    kit.sideText("Copies sensitivity, aim toggles, enemy highlight color, crosshair profiles and key bindings from your local VALORANT installation.");
+    if (!settingsNotice.empty() && time - settingsNoticeAt < 10) kit.sideText(settingsNotice);
+    if (kit.confirm("import valorant", "IMPORT FROM VALORANT",
+            "Overwrites sensitivity, aim toggles, enemy highlight color, crosshair profiles and key bindings with your most recent local VALORANT account.",
+            "IMPORT"))
+        importValorantSettings();
     kit.beginList("general", MenuKit::kTop);
     kit.section("ACCESSIBILITY");
     kit.onOff("Show Enemy Highlight", settings.outline);

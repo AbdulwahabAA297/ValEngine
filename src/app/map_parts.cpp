@@ -1,6 +1,7 @@
 // The doors, the glass and the plates of the map: the key, the bullets, and what is seen and heard of them.
 #include "app/app.h"
 #include "app/game_hud/key_icon.h"
+#include "game/ui/language.h"
 #include <algorithm>
 #include <cmath>
 
@@ -147,7 +148,7 @@ void App::hudUse() {
     const Vec3 d = player.pos + Vec3{0, 0, player.height / 2} - Vec3{m[12], m[13], m[14]};
     const float away = std::sqrt(dot(d, d)) / 12000, up = -30 - 320 * away, unit = (.2f + 9.1f * away) * std::sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
     drawUseAt({m[12] + m[8] * up, m[13] + m[9] * up, m[14] + m[10] * up}, unit,
-        seconds ? "Available in " + std::to_string(seconds) + (seconds == 1 ? " Second" : " Seconds") : "TOGGLE DOOR", !seconds);
+        doorPrompt(seconds), !seconds);
 }
 
 int App::useKey() const {

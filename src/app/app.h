@@ -55,6 +55,8 @@ public:
 
 private:
     // app.cpp
+    void selectLanguage();
+    std::string levelTitle() const;
     bool openWindow(HINSTANCE instance);
     bool loadLevel();
     void startGear();
@@ -88,6 +90,7 @@ private:
     // Weapon or skin change. Empty color: standard look. take: puts it in the hand, or else only the look changes
     void use(const std::string& name, const std::string& color, bool take = true);
     void pollReaders();
+    void pollSkinText();
     void pollRefresher();  // what an update changed in the files read from the game
     bool refreshes() const { return !test.on || test.refresh; }
     std::string skinName(const Skin& skin) const { return "skins/" + textOf(skinFile(dataFolder, skin).filename()); }
@@ -329,7 +332,7 @@ private:
     Program& program;
     Renderer& renderer;
     Settings settings;
-    std::string settingsFile;
+    std::filesystem::path settingsFile;
     HWND window = nullptr;
     float dpi = 1;
     Level level;
@@ -370,6 +373,10 @@ private:
     // this PC's data folder.
     const std::filesystem::path dataFolder;
     GameReader reader;
+    GameReader skinTextReader;
+    bool triedSkinText = false;
+    double checkedSkinText = 0;
+    size_t skinTextLines = 0;
     GameReader& extractor;
     Progress& extraction;
     int& extracting;
@@ -386,7 +393,7 @@ private:
     std::map<std::string, std::string> skinInUse;  // weapon -> path of the skin in use
 
     struct Request {
-        std::string weapon, color, skinName;
+        std::string weapon, color;
         bool reading = false, take = true;
     } request;
 
@@ -396,7 +403,8 @@ private:
     int previousHand = 0, lastHand = 1;
     int abilityHand = 0;  // what was in the hand when the ability took its place
     bool hasWeapons = false;
-    char filter[64]{};
+    char filter[192]{};
+    std::string previousFilter;
     std::ofstream traceFile;
 
     // The skin on display in the Collection. It is another copy of the weapon: the one in the hand goes on as it is.

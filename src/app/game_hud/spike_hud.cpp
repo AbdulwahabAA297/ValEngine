@@ -1,5 +1,6 @@
 // What the screen says to whoever can defuse the spike (DefusedtUsableHUDComponent). Where it stands on the screen is ours.
 #include "app/game_hud/game_hud.h"
+#include "game/ui/language.h"
 #include "app/game_hud/key_icon.h"
 #include <algorithm>
 
@@ -19,16 +20,16 @@ void GameHud::drawDefuse(int key, float progress) {
         return at.x;
     };
     if (progress < 0) {
-        const float hold = wide("HOLD") + 2 * kSide, use = wide("TO DEFUSE") + 2 * kSide, icon = keyIcon::width(art, key);
+        const float hold = wide(tr("HOLD")) + 2 * kSide, use = wide(tr("TO DEFUSE")) + 2 * kSide, icon = keyIcon::width(art, key);
         const float x = panel(hold + icon + use);
-        art.centered(HudArt::Medium, kPoints, {x + hold / 2, middle}, "HOLD", kWhite);
+        art.centered(HudArt::Medium, kPoints, {x + hold / 2, middle}, tr("HOLD"), kWhite);
         keyIcon::draw(art, key, {x + hold, middle - keyIcon::kHeight / 2});
-        art.centered(HudArt::Medium, kPoints, {x + hold + icon + use / 2, middle}, "TO DEFUSE", kWhite);
+        art.centered(HudArt::Medium, kPoints, {x + hold + icon + use / 2, middle}, tr("TO DEFUSE"), kWhite);
         art.image(art.find("spike"), {center - kIcon / 2, kTop + kHeight + kGap}, {kIcon, kIcon}, kWhite, false, true);
         return;
     }
-    panel(wide("DEFUSING") + 2 * kSide);
-    art.centered(HudArt::Medium, kPoints, {center, middle}, "DEFUSING", kWhite);
+    panel(wide(tr("DEFUSING")) + 2 * kSide);
+    art.centered(HudArt::Medium, kPoints, {center, middle}, tr("DEFUSING"), kWhite);
     constexpr ImVec2 kBar{256, 20}, kTick{2, 20};
     constexpr float kFrame = 6;
     const ImVec2 at{center - kBar.x / 2, kTop + kHeight + kGap + kFrame};

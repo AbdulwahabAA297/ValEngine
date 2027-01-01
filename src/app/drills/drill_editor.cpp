@@ -1,4 +1,5 @@
 #include "app/drills/drill_editor.h"
+#include "game/ui/language.h"
 #include "game/settings/keys.h"
 #include <algorithm>
 #include <cmath>
@@ -188,10 +189,10 @@ void DrillEditor::update(const Input& in, const World& world) {
         if (pressed('G') && aim_.found) {
             constexpr float kOnIt = 60;
             if (plan.spike && flat(aim_.ground, plan.spike->pos) < kOnIt) change([&] { plan.spike.reset(); });
-            else if (!sites) refuse("STILL READING THE BOMB SITES");
-            else if (sites->empty()) refuse("THIS MAP HAS NO BOMB SITE");
-            else if (!onSite(aim_.ground)) refuse("THE SPIKE ONLY GOES ON A BOMB SITE");
-            else if (!aim_.fits) refuse("NO ROOM TO PLANT IT THERE");
+            else if (!sites) refuse(tr("STILL READING THE BOMB SITES"));
+            else if (sites->empty()) refuse(tr("THIS MAP HAS NO BOMB SITE"));
+            else if (!onSite(aim_.ground)) refuse(tr("THE SPIKE ONLY GOES ON A BOMB SITE"));
+            else if (!aim_.fits) refuse(tr("NO ROOM TO PLANT IT THERE"));
             else change([&] { plan.spike = SpikeSpot{aim_.ground, in.yaw, plan.spike ? plan.spike->seconds : Spike::kFuse}; });
         }
         if (pressed('P') && aim_.fits && !aim_.low) change([&] {

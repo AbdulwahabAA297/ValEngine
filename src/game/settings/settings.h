@@ -1,13 +1,16 @@
 #pragma once
 #include "game/ui/crosshair.h"
+#include "game/ui/language.h"
 #include "game/player/movement.h"
 #include "game/settings/keys.h"
+#include <filesystem>
 #include <string>
 
 inline constexpr size_t kMaxCrosshairs = 15;
 
 struct Settings {
     static constexpr MovementSettings mov{};  // game values, not editable
+    Language language = Language::English;
     // same as in the game: see degreesPerCount. adsSens and scopeSens multiply the sensitivity while aiming
     float sens = 0.4f, adsSens = 1, scopeSens = 1;
     Keys keys;
@@ -47,5 +50,5 @@ struct Settings {
     bool botsNear = false;
 };
 
-bool loadSettings(Settings& a, const std::string& file);
-bool saveSettings(const Settings& a, const std::string& file);
+bool loadSettings(Settings& a, const std::filesystem::path& file);
+bool saveSettings(const Settings& a, const std::filesystem::path& file);

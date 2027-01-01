@@ -7,7 +7,8 @@ app  ->  game  ->  engine
 Each layer only uses the ones to its right. The rules that need neither video nor sound are in a separate library, `val_rules`, so
 the tests run without a window.
 
-`src/launcher` is `ValEngine.exe`, which puts an update in its place and opens the game.
+`src/launcher` is `ValEngine.exe`, which puts an update in its place, opens the game, and goes back to the previous version if the new one does not open. `src/update` is
+how a new version is found, downloaded and installed.
 
 `App::frame()` in `src/app/app.cpp` is the place to start reading: it goes through input, simulation, weapons and drawing in order.
 
@@ -153,5 +154,23 @@ The key and the type mappings of the game come from `.env` (see `.env.example`),
 read from the game. A game update may require new ones. A feature that needs game data reads it from the installed game when it is
 missing.
 
-When a skin is wrong, fix the general rule in the extractor instead of that skin, and move `StaleBefore` in `Extract.cs` forward so
-the skins are read again.
+When a skin is wrong, fix the general rule in the extractor instead of that skin.
+
+`data_versions.txt` has the number of each file read from the game, and next to each file in `data/` a `.version` says the number it was read with;
+without one, it is 1. A file with a lower number stays in use while `Refresher` reads it again in the background, and is only replaced by a whole
+one; a skin nobody has equipped is read again when it is equipped. So every change in the extractor says what it affects, and GitHub refuses one
+that does not:
+
+```powershell
+tools/affected.ps1 nothing              # what it reads comes out the same
+tools/affected.ps1 Ascent.map           # only this file
+tools/affected.ps1 "skins/*.weapon"     # every file of a kind
+```
+
+## Updates
+
+`Updater` reads `update.txt` of the latest release, once, when the game opens, and nothing else happens until the player presses the button.
+A release has two packages: the whole `.zip`, and a small `.update` without .NET, for who already has the same one (`play/extractor/runtime.txt`).
+The package is checked against its SHA-256 and against the places it may write in (`placeOf`), prepared in `play/update`, and only then renamed to
+`play/next`. From there on it is the launcher: it moves what it replaces to `play/previous`, opens the game, and brings that back if the game ends
+with an error before its first frames.

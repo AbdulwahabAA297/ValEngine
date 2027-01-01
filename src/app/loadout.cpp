@@ -1,5 +1,6 @@
 // Weapons, skins and everything that is read from the game in the background.
 #include "app/app.h"
+#include "engine/core/data_versions.h"
 #include "engine/core/safe_file.h"
 #include <cstring>
 #include <random>
@@ -82,7 +83,9 @@ void App::use(const std::string& n, const std::string& color, bool take) {
     request = {n, k ? color : "", k ? k->name : "", false, take};
     std::vector<std::string> args;
     if (!isCurrent(weaponFile(n))) args = {"weapons", textOf(dataFolder), n};
-    else if (k && !isCurrent(skinFile(dataFolder, *k), "TRAt"))
+    else if (k && (!isCurrent(skinFile(dataFolder, *k), "TRAt")
+        // chosen in the Collection, a skin that an update changed is read again first
+        || (!take && refreshes() && !refresher.wasTried(skinName(*k)) && DataVersions::current().isOld(dataFolder, skinName(*k)))))
         args = {"skin", textOf(skinFile(dataFolder, *k)), k->color, k->level};
     if (!args.empty()) {
         if (reader.init(args)) request.reading = true;
@@ -330,6 +333,10 @@ void App::pollReaders() {
                 weaponNotice = "The read finished without creating the file.";
                 request = {};
             }
+        } else if (const Skin* k = r == 2 ? findSkin(request.weapon, request.color) : nullptr; k && isCurrent(weaponFile(request.weapon)) && isCurrent(skinFile(dataFolder, *k), "TRAt")) {
+            refresher.tried(skinName(*k));
+            use(request.weapon, std::string(request.color), request.take);
+            weaponNotice = "This skin could not be updated, and stays as it was.";
         } else if (r == 2) {
             weaponNotice = "The read failed. See the log below.";
             request = {};
@@ -394,6 +401,43 @@ void App::pollReaders() {
         if (r == 1) skins.erase(kKnife);
         if (r == 1 && isCurrent(weaponFile(kKnife))) requestKnife();
     }
+    pollRefresher();
+}
+
+void App::pollRefresher() {
+    if (!refreshes() || !hasWeapons) return;
+    if (static double checked = 0; elapsed() < 2 || !isTime(checked, time)) return;
+    const auto fileOf = [](const std::string& n) { return n + ".weapon"; };
+    std::vector<std::string> first{fileOf(wantedWeapon)};
+    const auto addSkin = [&](const std::string& n) {
+        const auto worn = skinInUse.find(n);
+        if (const Skin* k = worn == skinInUse.end() || worn->second.empty() ? nullptr : findSkin(n, worn->second)) first.push_back(skinName(*k));
+    };
+    addSkin(wantedWeapon);
+    for (const std::string& n : {loadout[0], loadout[1], std::string(kKnife)}) {
+        first.push_back(fileOf(n));
+        addSkin(n);
+    }
+    first.push_back("hands/" + agentInUse + ".hands");
+    for (const auto& w : catalog()) addSkin(w.name);
+    refresher.step(first, request.reading || extracting == 0 || readingSpike || readingAbilities || !reading().empty());
+
+    // in the hand, they change while the menu is open, never in the middle of a fight; the rest, when the next place opens
+    if (playing() || request.reading || refresher.fresh.empty()) return;
+    const auto changes = [&](const std::string& n) {
+        const auto worn = skinInUse.find(n);
+        const Skin* k = worn == skinInUse.end() || worn->second.empty() ? nullptr : findSkin(n, worn->second);
+        const std::string skin = k ? skinName(*k) : "";
+        if (refresher.waitsFor(fileOf(n)) || refresher.waitsFor(skin)) return;
+        if (!(refresher.fresh.erase(fileOf(n)) + refresher.fresh.erase(skin))) return;
+        skins.erase(n);
+        for (Weapon* w : {&weapon, &knife, &showcase.weapon}) w->forget(n);
+        showcase.key.clear();
+        if (n == kKnife || n == wantedWeapon) use(n, std::string(skinInUse[n]), false);
+    };
+    for (const auto& w : catalog()) changes(w.name);
+    changes(kKnife);
+    if (refresher.fresh.erase("hands/" + agentInUse + ".hands")) useHands(agentInUse);
 }
 
 // What leaves the hand goes quiet and what comes in starts its equip, before either of them acts.

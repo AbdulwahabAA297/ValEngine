@@ -30,6 +30,8 @@ sealed partial class Weapon {
             new Weapon(game, Holder(level)) { Holds = i }.ConvertAsset(a, chroma, level);
             done.Add(a);
         }
+        // options that a previous reading had and this one does not
+        for (var i = n; File.Exists(output[..^".weapon".Length] + $"~{i}.weapon"); i++) File.Delete(output[..^".weapon".Length] + $"~{i}.weapon");
         return done;
     }
 

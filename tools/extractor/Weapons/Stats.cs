@@ -13,6 +13,18 @@ sealed class Stats(DefaultFileProvider game, string weapon) {
     readonly List<UObject> category = Inheritance(Standard(game, weapon));
     public IReadOnlyList<UObject> Category => category;
 
+    // The numbers of the 20 weapons in a text file.
+    public static int Table(DefaultFileProvider p, string output) {
+        var lines = Weapon.All.AsParallel().AsOrdered().WithDegreeOfParallelism(4)
+            .SelectMany(a => new Stats(p, "/Game/Equippables/Guns/" + a.Primary).Read(null)
+            .Everything.Select(k =>
+            $"{a.Name} {k.Key} {string.Join(' ', k.Value.Select(x => x.ToString(System.Globalization.CultureInfo.InvariantCulture)))}"))
+            .ToList();
+        File.WriteAllLines(output + ".tmp", lines.Prepend("TRN1"));
+        File.Move(output + ".tmp", output, true);
+        return 0;
+    }
+
     public static UObject Standard(DefaultFileProvider game, string package) => game.LoadPackage(package).GetExports()
         .First(e => e.Name.StartsWith("Default__"));
     public static List<UObject> Inheritance(UObject? o) {

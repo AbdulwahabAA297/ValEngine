@@ -35,7 +35,7 @@ static partial class KillBanners {
             return measures[t] = m;
         }
         static void Save(string file, int f, bool srgb, int l, int a, byte[][] mips) {
-            if (File.Exists(file)) return;
+            if (File.Exists(file) && !Again) return;
             var tmp = $"{file}.{Environment.CurrentManagedThreadId}.tmp";
             using (var w = new BinaryWriter(File.Create(tmp))) {
                 w.Write("TRT1"u8);
@@ -49,18 +49,18 @@ static partial class KillBanners {
                     w.Write(b);
                 }
             }
-            try { File.Move(tmp, file); } catch (IOException) when (File.Exists(file)) { File.Delete(tmp); }
+            try { File.Move(tmp, file, Again); } catch (IOException) when (!Again && File.Exists(file)) { File.Delete(tmp); }
         }
         readonly HashSet<string> soundsDone = [];
         void Sound1(string n) {
             var file = Path.Combine(texFolder, "..", "sound", n + ".sound");
-            if (!soundsDone.Add(n) || File.Exists(file)) return;
+            if (!soundsDone.Add(n) || File.Exists(file) && !Again) return;
             var tmp = $"{file}.{Environment.CurrentManagedThreadId}.tmp";
             using (var w = new BinaryWriter(File.Create(tmp))) {
                 w.Write("TRS1"u8);
                 Weapon.SaveSounds(game, w, [n]);
             }
-            try { File.Move(tmp, file); } catch (IOException) when (File.Exists(file)) { File.Delete(tmp); }
+            try { File.Move(tmp, file, Again); } catch (IOException) when (!Again && File.Exists(file)) { File.Delete(tmp); }
         }
         Roll ReadRoll(string fb) {
             if (rolls.TryGetValue(fb, out var r)) return r;

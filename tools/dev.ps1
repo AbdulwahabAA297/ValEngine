@@ -1,6 +1,6 @@
 # Builds, tests and delivers without getting in the way of whoever is using the computer. See docs/TESTING.md.
 #   dev.ps1 setup                      gets CUE4Parse ready and builds the extractor
-#   dev.ps1 package                    what goes in a release, in build\package: the .zip and its SHA-256
+#   dev.ps1 package                    what goes in a release, in build\package: the .zip, the update of who has the game, and their SHA-256
 #   dev.ps1 build                      compiles, with low priority
 #   dev.ps1 test                       automatic tests
 #   dev.ps1 data                       creates or updates build\data, the copy of the played data to work on
@@ -66,14 +66,32 @@ function New-Package {
     Copy-Item "$out\cmake\launcher\Release\ValEngine.exe", "$root\.env.example", "$root\README.md", "$root\LICENSE", "$root\THIRD_PARTY.md" $folder
     Copy-Item "$root\third_party\licenses" "$folder\licenses" -Recurse
     Set-Content "$folder\local\put the usmap here.txt" 'The type mappings go in this folder, as valorant.usmap. README.md says more, in "Play".' -Encoding ascii
+    # .NET is most of the package, and who already has this one does not download it again
+    $deps = Get-Content "$folder\play\extractor\extractor.deps.json" -Raw | ConvertFrom-Json
+    $packs = $deps.targets.($deps.runtimeTarget.name).PSObject.Properties | Where-Object Name -like 'runtimepack.*'
+    $runtime = @($packs | ForEach-Object { $_.Value.runtime, $_.Value.native } | Where-Object { $_ } | ForEach-Object { $_.PSObject.Properties.Name } | Sort-Object -Unique)
+    if (!$runtime) { throw '.NET was not found in the extractor' }
+    $sums = ($runtime | ForEach-Object { "$_ $((Get-FileHash "$folder\play\extractor\$_" -Algorithm SHA256).Hash)" }) -join "`n"
+    $id = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($sums))) -replace '-').Substring(0, 16).ToLower()
+    [IO.File]::WriteAllText("$folder\play\extractor\runtime.txt", "$id`n")
     & "$PSScriptRoot\check_clean.ps1" $folder
-    $version = (Get-Content "$root\VERSION" -TotalCount 1).Trim() -replace '\.\d+$'
+    $full = (Get-Content "$root\VERSION" -TotalCount 1).Trim(); $version = $full -replace '\.\d+$'
     $zip = "ValEngine-$version-windows-x64.zip"
     Get-ChildItem $out -File | Remove-Item
     & "$env:SystemRoot\System32\tar.exe" -a -c -f "$out\$zip" -C $out ValEngine; Assert-Done 'The .zip'
-    $hash = (Get-FileHash "$out\$zip" -Algorithm SHA256).Hash.ToLower()
-    [IO.File]::WriteAllText("$out\SHA256SUMS.txt", "$hash  $zip`n")
-    "$out\$zip"; "SHA-256: $hash"
+    # the same without .NET: the button of the game downloads it. Not called .zip, for nobody to take it for the game
+    $update = "ValEngine-$version.update"
+    $skipped = @($runtime | ForEach-Object { "$folder\play\extractor\$($_.Replace('/', '\'))" })
+    $inside = @(Get-ChildItem $folder -Recurse -File -Force | Where-Object { $skipped -notcontains $_.FullName } |
+        ForEach-Object { $_.FullName.Substring($out.Length + 1).Replace('\', '/') } | Where-Object { $_ -notlike 'ValEngine/local/*' })
+    [IO.File]::WriteAllText("$out\cmake\update.list", ($inside -join "`n") + "`n")
+    & "$env:SystemRoot\System32\tar.exe" -c --format zip -f "$out\$update" -C $out -T "$out\cmake\update.list"; Assert-Done 'The update'
+    $hash = @{}; foreach ($f in $zip, $update) { $hash[$f] = (Get-FileHash "$out\$f" -Algorithm SHA256).Hash.ToLower() }
+    # what the game reads to know that there is a new version (src\update\package.h)
+    [IO.File]::WriteAllText("$out\update.txt", "ValEngine-update 1`nversion $full`nruntime $id`n" +
+        "programs $update $((Get-Item "$out\$update").Length) $($hash[$update])`nwhole $zip $((Get-Item "$out\$zip").Length) $($hash[$zip])`n")
+    [IO.File]::WriteAllText("$out\SHA256SUMS.txt", "$($hash[$zip])  $zip`n$($hash[$update])  $update`n")
+    foreach ($f in $zip, $update) { "$out\$f ($([Math]::Round((Get-Item "$out\$f").Length / 1MB, 1)) MB)"; "SHA-256: $($hash[$f])" }
 }
 
 # relative path -> size and date of each file, without the chunks, which Copy-Chunks takes
@@ -95,7 +113,7 @@ function Read-List {
 
 # Big files are always replaced whole by the extractor, so a hard link is enough: it takes no space and the original stays as it is.
 # Text files can be rewritten in place and need a real copy.
-$rewritten = '\.(txt|skins|log|beatmap|banner|sound)$'
+$rewritten = '\.(txt|skins|log|beatmap|banner|sound|version)$'
 function Copy-Light([string]$from, [string]$to) {
     [void][IO.Directory]::CreateDirectory((Split-Path $to))
     if ([IO.File]::Exists($to)) { [IO.File]::Delete($to) }
@@ -114,6 +132,12 @@ function Copy-Chunks([string]$from, [string]$to, [string]$except) {
     }
 }
 
+# The version a file was read with (data_versions.txt) is written next to it, and goes where it goes. Without one, it is the first.
+function Copy-Version([string]$from, [string]$to, [string]$there) {
+    if ([IO.File]::Exists("$from.version")) { Copy-Light "$from.version" "$to.version" }
+    elseif ([IO.File]::Exists("$there.version")) { [IO.File]::WriteAllText("$to.version", "1`n") }
+}
+
 function Update-Copy {
     # each folder has its own chunks: a link to the folder of the other would let a cleanup here delete the ones there
     if ((Test-Path "$copy\chunks") -and (Get-Item "$copy\chunks").LinkType) { [IO.Directory]::Delete("$copy\chunks") }
@@ -121,6 +145,7 @@ function Update-Copy {
     $theirs = Get-Files $data; $mine = Get-Files $copy; $known = Read-List
     $kept = 0; $new = 0
     foreach ($p in $theirs.Keys) {
+        if ($p -like '*.version') { continue }
         if ($mine[$p] -eq $theirs[$p]) {
             $known[$p] = $theirs[$p]
             # two copies of the same: back to one on the disk
@@ -129,6 +154,7 @@ function Update-Copy {
         }
         if ($mine[$p] -and $mine[$p] -ne $known[$p]) { $kept++; continue }  # changed here
         Copy-Light "$data\$p" "$copy\$p"
+        Copy-Version "$data\$p" "$copy\$p" "$copy\$p"
         $known[$p] = $theirs[$p]; $new++
     }
     $known.GetEnumerator() | ForEach-Object { [pscustomobject]@{Path = $_.Key; Stamp = $_.Value} } |
@@ -178,10 +204,11 @@ function Publish-Build {
     if ($player -ne $root) { Update-Launchers }
     $theirs = Get-Files $data; $mine = Get-Files $copy; $known = Read-List
     foreach ($p in $mine.Keys) {
-        if ($p -match $ownedByPlayer -or $mine[$p] -eq $theirs[$p] -or $mine[$p] -eq $known[$p]) { continue }
+        if ($p -like '*.version' -or $p -match $ownedByPlayer -or $mine[$p] -eq $theirs[$p] -or $mine[$p] -eq $known[$p]) { continue }
         # a skin the player deleted, or read again since, stays that way: the game reads the missing ones when they are chosen
         if ($p -like 'skins\*' -and (!$theirs[$p] -or [long]($theirs[$p] -split ' ')[1] -ge [long]($mine[$p] -split ' ')[1])) { continue }
         Copy-Light "$copy\$p" "$staging\data\$p"
+        Copy-Version "$copy\$p" "$staging\data\$p" "$data\$p"
         "data: $p"
     }
     if (Test-Path "$staging\data\skins") { Copy-Chunks $copy "$staging\data" $data }

@@ -44,6 +44,12 @@ void Weapon::ask(Renderer& v, const std::string& name, const std::wstring& file,
     else launch();
 }
 
+void Weapon::forget(const std::string& name) {
+    for (const auto& g : stored_)
+        if (g->name == name) retired_.push_back(g);  // a sound of it may still be playing
+    std::erase_if(stored_, [&](const auto& g) { return g->name == name; });
+}
+
 int Weapon::receive(Sound& sound, std::string& error, bool waitFor) {
     if (!reading_.valid()) return -1;
     if (!waitFor && reading_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return 0;
@@ -74,6 +80,10 @@ int Weapon::receive(Sound& sound, std::string& error, bool waitFor) {
         putOut();
         if (item_) ammo_[item_->name] = {bullets, reserve};
         item_ = std::move(isNew);
+        if (!retired_.empty()) {
+            if (!silent) sound.muteAll();
+            retired_.clear();
+        }
         putOut();
         recoil_.use(&item_->base->num);
         fx_.forget();

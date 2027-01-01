@@ -27,6 +27,27 @@ static class Chunks {
         return t;
     }
 
+    public static bool IsSplit(string file) {
+        using var f = File.OpenRead(file);
+        var b = new byte[8];
+        return f.ReadAtLeast(b, 8, false) == 8 && b.AsSpan(4, 4).SequenceEqual("JUNT"u8);
+    }
+
+    // What no skin uses anymore, after many were read again. Only with no other reading of skins going on. What is recent stays.
+    public static void Clean(string cache) {
+        var folder = Path.Combine(cache, "chunks");
+        if (!Directory.Exists(folder)) return;
+        var used = new HashSet<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(cache, "skins"), "*.weapon")) {
+            if (!IsSplit(file)) continue;
+            var b = File.ReadAllBytes(file);
+            for (var i = 20; i + 20 <= b.Length; i += 20) used.Add(Convert.ToHexStringLower(b, i, 16));
+        }
+        foreach (var f in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            if (!used.Contains(Path.GetFileName(f)) && File.GetLastWriteTimeUtc(f) < DateTime.UtcNow.AddHours(-1))
+                try { File.Delete(f); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {}
+    }
+
     public static void Split(string file, string cache) {
         var b = File.ReadAllBytes(file);
         if (b.Length < 8 || b.AsSpan(4, 4).SequenceEqual("JUNT"u8)) return;

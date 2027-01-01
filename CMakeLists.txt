@@ -12,9 +12,15 @@ add_library(imgui STATIC
   ${IMGUI}/backends/imgui_impl_win32.cpp ${IMGUI}/backends/imgui_impl_dx11.cpp)
 target_include_directories(imgui PUBLIC ${IMGUI} ${IMGUI}/backends)
 
+# The versions of what is read from the game go inside the application.
+file(READ data_versions.txt DATA_VERSIONS)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS data_versions.txt)
+configure_file(src/engine/core/data_versions_text.h.in generated/data_versions_text.h @ONLY)
+
 # Rules without video or sound: everything here is tested without opening a window.
 add_library(val_rules STATIC
   src/engine/assets/puddles.cpp
+  src/engine/core/data_versions.cpp
   src/engine/core/safe_file.cpp
   src/engine/physics/collision.cpp
   src/engine/render/air_light.cpp
@@ -48,7 +54,7 @@ add_library(val_rules STATIC
   src/game/weapons/penetration.cpp
   src/game/weapons/recoil.cpp
   src/game/weapons/weapon_stats.cpp)
-target_include_directories(val_rules PUBLIC src)
+target_include_directories(val_rules PUBLIC src PRIVATE "${CMAKE_BINARY_DIR}/generated")
 target_link_libraries(val_rules PUBLIC user32)
 
 # Video, sound and files. Knows nothing about weapons, bots or modes.
@@ -98,6 +104,15 @@ add_library(val_game STATIC
   src/game/weapons/weapon_pose.cpp)
 target_link_libraries(val_game PUBLIC val_engine)
 
+# New versions: asked for and downloaded by the game, put in their place by the launcher.
+add_library(val_update STATIC src/update/download.cpp src/update/package.cpp src/update/updater.cpp)
+add_library(val_install STATIC src/update/install.cpp)
+foreach(name val_update val_install)
+  target_include_directories(${name} PUBLIC src)
+  target_compile_definitions(${name} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+endforeach()
+target_link_libraries(val_update PUBLIC winhttp bcrypt)
+
 add_executable(ValEngine WIN32
   src/app/abilities.cpp
   src/app/app.cpp
@@ -135,6 +150,7 @@ add_executable(ValEngine WIN32
   src/app/main.cpp
   src/app/narration.cpp
   src/app/options.cpp
+  src/app/refresher.cpp
   src/app/rhythm/hit_sounds.cpp
   src/app/rhythm/rhythm_editor.cpp
   src/app/rhythm/rhythm_stage.cpp
@@ -143,13 +159,15 @@ add_executable(ValEngine WIN32
   src/app/setup.cpp
   src/app/simulation.cpp
   src/app/test_run.cpp
+  src/app/updates.cpp
   src/app/window.cpp
   src/app/app.rc)
-target_link_libraries(ValEngine PRIVATE val_game imgui winmm)
+target_link_libraries(ValEngine PRIVATE val_game val_update val_install imgui winmm)
 
 # What the player opens, next to the folder of the game.
 add_executable(launcher WIN32 src/launcher/main.cpp src/app/app.rc)
 set_target_properties(launcher PROPERTIES OUTPUT_NAME ValEngine RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/launcher")
+target_link_libraries(launcher PRIVATE val_install)
 target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 
 enable_testing()
@@ -164,3 +182,12 @@ endforeach()
 add_executable(kill_banner_tests tests/kill_banner_tests.cpp)
 target_link_libraries(kill_banner_tests PRIVATE val_game)
 add_test(NAME kill_banner COMMAND kill_banner_tests ${CMAKE_BINARY_DIR}/data/banners -)
+add_executable(fake_game WIN32 tests/fake_game.cpp)
+add_executable(update_tests tests/update_tests.cpp)
+foreach(name fake_game update_tests)
+  target_link_libraries(${name} PRIVATE val_install)
+  target_compile_definitions(${name} PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+endforeach()
+target_link_libraries(update_tests PRIVATE val_rules val_update ws2_32)
+add_dependencies(update_tests launcher fake_game)
+add_test(NAME update COMMAND update_tests $<TARGET_FILE:launcher> $<TARGET_FILE:fake_game>)

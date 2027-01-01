@@ -6,14 +6,11 @@ using CUE4Parse.FileProvider;
 // The main process lists and counts; workers convert in parallel and stop with it. Stopping and calling again continues where it
 // was.
 static class Extract {
-    // Skins saved before this date are read again. Move it forward when a fix in the extractor changes what the files hold; the
-    // app keeps opening the existing ones meanwhile.
-    static readonly DateTime StaleBefore = new(2026, 12, 31, 16, 40, 0, DateTimeKind.Utc);
     static readonly (string Folder, string Where)[] Originals = [("knives", "/Equippables/Melee/"),
         ("buddies", "/Equippables/Buddies/")];
 
     static bool IsReady(string file, string mark) {
-        if (!File.Exists(file) || File.GetLastWriteTimeUtc(file) < StaleBefore) return false;
+        if (!File.Exists(file) || !Versions.IsCurrent(file)) return false;
         using var f = File.OpenRead(file);
         var m = new byte[4];
         return f.Read(m) == 4 && System.Text.Encoding.ASCII.GetString(m) == mark;
@@ -103,6 +100,7 @@ static class Extract {
                 Console.WriteLine($"FAILED\tworker\tstopped with code {f.ExitCode}");
             }
         }
+        if (failures == 0) Chunks.Clean(cache);
         Console.WriteLine($"PROGRESS {doneCount} {total} {failures} 0");
         return 0;
     }
@@ -128,9 +126,11 @@ static class Extract {
                         var a = Path.Combine(cache, c[1] + ".weapon");
                         new Weapon(p, c[1]).ConvertAsset(a);
                         Shrink(a);
+                        Versions.Done(a);
                     } else if (c[0] == "skin") {
                         var a = Path.Combine(cache, "skins", c[2][(c[2].LastIndexOf('/') + 1)..] + ".weapon");
                         foreach (var q in Weapon.ConvertSkin(p, a, c[2], c[3])) Chunks.Split(q, cache);
+                        Versions.Done(a);
                     } else Store(p, cache, c[1], c[2], int.Parse(c[3]));
                     outside.WriteLine("DONE\t" + name);
                     break;

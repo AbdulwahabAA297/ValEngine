@@ -106,6 +106,21 @@ void App::chatReaders() {
     follow("abilities", readingAbilities, abilitiesReader, "the abilities");
     follow("skin", request.reading, reader, request.skinName.empty() ? "the " + request.weapon : request.skinName + " (" + request.weapon + ")");
 
+    // what an update changed
+    ChatJob& again = chatJobs["refresh"];
+    if (const std::string news = refresher.news(); !news.empty()) {
+        if (!again.line) again = {chat.say(Channel::System, "Updating what comes from your VALORANT: " + news, time, true), time, "", time};
+        else if (time - again.told > .5) {
+            again.told = time;
+            chat.change(again.line, Channel::System, "Updating what comes from your VALORANT: " + news, time, true);
+        }
+    } else if (again.line) {
+        const int failed = refresher.failures() - std::exchange(refreshFailures, refresher.failures());
+        chat.change(again.line, failed ? Channel::Warning : Channel::System, failed ? line("%d files could not be updated, and stay as they were: ", failed) + refresher.failure()
+            : "Ready: what this version changed, in " + minutes(time - again.since), time, false);
+        again = {};
+    }
+
     // all the skins at once
     const Progress& p = extraction;
     if (extracting == 0) {

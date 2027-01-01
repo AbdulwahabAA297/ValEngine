@@ -39,14 +39,19 @@ sealed partial class Weapon {
         return [.. r.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
+    static bool Passes(Agent a, string? filter, bool whole) => filter == null || (whole ? a.File == filter : a.Name.Contains(filter, StringComparison.OrdinalIgnoreCase));
+
     // Every agent, or those with this part in the name, and the list the application shows.
-    public static int Hands(DefaultFileProvider game, string data, string? filter) {
+    // whole: the filter is the name of the file of one of them.
+    public static int Hands(DefaultFileProvider game, string data, string? filter, bool whole = false) {
         var folder = Directory.CreateDirectory(Path.Combine(data, "hands")).FullName;
         var all = Agents(game);
         var failed = 0;
-        Parallel.ForEach(all.Where(a => filter == null || a.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)),
+        Parallel.ForEach(all.Where(a => Passes(a, filter, whole)),
             new ParallelOptions { MaxDegreeOfParallelism = 3 }, a => {
-            try { new Weapon(game, ofPerson: true).WriteHands(a, Path.Combine(folder, a.File + ".hands")); } catch (Exception e) {
+            try { new Weapon(game, ofPerson: true).WriteHands(a, Path.Combine(folder, a.File + ".hands"));
+                Versions.Done(Path.Combine(folder, a.File + ".hands"));
+            } catch (Exception e) {
                 Interlocked.Increment(ref failed);
                 Log.Step("Notice", $"hands of {a.Name} not read: {e.Message}");
             }

@@ -169,7 +169,10 @@ std::pair<int, int> deleteSkins(const fs::path& cache) {
     for (const auto& f : fs::directory_iterator(cache / L"skins", e))
         if (f.path().extension() == L".weapon") files.push_back(f.path());
     int failed = 0;
-    for (const auto& f : files) failed += !fs::remove(f, e);
+    for (const auto& f : files) {
+        failed += !fs::remove(f, e);
+        fs::remove(f.native() + L".version", e);
+    }
     return {int(files.size()) - failed, failed};
 }
 

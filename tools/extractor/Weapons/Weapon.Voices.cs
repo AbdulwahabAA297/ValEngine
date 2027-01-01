@@ -30,7 +30,7 @@ sealed partial class Weapon {
         ("start-defense", "Defender", 2788587059), ("start-defense-winning", "Defender", 4096027421),
         ("start-defense-losing", "Defender", 1467577935)];
 
-    public static int Voices(DefaultFileProvider game, string data, string? first) {
+    public static int Voices(DefaultFileProvider game, string data, string? first, bool only = false) {
         var folder = Directory.CreateDirectory(Path.Combine(data, "voices")).FullName;
         var all = Agents(game);
         var failed = 0;
@@ -46,16 +46,20 @@ sealed partial class Weapon {
             if (!File.Exists(file)) return false;
             using var f = File.OpenRead(file);
             var tag = new byte[4];
-            return f.Read(tag) == 4 && System.Text.Encoding.ASCII.GetString(tag) == VoicesVersion;
+            return f.Read(tag) == 4 && System.Text.Encoding.ASCII.GetString(tag) == VoicesVersion && Versions.IsCurrent(file);
         }
-        if (!Has("Announcer"))
-            Try("Announcer", () => WriteLines(game, Path.Combine(folder, "Announcer.voices"), false,
-                [.. AnnouncerLines.Select(l => (l.Moment, "Play_VO_Announcer_" + l.Event))]));
-        Parallel.ForEach(Partitioner.Create(all.Where(a => !Has(a.File)).OrderBy(a => a.File != first).ToList().AsEnumerable(),
+        bool Wanted(string who) => only ? who == first : !Has(who);
+        if (Wanted("Announcer"))
+            Try("Announcer", () => {
+                WriteLines(game, Path.Combine(folder, "Announcer.voices"), false, [.. AnnouncerLines.Select(l => (l.Moment, "Play_VO_Announcer_" + l.Event))]);
+                Versions.Done(Path.Combine(folder, "Announcer.voices"));
+            });
+        Parallel.ForEach(Partitioner.Create(all.Where(a => Wanted(a.File)).OrderBy(a => a.File != first).ToList().AsEnumerable(),
             EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = 4 }, a => Try(a.Name, () => {
             var lines = LinesOf(game, a, all);
             WriteLines(game, Path.Combine(folder, a.File + ".enemy.voices"), true, [.. lines.Where(l => l.Moment == "death")]);
             WriteLines(game, Path.Combine(folder, a.File + ".voices"), false, lines);
+            Versions.Done(Path.Combine(folder, a.File + ".voices"));
         }));
         Log.Step("Voices ready", $"{failed} failed");
         return failed > 0 ? 1 : 0;

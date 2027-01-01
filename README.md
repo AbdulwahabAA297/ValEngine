@@ -36,6 +36,15 @@ The first time, the game reads the maps, the weapons and the sounds from your VA
 minutes: the screen shows what is being read and what went wrong, if anything. The agents, the voices and the banners keep being read
 while you play, with a line in the chat until they are ready.
 
+### Updates
+
+When the game opens it asks GitHub whether there is a new version, and says so in the main menu and in the Esc menu. Nothing is downloaded or installed
+until you press **Update**: then it is downloaded, checked and opened in the place of the old one. Your settings, drills, songs, chosen skins, key and
+mappings stay as they are, and if the new version does not open, the previous one comes back.
+
+What is read from VALORANT is not read all over again: each version knows which of those files it changed, and only these are read again, while
+you play with the ones you had.
+
 The application is not signed, so Windows may warn about it. To know that a file came from here, compare its SHA-256 with the one of the release, in
 PowerShell:
 

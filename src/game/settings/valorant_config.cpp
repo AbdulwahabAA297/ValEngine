@@ -419,6 +419,12 @@ namespace {
         return -1;
     }
 
+    // A key of a single agent ("characterName") is not the one of all of them.
+    bool isForAll(const Json& entry) {
+        const std::string agent = entry.get("characterName") ? entry.get("characterName")->asString() : "";
+        return agent.empty() || agent == "None";
+    }
+
     int importKeybinds(Keys& keys, const std::filesystem::path& file) {
         std::string raw;
         if (!readFile(file, raw)) return 0;
@@ -429,6 +435,7 @@ namespace {
         next.standard();
         if (const Json* actions = root.get("actionMappings"); actions && actions->kind == Json::Array) {
             for (const Json& entry : actions->items) {
+                if (!isForAll(entry)) continue;
                 const int act = actionOf(entry.get("name") ? entry.get("name")->asString() : "");
                 const int slot = entry.get("bindIndex") ? int(entry.get("bindIndex")->asNumber(-1)) : -1;
                 const int code = keyCodeOf(entry.get("key") ? entry.get("key")->asString() : "");
@@ -437,6 +444,7 @@ namespace {
         }
         if (const Json* axes = root.get("axisMappings"); axes && axes->kind == Json::Array) {
             for (const Json& entry : axes->items) {
+                if (!isForAll(entry)) continue;
                 const std::string name = entry.get("name") ? entry.get("name")->asString() : "";
                 const int slot = entry.get("bindIndex") ? int(entry.get("bindIndex")->asNumber(-1)) : -1;
                 const int code = keyCodeOf(entry.get("key") ? entry.get("key")->asString() : "");
@@ -543,7 +551,11 @@ bool importValorantConfig(Settings& settings, const std::filesystem::path& accou
     if (const auto it = ini.find("SavedCrosshairProfileData"); it != ini.end()) {
         Json parsed;
         bool ok = parseJson(it->second, parsed);
-        if (ok && parsed.kind == Json::String) ok = parseJson(parsed.text, parsed);
+        if (ok && parsed.kind == Json::String) {
+            const std::string inner = std::move(parsed.text);
+            parsed = {};
+            ok = parseJson(inner, parsed);
+        }
         if (ok && parsed.kind == Json::Object) {
             if (const Json* profiles = parsed.get("profiles"); profiles && profiles->kind == Json::Array && !profiles->items.empty()) {
                 std::vector<Crosshair> loaded;

@@ -89,7 +89,8 @@ int main() {
         "    {\"name\": \"EquipLastUsed\", \"bindIndex\": 0, \"key\": \"MouseScrollUp\"},\n"
         "    {\"name\": \"Activate_Level\", \"bindIndex\": 1, \"key\": \"ThumbMouseButton\"},\n"
         "    {\"name\": \"Activate_Ability1\", \"bindIndex\": 0, \"key\": \"ThumbMouseButton2\"},\n"
-        "    {\"name\": \"Inspect\", \"bindIndex\": 0, \"key\": \"None\"},\n"
+        "    {\"name\": \"Inspect\", \"bindIndex\": 0, \"key\": \"None\", \"characterName\": \"None\"},\n"
+        "    {\"name\": \"Reload\", \"bindIndex\": 0, \"key\": \"P\", \"characterName\": \"Wushu\"},\n"
         "    {\"name\": \"UnknownAction\", \"bindIndex\": 0, \"key\": \"F9\"}\n"
         "  ],\n"
         "  \"axisMappings\": [\n"
@@ -144,6 +145,7 @@ int main() {
             && s.keys.t[ActSpike][0] == '4' && s.keys.t[ActSpike][1] == VK_XBUTTON1
             && s.keys.t[ActAbilityQ][0] == VK_XBUTTON2 && s.keys.t[ActInspect][0] == 0
             && s.keys.t[ActForward][0] == 'Z');
+        verifies("the key of a single agent is left out", s.keys.t[ActReload][0] == 'R');
     }
 
     // 3. Corrupt JSON in crosshairs and keybinds does not crash or corrupt existing crosshairs.

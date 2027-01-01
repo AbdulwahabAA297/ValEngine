@@ -455,6 +455,9 @@ void Particles::spawn(const FxEmitter& e, Alive1& v, const Alive& i, const Where
                 break;
         }
     if (p.baseSize.x == 0 && p.baseSize.y == 0 && p.baseSize.z == 0) p.baseSize = p.tam;
+    // As in Unreal (GetParticleBaseSize), the sign of the size does not turn a model over: with it, the fire of the Elderflame Dagger
+    // came out of the other end of the knife. On a sheet it only flips the image.
+    if (e.model >= 0) p.baseSize = {std::abs(p.baseSize.x), std::abs(p.baseSize.y), std::abs(p.baseSize.z)};
     if (e.interpolate == 3) p.sub = std::floor(luck() * float(e.columns * e.lines));
     const bool a = luck() > .5f, b = luck() > .5f;
     const int f = e.turns;

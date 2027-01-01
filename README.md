@@ -13,6 +13,8 @@ An aim and skins trainer for Windows, with the feel, weapons and look of VALORAN
 
 **[Download](https://github.com/koalabrezo/ValEngine/releases/latest)**
 
+<img src="assets/screenshot.jpg" width="900" alt="Jett holding the gold Forsaken Operator on Ascent, with an enemy ahead">
+
 </div>
 
 Models, sounds and stats are read from the game installed on your computer. The game itself is never changed or opened, and nothing of

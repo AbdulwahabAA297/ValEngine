@@ -65,8 +65,11 @@ static class Extract {
         var start = doneCount;
         var gate = new object();
         Console.WriteLine($"PROGRESS {doneCount} {total} 0 -1");
-        // Half of the cores, up to 5: leaves machine to play while extracting.
-        var n = Math.Clamp(Environment.ProcessorCount / 2, 1, 5);
+        // Use full available cores (up to 12) for fast extraction; override via VAL_WORKERS.
+        var n = int.TryParse(Environment.GetEnvironmentVariable("VAL_WORKERS"), out var customN) && customN > 0
+            ? Math.Clamp(customN, 1, 16)
+            : Math.Clamp(Environment.ProcessorCount - 1, 2, 12);
+        var lowPrio = Environment.GetEnvironmentVariable("VAL_LOW_PRIORITY") == "1";
         var children = new List<Process>();
         for (var i = 0; i < n && tasks.Count > 0; i++) {
             var s = new ProcessStartInfo(Environment.ProcessPath!) { RedirectStandardOutput = true, UseShellExecute = false,
@@ -76,7 +79,7 @@ static class Extract {
             foreach (var x in new[] { "worker", cache, i.ToString(), n.ToString(), Environment.ProcessId.ToString() })
                 s.ArgumentList.Add(x);
             var f = Process.Start(s)!;
-            try { f.PriorityClass = ProcessPriorityClass.BelowNormal; } catch {}
+            if (lowPrio) try { f.PriorityClass = ProcessPriorityClass.BelowNormal; } catch {}
             children.Add(f);
             f.OutputDataReceived += (_, e) => {
                 if (e.Data is not {} l || !(l.StartsWith("DONE\t") || l.StartsWith("FAILED\t"))) return;
@@ -144,8 +147,9 @@ static class Extract {
         return 0;
     }
 
-    // Windows' own compression: the file takes about a third less space and opens the same. If it fails, it stays at normal size.
+    // Optional NTFS compression (VAL_COMPACT=1). Skipped by default because spawning compact.exe per weapon stalls extraction.
     public static void Shrink(string file) {
+        if (Environment.GetEnvironmentVariable("VAL_COMPACT") != "1") return;
         try {
             using var c = Process.Start(new ProcessStartInfo("compact.exe", ["/c", "/exe:xpress8k", file]) { CreateNoWindow =
                 true, UseShellExecute = false, RedirectStandardOutput = true });

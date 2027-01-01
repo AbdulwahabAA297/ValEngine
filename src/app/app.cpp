@@ -276,7 +276,7 @@ void App::beginInterface() {
 }
 
 bool App::frame() {
-    limiter.waitFor(ui.menuOpen ? settings.menuFps : settings.gameFps);
+    if (settings.vsync <= 0) limiter.waitFor(ui.menuOpen ? settings.menuFps : settings.gameFps);
     frameStart = now();
     MSG m;
     while (PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE)) {
@@ -369,7 +369,7 @@ bool App::frame() {
         testStrip();
         testFinish();
     }
-    if (renderer.present()) return true;
+    if (renderer.present(settings.vsync > 0)) return true;
     message(renderer.error(), "Video error", MB_ICONERROR);
     return false;
 }

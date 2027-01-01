@@ -380,7 +380,7 @@ namespace {
         static const std::pair<const char*, Action> kMap[]{
             {"PrimaryTrigger", ActFire}, {"SecondaryTrigger", ActAim}, {"Reload", ActReload}, {"Jump", ActJump},
             {"Crouch", ActCrouch}, {"Walk", ActWalk}, {"Activate_Primary", ActPrimary}, {"Activate_Secondary", ActSecondary},
-            {"Activate_Melee", ActMelee}, {"Activate_Grenade", ActAbilityC}, {"Activate_Ability1", ActAbilityQ},
+            {"Activate_Melee", ActMelee}, {"EquipLastUsed", ActLastWeapon}, {"Activate_Grenade", ActAbilityC}, {"Activate_Ability1", ActAbilityQ},
             {"Activate_Ability2", ActAbilityE}, {"Activate_Ultimate", ActUltimate}, {"Inspect", ActInspect},
             {"UseObject", ActUse}, {"Activate_Level", ActSpike}, {"UseAlternateObject", ActSpike},
             {"OpenArmory", ActShop}, {"OpenScoreboard", ActScoreboard}, {"ToggleScoreboard", ActScoreboard},

@@ -91,6 +91,11 @@ Command App::handsCommand() {
                 break;
             }
         if (clicked[ActMelee]) hand = 2;
+        else if (clicked[ActLastWeapon] && lastHand != hand) {
+            if (lastHand == 2) hand = 2;
+            else if (lastHand >= 0 && lastHand < 2 && !loadout[size_t(lastHand)].empty())
+                use(loadout[size_t(lastHand)], skinInUse[loadout[size_t(lastHand)]]);
+        }
     }
     return c;
 }

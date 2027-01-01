@@ -86,6 +86,7 @@ int main() {
         "{\n"
         "  \"actionMappings\": [\n"
         "    {\"name\": \"Jump\", \"bindIndex\": 1, \"key\": \"MouseScrollDown\"},\n"
+        "    {\"name\": \"EquipLastUsed\", \"bindIndex\": 0, \"key\": \"MouseScrollUp\"},\n"
         "    {\"name\": \"Activate_Level\", \"bindIndex\": 1, \"key\": \"ThumbMouseButton\"},\n"
         "    {\"name\": \"Activate_Ability1\", \"bindIndex\": 0, \"key\": \"ThumbMouseButton2\"},\n"
         "    {\"name\": \"Inspect\", \"bindIndex\": 0, \"key\": \"None\"},\n"
@@ -138,7 +139,8 @@ int main() {
         verifies("imported crosshairs round-trip through writeCode/parseCode", roundTripOk);
 
         verifies("keybinds mapped (wheel, mouse4/5, unbind, axis)",
-            res.keys >= 4 && s.keys.t[ActJump][0] == VK_SPACE && s.keys.t[ActJump][1] == kWheelDown
+            res.keys >= 5 && s.keys.t[ActJump][0] == VK_SPACE && s.keys.t[ActJump][1] == kWheelDown
+            && s.keys.t[ActLastWeapon][0] == kWheelUp
             && s.keys.t[ActSpike][0] == '4' && s.keys.t[ActSpike][1] == VK_XBUTTON1
             && s.keys.t[ActAbilityQ][0] == VK_XBUTTON2 && s.keys.t[ActInspect][0] == 0
             && s.keys.t[ActForward][0] == 'Z');

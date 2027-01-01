@@ -38,7 +38,7 @@ void Weapon::ask(Renderer& v, const std::string& name, const std::wstring& file,
     requestedName_ = name;
     requestedFile_ = file;
     requestedSkin_ = skin;
-    instant_ = false;
+    draw_ = Draw::Normal;
     leaving_ = item_ != nullptr;
     if (reading_.valid()) other_ = true;
     else launch();
@@ -178,7 +178,7 @@ void Weapon::store(Sound& sound) {
     if (!item_) return;
     quiet(sound);
     away_ = true;
-    instant_ = false;
+    draw_ = Draw::Normal;
     aim_ = view_ = 0;
     way_ = {};
     wanted_ = 0;

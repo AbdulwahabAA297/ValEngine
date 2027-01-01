@@ -10,6 +10,7 @@ namespace names {
     inline constexpr const char* kEquip = "equipar";
     inline constexpr const char* kFastEquip = "equiparrapido";
     inline constexpr const char* kStatInstantEquip = "equipar.instantaneo";
+    inline constexpr const char* kStatQuickEquip = "equipar.rapido";
     inline constexpr const char* kInspect = "inspecionar";
     inline constexpr const char* kArrive = "chegar";
     inline constexpr const char* kShoot = "atirar";

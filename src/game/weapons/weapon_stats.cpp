@@ -125,6 +125,8 @@ WeaponStats WeaponStats::assemble(const Table& t) {
     a.reserve = int(num(names::kStatReserve, 0));
     a.equip = num(names::kEquip, 1);
     a.instantEquip = num(names::kStatInstantEquip, .2f);
+    a.quickEquip = num(names::kStatQuickEquip, a.instantEquip);
+    a.quickPace = std::clamp(num(names::kStatQuickEquip, 1, 1), .1f, 10.f);
     a.speed = num(names::kStatSpeed, .8f);
     if (has(names::kStatKnife)) {
         a.knife.exists = true;

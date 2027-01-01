@@ -48,8 +48,9 @@ the tests run without a window.
   `SpikeRoutes` finds the way to it from anywhere, for the bots who leave their places, and the `posts` to hold it from: something to
   stand by, the spike in sight, and the place where one of the ways to it comes into view. Only one bot goes to the spike; the others
   that move each take a post, of different ways first, and one of them takes over if it falls.
-  After the spike the weapon comes back with the instant equip of the game (`Weapon::unholster(true)`, `StatInstantEquip`), and
-  `App::pickStrongest` says which one, by the setting "Auto-Equip Prioritizes"; after an ability too.
+  After the spike the weapon comes back with the instant equip of the game (`Weapon::Draw::Instant`), and after an ability with the
+  quick one, which is the same animation at a slower pace. `App::pickStrongest` says which weapon, by the setting "Auto-Equip
+  Prioritizes".
   The editor only plants it inside a `BombSite`, read from the game mode of the map. What its explosion paints on the scene is `BallPaint`,
   for the emitters with `ballEdge`.
 - **How the bots of the drills aim and fight:** `Instincts`: the aim waits at the height of a head, what they learn of the player moves it to

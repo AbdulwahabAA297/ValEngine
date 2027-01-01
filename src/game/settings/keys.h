@@ -9,6 +9,7 @@ enum Action {
 };
 
 inline constexpr int kWheelUp = 256, kWheelDown = 257, kKeyCount = 258;
+inline bool isWheel(int key) { return key == kWheelUp || key == kWheelDown; }
 
 // key: name in the settings file
 struct ActionInfo {

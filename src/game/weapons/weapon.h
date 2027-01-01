@@ -37,9 +37,11 @@ public:
 
     // Pulls out the one already loaded. instant: the short draw of a weapon that comes back by itself; it also counts for one that
     // is still being read.
-    void unholster(bool instant = false) {
-        instant_ = instant;
-        if (item_ && !(instant && leaving_)) {
+    enum class Draw { Normal, Quick, Instant };  // EEquipSpeed
+
+    void unholster(Draw draw = Draw::Normal) {
+        draw_ = draw;
+        if (item_ && !(draw != Draw::Normal && leaving_)) {
             swing_ = -1;
             next_ = 0;
             tSwing_ = knifeWait_ = 0;
@@ -558,7 +560,8 @@ private:
     std::vector<int> eject_;
     // Another one was asked for: this one is already out of the hand. It neither acts nor sounds, so the new one always goes through
     // its whole equip before the first shot.
-    bool instant_ = false;  // the next draw is the short one
+    Draw draw_ = Draw::Normal;  // the next one
+    bool quick_ = false;  // the one being made: its time runs at its own pace
     bool leaving_ = false, away_ = false;  // away_: stored, not drawn until it is pulled out again
     void quiet(Sound& sound);
     int unseen_ = 0;  // pieces that only show up later, already drawn once with no size (see Particles::prepare)

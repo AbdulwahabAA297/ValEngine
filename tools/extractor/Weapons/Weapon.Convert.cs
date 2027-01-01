@@ -856,6 +856,10 @@ sealed partial class Weapon {
         if (skin == null) {
             if (primary == Knife) stats.ReadKnife();
             else stats.Read(null);
+            // both quick draws are the same animation, which is kept at the pace of the instant one
+            if (primary != Knife && From("ReadyingEffects[1]") is {} quick && From("ReadyingEffects[2]") is {} instant)
+                stats.Everything[Names.StatQuickEquip][1] = Pace(quick, true) / Pace(instant, true);
+            string? From(string effect) => Stats.Effect(Stats.Component(category, "ReadyingState"), effect);
             w.Write(stats.Everything.Count);
             foreach (var (k, v) in stats.Everything) {
                 Text(w, k);

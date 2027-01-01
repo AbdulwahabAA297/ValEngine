@@ -53,6 +53,7 @@ add_library(val_rules STATIC
   src/game/settings/settings.cpp
   src/game/settings/valorant_config.cpp
   src/game/ui/chat_log.cpp
+  src/game/ui/language.cpp
   src/game/ui/crosshair.cpp
   src/game/weapons/penetration.cpp
   src/game/weapons/recoil.cpp
@@ -179,13 +180,22 @@ target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")
   add_test(NAME ${name} COMMAND ${name}_tests)
   target_link_options(${name}_tests PRIVATE /STACK:8388608)  # they keep whole matches in main
 endforeach()
+add_executable(hud_text_tests tests/hud_text_tests.cpp src/app/hud_style.cpp)
+target_compile_definitions(hud_text_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(hud_text_tests PRIVATE val_rules imgui)
+add_test(NAME hud_text COMMAND hud_text_tests)
+
+add_executable(skin_text_tests tests/skin_text_tests.cpp)
+target_link_libraries(skin_text_tests PRIVATE val_game)
+add_test(NAME skin_text COMMAND skin_text_tests)
+
 add_executable(kill_banner_tests tests/kill_banner_tests.cpp)
 target_link_libraries(kill_banner_tests PRIVATE val_game)
 add_test(NAME kill_banner COMMAND kill_banner_tests ${CMAKE_BINARY_DIR}/data/banners -)

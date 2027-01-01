@@ -1,6 +1,7 @@
 // What only exists with --test: fake hands, sequences of actions and the files with the results. docs/TESTING.md explains each
 // variable.
 #include "app/app.h"
+#include "game/ui/language.h"
 #include "engine/assets/data_names.h"
 #include <algorithm>
 #include <cctype>
@@ -41,6 +42,7 @@ void App::testSettings() {
         page = std::min(test.tab, kPages - 1);
         subpage[size_t(page)] = test.subtab;
     }
+    copyLabel(filter, textOf(test.skinSearch));
     if (test.collection == "Agent") shelf.agents = true;
     else {
         // weapon, or weapon/file of a skin

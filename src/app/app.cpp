@@ -1,4 +1,5 @@
 #include "app/app.h"
+#include "game/ui/language.h"
 #include "app/hud_style.h"
 #include "engine/render/shader.h"
 #include <algorithm>
@@ -25,8 +26,10 @@ static MapReads& mapReadsOf(Program& p, const std::filesystem::path& data) {
 }
 
 App::App(Options o, Program& p)
-    : options(std::move(o)), test(options.test), program(p), renderer(p.renderer), dataFolder(std::filesystem::path(options.map).parent_path()),
-      reader(dataFolder), extractor(extractorOf(p, dataFolder)), extraction(p.extraction), extracting(p.extracting), refresher(refresherOf(p, dataFolder)), mapReads(mapReadsOf(p, dataFolder)),
+    : options(std::move(o)), test(options.test), program(p), renderer(p.renderer),
+      dataFolder(options.preview ? (test.on ? test.folder : options.exe.parent_path()) / L"preview" : std::filesystem::path(options.map).parent_path()),
+      reader(dataFolder), skinTextReader(dataFolder, L"skin-text.log"), extractor(extractorOf(p, dataFolder)),
+      extraction(p.extraction), extracting(p.extracting), refresher(refresherOf(p, dataFolder)), mapReads(mapReadsOf(p, dataFolder)),
       knifeReader(dataFolder, L"knife.log"),
       impactsFile(dataFolder / L"Impacts.fx"), impactsReader(dataFolder, L"impacts.log"), spikeFile(dataFolder / L"Spike.spike"), spikeReader(dataFolder, L"spike.log"),
       abilitiesReader(dataFolder, L"abilities.log"),
@@ -39,7 +42,11 @@ App::App(Options o, Program& p)
       agentsReader(dataFolder, L"agents.log") {}
 
 void App::message(const std::string& text, const char* title, UINT icon) const {
-    if (!test.on) MessageBoxA(window, text.c_str(), title, icon);
+    if (!test.on) MessageBoxW(window, windowText(text).c_str(), windowText(tr(title)).c_str(), icon);
+}
+
+void App::selectLanguage() {
+    setLanguage(hud::canDisplay(settings.language) ? settings.language : Language::English);
 }
 
 int App::run(HINSTANCE instance) {
@@ -51,20 +58,31 @@ int App::run(HINSTANCE instance) {
         _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
         SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
     }
-    settingsFile = (options.exe.parent_path() / "settings.ini").string();
+    if (options.preview) {
+        std::error_code e;
+        std::filesystem::create_directories(dataFolder, e);
+    }
+    settingsFile = (options.preview ? dataFolder : options.exe.parent_path()) / "settings.ini";
     if (!test.on) loadSettings(settings, settingsFile);
     else {
+        settings.language = languageFor(test.language);  // reproducible screenshots and logs
         settings.gameFps = settings.menuFps = test.fps;
         settings.resolutionWidth = test.resolution[0];
         settings.resolutionHeight = test.resolution[1];
         settings.renderScale = test.renderScale;
         settings.trueStretch = test.trueStretch;
     }
+    selectLanguage();
     keepShaders(dataFolder / L"shaders");
     if (!openWindow(instance)) return 1;
     showScreen();
     if (isCurrent(hudFile, HudArt::kVersion)) loadHud();
     buildLevel(level, options.map);
+    if (options.preview) {
+        level.name = L"ValEngine";
+        page = GeneralPage;
+        ui.menuOpen = true;
+    }
     mapReads.enter(level.name);
     if (!setup()) {
         close();
@@ -83,23 +101,42 @@ int App::run(HINSTANCE instance) {
     if (!level.isMenu) startBots();
     if (test.on) testSettings();
     restartBots();
-    if (test.on && !test.drill.empty()) {
-        const auto file = drillsFolder() / (test.drill + ".drill");
-        placeCamera();
-        test.editor ? editDrill(file) : playDrill(file);
-    }
-    if (!options.drill.empty() && level.hasMap) {
-        placeCamera();
-        playDrill(options.drill);
-    }
     startReaders();
     connectCombat();
     hands = !test.on || !test.keys.empty() || test.mouse || test.mouseDown;
     startClock();
     startChat();
+    if (test.on && !test.drill.empty()) {
+        const auto file = drillsFolder() / (test.drill + ".drill");
+        placeCamera();
+        test.editor ? editDrill(file) : playDrill(file);
+        startClock();
+    }
+    if (!options.drill.empty() && level.hasMap) {
+        placeCamera();
+        playDrill(options.drill);
+        startClock();
+    }
     measures.openingMs = (now() - asked) * 1000;
-    while (!ui.quit)
+    bool chineseInput = inChinese();
+    while (!ui.quit) {
+        const Language language = settings.language;
         if (!frame()) break;
+        if (language != settings.language) {
+            // Rebuild between frames, when the atlas is unlocked. Keep the loaded HUD pack.
+            selectLanguage();
+            ImGui::GetIO().Fonts->Clear();  // the picture too: over the old letters, the new ones get specks
+            hud::loadFonts();
+            if (gameHud.art.ready()) gameHud.art.loadFonts();
+            chineseInput = inChinese();
+        }
+        // In English only the search field needs Chinese glyphs, and only after Han input.
+        if (!chineseInput && filter[0] && gameHud.art.ready()
+            && std::string_view(filter).find_first_of("\xe3\xe4\xe5\xe6\xe7\xe8\xe9") != std::string_view::npos) {
+            hud::mergeChinese(32, false, gameHud.art.font(HudArt::Regular));
+            chineseInput = true;
+        }
+    }
     close();
     return 0;
 }
@@ -110,7 +147,7 @@ bool App::openWindow(HINSTANCE instance) {
     if (isFirst) {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         ui.renderer = &renderer;
-        window = program.window = createWindow(instance, !test.on || test.fullscreen);
+        window = program.window = createWindow(instance, test.on ? test.fullscreen : !options.preview);
         if (!window || !renderer.init(window)) {
             message(renderer.error(), "Video error", MB_ICONERROR);
             return false;
@@ -128,8 +165,6 @@ bool App::openWindow(HINSTANCE instance) {
     ImGui::GetIO().IniFilename = nullptr;
     dpi = float(GetDpiForWindow(window)) / 96;
     MenuKit::style(dpi);
-    ImGui::GetIO().Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 16);
-    hud::mergeSymbols(16);  // names of songs
     hud::loadFonts();
     ImGui_ImplWin32_Init(window);
     ImGui_ImplDX11_Init(renderer.dev(), renderer.ctx());
@@ -313,7 +348,7 @@ bool App::frame() {
     showScreen();
     advanceClock();
     pollReaders();
-    pollUpdater();
+    if (!options.preview) pollUpdater();
     pollSpike();
     pollAbilities();
     pollWeapons();
@@ -401,7 +436,7 @@ void App::close() {
     sound.muteAll();
     if (!ui.unattended) ClipCursor(nullptr);
     const bool saved = test.on || saveSettings(settings, settingsFile);
-    if (!saved) MessageBoxW(window, L"Could not save the settings.", L"ValEngine", MB_ICONWARNING);
+    if (!saved) message(tr("Could not save the settings."), "ValEngine", MB_ICONWARNING);
     ui.ready = false;
     rhythm.reset();  // its canvas uses the interface
     ImGui_ImplDX11_Shutdown();

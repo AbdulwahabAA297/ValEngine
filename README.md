@@ -4,6 +4,8 @@
 
 # ValEngine
 
+[简体中文](README.zh-CN.md)
+
 An aim and skins trainer for Windows, with the feel, weapons and look of VALORANT, on its own engine in C++ and Direct3D 11.
 
 [![Version](https://img.shields.io/github/v/release/koalabrezo/ValEngine?label=version&color=ff4655)](https://github.com/koalabrezo/ValEngine/releases/latest)
@@ -59,6 +61,20 @@ gh attestation verify <file.zip> --repo koalabrezo/ValEngine
 ```
 
 ## In the game
+
+ValEngine starts in English. To use Simplified Chinese, choose **General → Language → Simplified Chinese**.
+You can switch back under **常规 → 界面语言 → English**. The change is immediate and is saved on exit.
+See [Testing](docs/TESTING.md#interface-languages) for font support and language checks.
+
+To try the interface without game files, run `play\ValEngine.exe --preview`. Press Esc to move between the settings
+and the built-in room. This mode uses a separate settings file and has no weapons, skins, bots or imported maps.
+
+In **Collection**, open a weapon or Melee and type part of a skin or variant name. With Simplified Chinese text
+installed in VALORANT, either UI language accepts Chinese characters, English, pinyin and initials. Combine terms
+with spaces to find a specific colour. Search only changes the preview. Equip or double-click to change the loadout.
+
+Extra labels are read locally in the background. The original name stays available when a translation is missing.
+Pinyin is optional and uses the transliterator supplied by Windows ICU in the reader.
 
 B opens the buy menu, which changes the weapon and lets you keep walking, and Esc the menu with everything else: the match, the Collection, where the
 skins are chosen, and the settings. The chat, on the left, says what is being read, how each round went and what went

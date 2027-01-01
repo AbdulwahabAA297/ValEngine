@@ -54,7 +54,7 @@ void App::refillAbilities() {
 // Once per frame, before the steps: a click waits for the step that will use it.
 void App::abilityKeys() {
     for (size_t k = 0; k < kAbilities; k++) {
-        abilityClicks.down[k] = valid[ActAbilityC + k];
+        abilityClicks.down[k] = held[ActAbilityC + k];
         abilityClicks.clicked[k] |= clicked[ActAbilityC + k];
     }
     abilityClicks.leaves |= clicked[ActPrimary] || clicked[ActSecondary] || clicked[ActMelee];
@@ -65,7 +65,7 @@ void App::abilityKeys() {
 }
 
 void App::pushAbilities(Command& c, float step) const {
-    c.jumpHeld = valid[ActJump] && alive;
+    c.jumpHeld = held[ActJump] && alive;
     if (usesAbilities() && alive) abilities->push(c, player, level.world(), step);
 }
 

@@ -41,13 +41,16 @@ void App::readKeys() {
     }
     for (const FakeKey& q : test.keys)
         if (elapsed() >= q.from && elapsed() < q.until) pressed[size_t(q.k)] = true;
-    valid = clicked = {};
+    valid = held = clicked = {};
     for (size_t q = 0; q < kActionCount; q++) {
-        for (int tc : settings.keys.t[q]) valid[q] = valid[q] || (tc && pressed[size_t(tc)]);
+        bool turned = false;
+        for (int tc : settings.keys.t[q])
+            if (tc && pressed[size_t(tc)]) (isWheel(tc) ? turned : held[q]) = true;
+        valid[q] = held[q] || turned;
         // with the buy menu open the player still walks, as in the game; the mouse and the other keys are of the menu
         const bool moves = q <= ActWalk || q == ActShop;
-        if (typing || ui.menuOpen || (ui.shopOpen && !moves)) valid[q] = false;
-        clicked[q] = valid[q] && !wasValid[q];
+        if (typing || ui.menuOpen || (ui.shopOpen && !moves)) valid[q] = held[q] = false;
+        clicked[q] = valid[q] && (turned || !wasValid[q]);
     }
     wasValid = valid;
     if (clicked[ActChat] && chatShows()) chatOpen = !chatOpen;

@@ -89,6 +89,18 @@ static void updraft() {
     }
     verifies("glide falls at 210, a bit more by the floor (uu/s)", -fastest, 200, 235);
     verifies("updraft with glide in the air (s)", n * kStep, 2, 4.5f);
+    // from a jump on the ground: with the key held the fall has 0.06 of the gravity, and without it, or with the wheel, all of it
+    const auto jumpFor = [](bool held) {
+        Match m{{kFloor}};
+        m.in.moves.jump = true;
+        m.in.moves.jumpHeld = held;
+        m.step();
+        const float from = m.t;
+        while (!m.p.onGround && m.t < 9) m.step();
+        return m.t - from;
+    };
+    verifies("jump without holding (s)", jumpFor(false), .65f, .69f);
+    verifies("jump held from the ground (s)", jumpFor(true), 1.55f, 1.75f);
 }
 
 static float dashFrom(float forward, float side, Vec3* end = nullptr, bool air = false) {

@@ -50,6 +50,8 @@ void App::testSettings() {
             for (const Skin& k : skinsOf(shelf.weapon))
                 if (skinFile(dataFolder, k).stem() == test.collection.substr(bar + 1)) shelf.color = k.color;
     }
+    for (const FakeKey& k : test.keys)
+        if (isWheel(k.k)) settings.keys.bind(ActJump, 1, k.k);
     if (test.toggle) settings.toggleCrouch = settings.toggleAim = 1;
 }
 

@@ -21,7 +21,7 @@ void App::startBots() {
     const double before = now();
     bots.fixedSpots = level.botSpots;
     bots.fixedYaw = level.botYaw;
-    bots.pilot = drill ? static_cast<BotPilot*>(drill.get()) : horde.get();
+    bots.pilot = drill.get();
     auto points = !test.bots.empty() && level.botSpots.empty() && !bots.pilot ? walkablePoints(level.world(), level.start.pos + Vec3{0, 0, 2}) : std::vector<Vec3>{};
     measures.pointsMs = (now() - before) * 1000;
     bots.arm(statsOf);
@@ -51,7 +51,6 @@ void App::restartBots() {
     waitsToStart = true;
     resetParts();
     bots.reset(test.on ? 7u : std::random_device{}());
-    if (horde) horde->reset(test.on ? 7u : std::random_device{}());
     if (drill) drill->reset(test.on ? 7u : std::random_device{}());
 }
 

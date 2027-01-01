@@ -51,16 +51,13 @@ gh attestation verify <file.zip> --repo koalabrezo/ValEngine
 
 ## In the game
 
-B opens the buy menu, which changes the weapon, and Esc the menu with everything else: the match, the Collection, where the
+B opens the buy menu, which changes the weapon and lets you keep walking, and Esc the menu with everything else: the match, the Collection, where the
 skins are chosen, and the settings. The chat, on the left, says what is being read, how each round went and what went
 wrong; Enter opens it, with everything said so far, and the mouse wheel scrolls it. With "Show Chat" or
 "Show HUD" off no message comes up, but Enter still opens it. `data/chat.log` keeps all of it.
 
 In the rhythm mode you shoot orbs that follow a music video. The menu creates a song from any MP4 and opens its editor; the songs
 are saved in `beatmaps/`, and the ones put there by hand show up in the list ([file format](docs/BEATMAPS.md)).
-
-In the horde mode enemies come from every side of an arena to the circle where you stand, without end: running straight, strafing,
-jumping, crouching, stopping or circling, around the covers. They never hurt you, and one that gets there comes again from another side.
 
 A map has drills: rounds in one part of it, which the main menu lists by side, attack or defense, and by bomb site. F5 starts one again.
 
@@ -78,6 +75,11 @@ Controls page) closes and opens them, bullets turn them red and then destroy the
 You play as Jett in every mode but the rhythm one: smoke (C, hold to bend it), Updraft (Q), Tailwind (E, then E again to dash) and
 Blade Storm (X, left button for one knife, right button for all of them), and holding the jump key glides. The keys are in the Controls
 page. Smokes also hide you from the bots.
+
+### Planned
+
+- **Horde, as a drill.** Enemies that come from every side, without end, used to be a mode of its own. It was removed because it is not
+  worth a whole mode: it is planned to come back as a drill, next to the others.
 
 ## Build
 

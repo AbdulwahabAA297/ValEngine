@@ -18,10 +18,6 @@ the tests run without a window.
 - **Object:** `Model` draws and `World` collides; the list of objects belongs in `Level`, which does not have one yet.
 - **Rhythm mode:** the rules and the beatmap file are in `src/game/rhythm`; the songs and the editor, in
   `src/app/rhythm`. The editor (`rhythm_editor.cpp`) is a screen of `MenuKit` with a layout of its own. The place and the 3D orbs are formulas in `space_shader.h`; the flat orbs of the editor are in `rhythm_view.cpp`. A new kind of orb starts in `OrbType`; a new hit sound is a line in `hit_sounds.cpp`.
-- **Horde mode:** the rules are in `src/game/horde`. A new way of coming to the player is a value of `Approach`, its decisions in
-  `Horde::decide` and its name in `hordeRows`. A cover of the arena is a line in `buildPlaza`, which also gives the collision and the
-  way around it; each cover names the
-  model of Ascent that fills it. `dressArena` puts them there and moves the buildings of `kCity` around (`kSets`: things made of several models), all from `Ascent.map`. The bots walk, jump and take hits as in the other maps: `BotPilot` only gives the commands.
 - **Doors, glass and plates of a map:** `Map.Parts.cs` reads them, with their life, times, switch, sounds and particles; a new kind is a
   line in `PartOf`, and its particles one in `Weapon.Impacts.cs`. `MapParts` has the rules, `World::movePart` moves or removes their
   triangles (only up and down: the grid of the collision is flat), `Scene::changePiece` what is drawn (place, turn, glow), and `app/map_parts.cpp`
@@ -69,7 +65,7 @@ the tests run without a window.
 - **Defense drill:** in the file of the drill, `defense`: each place has a path. `DefenseDrill` sends the bots, `Walker` takes one
   along its path (jumps what is low, gives up on what is not), `watched` says what it aims at on the way,
   and `blockedAt` walks it for the editor, which marks where there is no way.
-- **Difficulty:** `kRanks`, in `src/game/modes/ranks.h`. A mode writes its rules for Gold and calls `applyRank`; the horde does not.
+- **Difficulty:** `kRanks`, in `src/game/modes/ranks.h`. A mode writes its rules for Gold and calls `applyRank`.
 - **Weapon for a bot:** `BotGun` has every weapon of the catalog, and `BotRules::guns` what each bot may appear with (a Vandal, when
   nobody says); a `BotPilot` may give another. `Weapon.BotGuns.cs` reads from the game how each one is held, reloaded and fired, and
   `Bots::arm` takes the numbers of the weapons of the player.

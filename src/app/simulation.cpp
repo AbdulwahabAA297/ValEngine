@@ -44,8 +44,9 @@ void App::readKeys() {
     valid = clicked = {};
     for (size_t q = 0; q < kActionCount; q++) {
         for (int tc : settings.keys.t[q]) valid[q] = valid[q] || (tc && pressed[size_t(tc)]);
-        if (typing || ui.menuOpen || (ui.shopOpen && q != ActShop))
-            valid[q] = false;  // with the shop open only its key works: the other letters go to the search
+        // with the buy menu open the player still walks, as in the game; the mouse and the other keys are of the menu
+        const bool moves = q <= ActWalk || q == ActShop;
+        if (typing || ui.menuOpen || (ui.shopOpen && !moves)) valid[q] = false;
         clicked[q] = valid[q] && !wasValid[q];
     }
     wasValid = valid;
@@ -113,7 +114,6 @@ void App::simulate() {
     if (test.on) rhythm ? testRhythm() : testHunt();
     c.yaw = yaw;
     if (drill) c = drill->steer(c);
-    if (horde) horde->approach = Approach(int(settings.hordeApproach));
     stepTime += dt;
     abilityKeys();
     MovementSettings mov = settings.mov;
@@ -133,7 +133,6 @@ void App::simulate() {
         pushAbilities(pushed, kStep);
         stepMovement(player, pushed, mov, world, kStep, &others);
         stepAbilities(pushed);
-        if (horde) horde->keepInside(player);
         if (drill) drill->confine(player);
         playSteps(mov);
         if (botsActive()) bots.step(world, player, settings.mov);
@@ -159,7 +158,6 @@ void App::lookAhead(Command c, const MovementSettings& mov) {
     const auto others = botsActive() ? bots.bodies() : std::vector<OtherBody>{};
     pushAbilities(c, float(stepTime));
     stepMovement(shown, c, mov, level.world(), float(stepTime), &others);
-    if (horde) horde->keepInside(shown);
 }
 
 // otherwise: when there is no ground below

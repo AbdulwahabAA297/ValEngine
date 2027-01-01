@@ -108,7 +108,7 @@ void App::restartMatch() {
 
 // The column on the left: what is being played and the ways out of it.
 void App::matchSide() {
-    std::string title = drill || editor ? drillTitle : rhythm ? "Rhythm" : horde ? "Horde" : level.isSkinsRange ? "Skins range" : textOf(level.name);
+    std::string title = drill || editor ? drillTitle : rhythm ? "Rhythm" : level.isSkinsRange ? "Skins range" : textOf(level.name);
     for (char& c : title) c = char(std::toupper(static_cast<unsigned char>(c)));
     kit.sideTitle(editor ? "EDITING" : "PLAYING", title);
     if (!editor && kit.side("RESTART")) restartMatch();
@@ -122,7 +122,7 @@ void App::matchSide() {
 void App::matchPage() {
     matchSide();
     if (!hasWeapons) return;
-    const char* own = rhythm ? "SONGS" : editor ? "DRILL" : takesDrills() ? "ATTACK" : horde ? "HORDE" : level.isSkinsRange ? "BOTS" : nullptr;
+    const char* own = rhythm ? "SONGS" : editor ? "DRILL" : takesDrills() ? "ATTACK" : level.isSkinsRange ? "BOTS" : nullptr;
     std::vector<const char*> names;
     if (own) names.push_back(own);
     const bool hasOptions = takesDrills() && !editor;
@@ -144,25 +144,13 @@ void App::matchPage() {
     }
     if (takesDrills()) return drillsPage();
     kit.beginList("match", MenuKit::kUnderSubtabs);
-    if (horde) hordeRows();
-    else rangeRows();
+    rangeRows();
     kit.endList();
 }
 
 void App::abilityRow() {
     kit.onOff("Infinite Abilities", settings.endlessAbilities,
         "Off, abilities are spent and recharge as they do in a match. On, they never run out.");
-}
-
-void App::hordeRows() {
-    kit.section("ENEMIES");
-    int way = int(settings.hordeApproach), n = int(settings.hordeCount);
-    if (kit.dropdown("Movement", way, {"Mixed", "Straight", "Strafing", "Jumping", "Crouching", "Stop and go", "Circling"})) settings.hordeApproach = float(way);
-    if (kit.slider("Enemies at the Same Time", n, 1, 12)) settings.hordeCount = float(n);
-    kit.onOff("Armor", settings.botsArmor);
-    kit.onOff("Show Hitboxes", settings.botsHitboxes);
-    abilityRow();
-    kit.note("Enemies run to the circle in the middle and never hurt you. The streak goes back to zero when one gets there.");
 }
 
 void App::rangeRows() {

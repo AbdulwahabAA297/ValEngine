@@ -284,6 +284,29 @@ int main() {
         }
         verifies((name + ": extra kick from releasing the aim").c_str(), worst, 0, .15f);
     }
+    // While aiming the view takes the whole kick; AdsCameraPopTuning is only for the weapon. The Outlaw, twice in a row through the scope:
+    {
+        const WeaponStats& n = weapons.at("Outlaw");
+        ShotState scoped = mi;
+        scoped.sight = 1;
+        Recoil c;
+        c.use(&n);
+        c.reset(3);
+        waitFor(c, 1, scoped, 240);
+        const float gap = 1 / (n.shot.fireRate * n.zoomFireRate);
+        float top[2]{}, left = 0;
+        for (float& t : top) {
+            left = c.camera().vertical;
+            c.fire(scoped);
+            for (int i = 0; i < 100; i++) {
+                waitFor(c, gap / 100, scoped, 4000);
+                t = std::max(t, c.camera().vertical);
+            }
+        }
+        verifies("Outlaw: the scoped shot jumps the whole kick", top[0], 3.6f, 4.2f);
+        verifies("Outlaw: the view comes back before the second", left, 1.5f, 2.2f);
+        verifies("Outlaw: the second leaves from there", top[1] - left, 3.6f, 4.2f);
+    }
     // Kick of the sight on each aimed shot: only in weapons that aim, as deep as the file says, without a jump when it ends or the next
     // shot comes, and back in place at the end.
     ShotState open = mi;

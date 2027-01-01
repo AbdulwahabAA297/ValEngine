@@ -31,9 +31,6 @@ add_library(val_rules STATIC
   src/game/drills/instincts.cpp
   src/game/drills/spike_routes.cpp
   src/game/drills/walker.cpp
-  src/game/horde/arena.cpp
-  src/game/horde/arena_dressing.cpp
-  src/game/horde/horde.cpp
   src/game/maps/map_parts.cpp
   src/game/maps/ways.cpp
   src/game/modes/narration.cpp
@@ -152,7 +149,7 @@ target_link_libraries(ValEngine PRIVATE val_game imgui winmm)
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name abilities chat movement recoil bots crosshair rhythm light horde attack_drill defense_drill drill_code spike narration walls ways scene)
+foreach(name abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")

@@ -11,7 +11,6 @@ namespace {
     using Channel = ChatLog::Channel;
     constexpr double kLongFrame = .05;  // seconds: a stop one feels
     constexpr double kBetweenStops = 10;  // seconds between two lines about it
-    constexpr int kStreak = 5;  // from here on, its end is news
     constexpr double kTickAgain = 10, kTickFirst = 3;  // seconds, as in ThreadedChatMessageDisplayBoxV2
 
     template <class... A> std::string line(const char* how, A... a) {
@@ -54,10 +53,6 @@ void App::chatDeath(const BotShot& b) {
     static constexpr const char* kWhere[]{"head", "body", "legs"};
     chat.say(Channel::Match, "Killed by " + fighter(b.agent).name + " with the " + gunName(b.gun)
         + line(": %d to the %s, %dm", int(std::lround(b.damage)), kWhere[b.region == Head ? 0 : b.region == Leg ? 2 : 1], int(std::lround(b.dist / 100))), time);
-}
-
-void App::chatStreak(int before, int best) {
-    if (before >= kStreak && matchTime > 1) chat.say(Channel::Match, line("Streak of %d over", before) + (best > 0 ? line(", best %d", best) : ""), time);
 }
 
 void App::updateChat() {
@@ -162,10 +157,6 @@ void App::chatRounds() {
             const auto score = drill->score();
             chat.say(Channel::Match, std::string(drill->news().good ? "Round won" : "Round lost") + (score ? line(" %d-%d", score->first, score->second) : "") + ": " + chatNumbers(matchTime - chatFrom.at), time);
         }
-    }
-    if (horde) {
-        if (horde->streak() < chatFrom.streak) chatStreak(chatFrom.streak, horde->bestStreak());
-        chatFrom.streak = horde->streak();
     }
     if (rhythm)
         if (const bool ended = rhythm->ended(); std::exchange(chatFrom.songEnded, ended) != ended && ended) {

@@ -31,7 +31,7 @@ struct BotRules {
     float settle = .3f, finalError = .5f;  // seconds to close the aim in, and the degrees left at the end
     float slower = 1, misses = 1;  // of the sniper rifles: times the reaction, and times the shots that miss
     bool hears = true;  // turns to the shots of the player nearby
-    bool knowsPlayer = false;  // the horde and tests: always knows where the player is, without having to notice
+    bool knowsPlayer = false;  // attack drills and tests: always knows where the player is, without having to notice
     bool lifelike = false;  // drills: gets ready while it still moves, and shoots sooner and closer when its aim was already there
     float corpse = 2.5f;  // seconds a dead one stays on the ground
     std::vector<BotGun> guns{BotGun::Vandal};  // each one that appears rolls one of these; a pilot may give another

@@ -24,6 +24,8 @@ class RhythmGame {
 public:
     void start(const Beatmap& map, double from = 0);
     void update(double time);  // closes the orbs whose time passed
+    void add(const Orb& orb) { map_.orbs.push_back(orb), states_.push_back({}); }  // trainer: of a song that is only heard, later than the others
+    void pass(double time);  // trainer: the open ones until then do not count: nobody was playing
     // One bullet. interval: seconds between two shots of the weapon. Returns the judgement of an orb this bullet started.
     Judgement shoot(double time, float x, float y, double interval, bool* touched = nullptr);
     // The same for who aims at orbs in space: touches says whether the bullet goes through an orb.

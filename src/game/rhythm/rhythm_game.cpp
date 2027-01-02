@@ -15,6 +15,11 @@ void RhythmGame::start(const Beatmap& map, double from) {
     score = combo = bestCombo = possible_ = 0;
 }
 
+void RhythmGame::pass(double time) {
+    for (size_t i = 0; i < states_.size(); i++)
+        if (states_[i].result == Judgement::None && map_.orbs[i].time < time) states_[i].skipped = true;
+}
+
 bool RhythmGame::isInside(const Beatmap& map, const Orb& o, float x, float y) {
     const float dx = (x - o.x) * kVideoAspect, dy = y - o.y;
     return dx * dx + dy * dy <= map.size * map.size;

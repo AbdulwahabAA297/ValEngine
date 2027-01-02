@@ -54,7 +54,7 @@ bool goesInBackup(std::string_view name) {
     if (!isSafe(name)) return false;
     if (name == "play/settings.ini") return true;
     static constexpr struct { std::string_view folder, extension; } kOnes[]{{"results/", ".jsonl"}, {"routes/", ".route"}, {"drills/", ".drill"}, {"spots/", ".spots"}, {"holds/", ".holds"}, {"sessions/", ".session"}, {"plans/", ".session"},
-        {"pixels/", ".pixels"}, {"scenarios/", ".scenario"}, {"scenarios/", ".txt"}, {"content/", ".content"}, {"matches/", ".marks"}, {"habits/", ".habits"}, {"habits/", ".paths"}, {"progress/", ".progress"}, {"places/", ".places"}, {"beatmaps/", ""}};
+        {"pixels/", ".pixels"}, {"scenarios/", ".scenario"}, {"scenarios/", ".txt"}, {"content/", ".content"}, {"matches/", ".marks"}, {"habits/", ".habits"}, {"habits/", ".paths"}, {"progress/", ".progress"}, {"places/", ".places"}, {"beatmaps/", ""}, {"songs/", ".song"}};
     return std::any_of(std::begin(kOnes), std::end(kOnes), [&](const auto& o) { return name.starts_with(o.folder) && (o.extension.empty() || name.ends_with(o.extension)); });
 }
 
@@ -121,7 +121,7 @@ Backup saveBackup(const fs::path& root, const fs::path& file) {
         size += i.data.size();
         items.push_back(std::move(i));
     };
-    for (const char* folder : {"results", "routes", "drills", "spots", "holds", "sessions", "plans", "pixels", "scenarios", "content", "matches", "habits", "progress", "places", "beatmaps"})
+    for (const char* folder : {"results", "routes", "drills", "spots", "holds", "sessions", "plans", "pixels", "scenarios", "content", "matches", "habits", "progress", "places", "beatmaps", "songs"})
         for (fs::recursive_directory_iterator i(root / folder, fs::directory_options::skip_permission_denied, e), last; !e && i != last; i.increment(e))
             if (i->is_regular_file(e)) take(i->path());
     if (fs::exists(root / "play" / "settings.ini", e)) take(root / "play" / "settings.ini");

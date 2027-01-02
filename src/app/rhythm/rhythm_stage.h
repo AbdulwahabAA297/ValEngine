@@ -1,6 +1,7 @@
 // The rhythm mode while the application runs: the list of songs, the place with its orbs, the video, the match and its score.
 #pragma once
 #include "app/menu/menu_kit.h"
+#include "app/rhythm/ear.h"
 #include "app/rhythm/rhythm_editor.h"
 #include "app/rhythm/rhythm_view.h"
 #include "app/rhythm/space_scene.h"
@@ -9,6 +10,7 @@
 #include "game/maps/level.h"
 #include "game/rhythm/rhythm_game.h"
 #include "game/weapons/weapon.h"
+#include "trainer/live_song.h"
 #include <filesystem>
 #include <future>
 #include <memory>
@@ -20,7 +22,8 @@ public:
     bool init(Renderer& renderer, const WallScreen& wall, const std::filesystem::path& folder, HWND window, std::string& error);
 
     void update(float dt, bool playing, float volume, const Settings& settings);
-    void restart() { begin(0); }
+    void restart() { live_ ? freshLive() : begin(0); }
+    bool isHeard() const { return live_ && ear_.hearsAll(); }  // trainer: the sounds of this program would be heard as the song
     // What happened since the last call, for the skins: each perfect counts as a kill, and a song as a match.
     struct News {
         bool started = false;
@@ -88,6 +91,27 @@ private:
     void hear(const std::filesystem::path& video);
     void followMusic(float dt);
     std::vector<SpaceScene::Ball> balls() const;
+
+    // trainer: a song that another program plays (rhythm_live.cpp)
+    void startLive();
+    void stopLive();
+    void freshLive();
+    void updateLive(bool playing, const Settings& settings);
+    void nextLive(const Ear::Song& s);
+    void keepLive();
+    bool liveRows(MenuKit& kit);  // true: go play
+    std::filesystem::path songFile(const std::string& name) const;
+    bool live_ = false;
+    Ear ear_;
+    trainer::LiveSong heardSong_;
+    std::string liveName_, liveNotice_;
+    double liveWas_ = 0;  // the clock in the last frame
+    std::future<std::pair<AutoMap, double>> looking_;
+    std::vector<std::future<void>> keeping_;
+    std::vector<float> lastSound_;  // for the equalizer
+    float loud_ = .01f;
+    std::vector<std::pair<std::string, size_t>> kept_;  // the songs that are known, and their orbs
+    double keptAt_ = -9;
 
     std::filesystem::path folder_, file_;
     HWND window_ = nullptr;

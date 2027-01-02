@@ -89,6 +89,7 @@ bool RhythmStage::open(const std::filesystem::path& file) {
 }
 
 void RhythmStage::begin(double from) {
+    stopLive();  // trainer
     if (phase_ == Phase::Empty) return;
     map_ = map_.played();
     hear(map_.video);
@@ -154,6 +155,7 @@ void RhythmStage::update(float dt, bool playing, float volume, const Settings& s
         else createSong(chosen);
     }
     if (editor_) return editor_->update(dt);
+    if (live_) return updateLive(playing, settings);  // trainer
     followMusic(dt);
     counting_ = false;
     offset_ = settings.musicOffset / 1000;
@@ -338,6 +340,7 @@ bool RhythmStage::drawSongs(MenuKit& kit, Settings& settings) {
     std::filesystem::path toPlay, toEdit, toCopy;
     const ImGuiTextFilter filter(filter_);
     kit.beginList("songs", MenuKit::kUnderSubtabs);
+    const bool goesLive = liveRows(kit);  // trainer
     kit.section(tr("SONGS"));
     if (songs_.empty()) kit.note(tr("No songs yet. Choose an MP4 video and place the orbs over it, or put .beatmap files in the folder."));
     for (const Song& s : songs_) {
@@ -364,6 +367,7 @@ bool RhythmStage::drawSongs(MenuKit& kit, Settings& settings) {
     const bool owns = !toDelete_.file.empty() && ownsVideo(toDelete_);
     if (kit.confirm("delete song", tr("DELETE SONG"), tr("Delete \"") + toDelete_.title + tr("\"? It goes to the Recycle Bin.") + (owns ? "" : tr(" The video file is kept.")), tr("DELETE"),
         owns ? tr("Delete its video in the beatmaps folder too") : nullptr, &deletesVideo_)) deleteSong();
+    if (goesLive) return true;  // trainer
     if (!toCopy.empty()) copySong(toCopy);
     if (!toEdit.empty()) edit(toEdit);
     if (toPlay.empty() || !open(toPlay)) return false;
@@ -491,6 +495,8 @@ void RhythmStage::drawHud(float dpi) {
     if (phase_ == Phase::Loading)
         hud::draw(Font::Text, under, 19 * dpi, hud::kPale, notice_.empty() ? tr("Loading...") : notice_.c_str());
     if (phase_ == Phase::Ended) return drawResults(dpi);
+    if (live_ && !liveNotice_.empty()) hud::draw(Font::Text, under, 19 * dpi, hud::kPale, liveNotice_.c_str());  // trainer
+    if (live_ && liveNotice_.empty()) hud::draw(Font::Text, under, 15 * dpi, hud::kPale, map_.title.c_str());
     if (game_.combo != std::exchange(shownCombo_, game_.combo)) comboAt_ = ImGui::GetTime();
     if (game_.combo <= 0) return;
     const float jump = 1 + .28f * float(std::exp(-(ImGui::GetTime() - comboAt_) * 14));

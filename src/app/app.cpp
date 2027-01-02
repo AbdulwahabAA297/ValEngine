@@ -416,7 +416,7 @@ bool App::frame() {
     followParts();
     ambience.update(sound, hasSound && level.hasMap && !level.isBackdrop && !level.isMenu && !editor, camera.eye,
         [this](const Vec3& from) { return sideOf(from, camera.eye); }, time, dt);
-    sound.update(test.on ? test.volume : settings.volume);
+    sound.update(test.on ? test.volume : rhythm && rhythm->isHeard() ? 0 : settings.volume);  // isHeard: trainer
     menuSounds();
     if (test.on) testSound();
 

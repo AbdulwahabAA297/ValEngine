@@ -88,7 +88,7 @@ add_library(val_rules STATIC
   src/trainer/walls.cpp
   src/trainer/real_rounds.cpp
   src/trainer/content.cpp
-  src/trainer/preaim.cpp src/trainer/today.cpp src/trainer/day.cpp src/trainer/backup.cpp src/trainer/senses.cpp src/trainer/drill_extra.cpp src/trainer/effects.cpp src/trainer/deathmatch.cpp
+  src/trainer/preaim.cpp src/trainer/today.cpp src/trainer/day.cpp src/trainer/backup.cpp src/trainer/senses.cpp src/trainer/drill_extra.cpp src/trainer/effects.cpp src/trainer/deathmatch.cpp src/trainer/live_song.cpp
   src/trainer/weak.cpp
   src/trainer/aim.cpp
   src/trainer/aim_drill.cpp
@@ -233,7 +233,7 @@ add_executable(ValEngine WIN32
   src/app/refresher.cpp
   src/app/rhythm/hit_sounds.cpp
   src/app/rhythm/rhythm_editor.cpp
-  src/app/rhythm/rhythm_stage.cpp
+  src/app/rhythm/rhythm_stage.cpp src/app/rhythm/rhythm_live.cpp src/app/rhythm/ear.cpp
   src/app/rhythm/rhythm_view.cpp
   src/app/rhythm/space_scene.cpp
   src/app/setup.cpp
@@ -252,7 +252,7 @@ target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides trainer_jett trainer_crowd trainer_aim trainer_day)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides trainer_jett trainer_crowd trainer_aim trainer_day trainer_song)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}" CONTENT_FILE="${CMAKE_SOURCE_DIR}/assets/content/trainer.content")

@@ -1,0 +1,703 @@
+eyes: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 606
+  menu.txt 15
+  sound.txt 103
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.9646 worst1% 44.3312 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 18.0137 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 24.697 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 455.835 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+shots: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 605
+  menu.txt 15
+  sound.txt 102
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.0081 worst1% 59.9556 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.1843 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 16.679 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 172.921 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+spike: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 605
+  menu.txt 15
+  sound.txt 152
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.0053 worst1% 53.2005 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.1244 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 18.7968 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 181.69 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+moment: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 606
+  menu.txt 15
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 52.1698 worst1% 23.9079 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.2098 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 41.8271 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 170.245 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+outside: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 605
+  menu.txt 15
+  sound.txt 201
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.0041 worst1% 46.5244 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.137 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 27.1938 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 169.573 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+free: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 607
+  menu.txt 15
+  sound.txt 153
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 54.1865 worst1% 40.9221 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 17.1924 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 24.5394 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 169.058 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+menu0: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 605
+  menu.txt 18
+  sound.txt 153
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 21.9546 worst1% 18.4495 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.2303 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 54.202 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 168.822 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+menu1: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 606
+  menu.txt 18
+  sound.txt 153
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 21.5269 worst1% 17.9538 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.2378 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 67.8775 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 168.219 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+menu2: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 165
+  demo.check.txt 644
+  effects.txt 13
+  measurement.txt 605
+  menu.txt 18
+  sound.txt 152
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 22.0712 worst1% 17.9832 speed 0 bot_head 155 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -1200 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.206 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 55.6075 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 144 bots no file points 0 opening_ms 168.784 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+matches: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 163
+  demo.match 1763189
+  effects.txt 13
+  measurement.txt 598
+  menu.txt 15
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 30.1731 worst1% 24.3647 speed 0 bot_head 0 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0619 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 41.5722 skin standard notice ERROR  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 437.831 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+maps: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 163
+  effects.txt 13
+  measurement.txt 598
+  menu.txt 15
+  sound.txt 202
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.3136 worst1% 25.6066 speed 0 bot_head 0 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0557 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 41.3834 skin standard notice ERROR  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 36.8875 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+files: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 163
+  effects.txt 13
+  measurement.txt 597
+  menu.txt 15
+  sound.txt 253
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 28.9923 worst1% 17.6625 speed 0 bot_head 0 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0777 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 56.617 skin standard notice ERROR  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 37.1172 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+bodies: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 626
+  menu.txt 15
+  sound.txt 202
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 49.3705 worst1% 37.705 speed 0 bot_head 155 swap_ms 19.5036 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.2932 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 1 longest_frame_ms 27.2672 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 462.231 points_ms 0.0003 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+bodies_plant: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 625
+  menu.txt 15
+  sound.txt 253
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 47.163 worst1% 35.3774 speed 0 bot_head 155 swap_ms 0.5944 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.1672 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 28.2666 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 42.3353 points_ms 0.0003 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+abilities: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 620
+  menu.txt 15
+  sound.txt 153
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 48.4583 worst1% 38.5636 speed 0 bot_head 155 swap_ms 17.2189 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.3326 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 1 longest_frame_ms 27.2712 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 41.1416 points_ms 0.0004 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+abilities_mine: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 619
+  menu.txt 15
+  sound.txt 152
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 44.1429 worst1% 25.1569 speed 0 bot_head 155 swap_ms 17.1712 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.272 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 1 longest_frame_ms 42.5206 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 40.9206 points_ms 0.0002 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+in_smoke: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 621
+  menu.txt 15
+  sound.txt 153
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 43.7743 worst1% 36.0083 speed 0 bot_head 155 swap_ms 17.5086 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 22.0917 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 1 longest_frame_ms 29.7872 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 41.2775 points_ms 0.0003 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+abilities_air: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 619
+  menu.txt 15
+  sound.txt 250
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 51.4766 worst1% 39.7704 speed 0 bot_head 155 swap_ms 0.5146 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 2 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.2543 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 27.0803 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 41.0196 points_ms 0.0004 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+fights: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  demo.check.txt 640
+  effects.txt 13
+  measurement.txt 626
+  menu.txt 18
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 20.3328 worst1% 18.3424 speed 0 bot_head 155 swap_ms 17.5807 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.3177 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 1 longest_frame_ms 58.478 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 41.4281 points_ms 0.0004 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+situation: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 290
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 643
+  menu.txt 15
+  sound.txt 252
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 51.3917 worst1% 27.6015 speed 540 bot_head 155 swap_ms 0.3351 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 1.05 hand 0 height 196 aiming 0 image 1 pos -1314.43 -594.032 -1.48639e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1695 hand_cm 0 0 0 step_ms 0.04075 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 42.7686 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 54.6288 points_ms 3.5045 kills 0 hits 0 head 0 bot_shots 0 against 1 damage 150 deaths 1
+drill: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 278
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 632
+  menu.txt 15
+  sound.txt 1242
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 54.3463 worst1% 41.0282 speed 0 bot_head 155 swap_ms 0.3592 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -16.5044 hand 0 height 196 aiming 0 image 1 pos -1200 0 -5.1409e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.2316 hand_cm 0 0 0 step_ms 0.0568 shots 44 bullets 6 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 27.0134 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.2928 points_ms 3.4831 kills 0 hits 0 head 0 bot_shots 44 against 0 damage 0 deaths 0
+full_buy: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 194
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 678
+  menu.txt 15
+  sound.txt 202
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.0748 worst1% 44.0917 speed 241.342 bot_head 155 swap_ms 0.3575 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 178.553 hand 0 height 196 aiming 0 image 1 pos 2695 -1311.1 -1.65403e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1744 hand_cm 0 0 0 step_ms 0.0544333 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 26.918 skin standard notice The game file reader was not found. sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.273 points_ms 3.5294 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+full_shop: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 194
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 679
+  menu.txt 24
+  sound.txt 202
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 45.1362 worst1% 35.1622 speed 226.79 bot_head 155 swap_ms 0.3783 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 178.553 hand 0 height 196 aiming 0 image 1 pos 2695 -1311.1 -6.33299e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1628 hand_cm 0 0 0 step_ms 0.0106667 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 29.0265 skin standard notice The game file reader was not found. sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.4991 points_ms 3.4548 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+full: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 268
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 672
+  menu.txt 15
+  sound.txt 601
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 43.5109 worst1% 18.8139 speed 540 bot_head 155 swap_ms 0.3576 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 178.553 hand 0 height 196 aiming 0 image 1 pos 42 -1191.66 4.06057e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.2417 hand_cm 0 0 0 step_ms 0.02148 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 61.2679 skin standard notice The game file reader was not found. sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.0118 points_ms 3.4818 kills 0 hits 0 head 0 bot_shots 0 against 4 damage 0 deaths 0
+route3: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 632
+  menu.txt 15
+  sound.txt 151
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 52.0837 worst1% 40.1113 speed 0 bot_head 155 swap_ms 0.3491 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -90 hand 0 height 196 aiming 0 image 1 pos -900 -450 2.86847e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1421 hand_cm 0 0 0 step_ms 0.00836667 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.9948 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.5922 points_ms 3.5089 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+route9: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 627
+  menu.txt 15
+  sound.txt 452
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.6985 worst1% 43.5931 speed 0 bot_head 155 swap_ms 0.5256 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -90 hand 0 height 196 aiming 0 image 1 pos -900 -450 1.24052e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1428 hand_cm 0 0 0 step_ms 0.0199 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 26.294 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.3383 points_ms 3.4571 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+route22: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 629
+  menu.txt 15
+  sound.txt 1095
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.8911 worst1% 41.6185 speed 0 bot_head 155 swap_ms 0.3717 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -90 hand 0 height 196 aiming 0 image 1 pos -900 -450 1.27405e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1517 hand_cm 0 0 0 step_ms 0.01585 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 26.6749 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.1804 points_ms 3.4868 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+card: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 627
+  menu.txt 15
+  sound.txt 53
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 47.4898 worst1% 24.1185 speed 0 bot_head 0 swap_ms 0.3844 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -90 hand 0 height 196 aiming 0 image 1 pos -900 -450 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.1266 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 0 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.6471 points_ms 3.5074 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+train: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  effects.txt 13
+  measurement.txt 623
+  menu.txt 18
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 21.526 worst1% 18.7221 speed 0 bot_head 0 swap_ms 0.5388 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -3500 -600 -3.8147e-06 ground 0 calls 0 pieces 0 draw_cpu_ms 0.1727 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 55.3758 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 0 opening_ms 40.3426 points_ms 0.0004 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+report: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 618
+  menu.txt 18
+  sound.txt 201
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 21.3475 worst1% 18.7207 speed 0 bot_head 0 swap_ms 0.4709 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -90 hand 0 height 196 aiming 0 image 1 pos -900 -450 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.1545 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 55.5168 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 46.7585 points_ms 4.8089 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+mode_duels: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 643
+  menu.txt 15
+  sound.txt 299
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 54.3037 worst1% 39.1776 speed 540 bot_head 155 swap_ms 0.4654 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 22.6199 hand 0 height 196 aiming 0 image 1 pos 1890.75 906.562 -1.22935e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1512 hand_cm 0 0 0 step_ms 0.0101333 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.5248 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.719 points_ms 3.5932 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+mode_blitz: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 641
+  menu.txt 15
+  sound.txt 302
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 52.3574 worst1% 24.3874 speed 540 bot_head 155 swap_ms 0.4921 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 179.909 hand 0 height 196 aiming 0 image 1 pos 1599.51 -698.408 2.5332e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1563 hand_cm 0 0 0 step_ms 0.03935 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 41.0832 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.6592 points_ms 3.5808 kills 0 hits 0 head 0 bot_shots 0 against 2 damage 0 deaths 0
+mode_post-plant: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 642
+  menu.txt 15
+  sound.txt 301
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 51.1475 worst1% 39.7112 speed 4.17025e-05 bot_head 155 swap_ms 0.3355 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -42 -4.29337e-05 8.00937e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1405 hand_cm 0 0 0 step_ms 0.01625 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.8836 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 46.0611 points_ms 3.52 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+mode_angle-trainer: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 646
+  menu.txt 15
+  sound.txt 302
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 51.4653 worst1% 43.2498 speed 540 bot_head 155 swap_ms 0.4697 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -29.8753 hand 0 height 196 aiming 0 image 1 pos 260.217 -869.157 -1.22935e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.2061 hand_cm 0 0 0 step_ms 0.0247667 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 26.1951 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 49.6037 points_ms 3.4697 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+hold: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 633
+  menu.txt 15
+  sound.txt 300
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 52.9376 worst1% 41.4312 speed 540 bot_head 155 swap_ms 0.3534 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 180 hand 0 height 196 aiming 0 image 1 pos 2053.73 -500 1.27405e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1422 hand_cm 0 0 0 step_ms 0.0181 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 26.6458 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 45.0466 points_ms 3.4986 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+aim_micro: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 627
+  menu.txt 15
+  sound.txt 352
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 59.298 worst1% 25.0633 speed 540 bot_head 155 swap_ms 0.3547 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 1544.7 24000 32.1158 ground 1 calls 0 pieces 0 draw_cpu_ms 0.5343 hand_cm 0 0 0 step_ms 0.00915 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 39.899 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 48.4412 points_ms 7.5159 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+aim_tight-or-wide: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 635
+  menu.txt 15
+  sound.txt 349
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 59.2315 worst1% 44.3575 speed 540 bot_head 155 swap_ms 0.3641 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 4437.14 37067.5 7.97212e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.4795 hand_cm 0 0 0 step_ms 0.0073 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.7024 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 47.9422 points_ms 7.4677 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+aim_op-peek: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 634
+  menu.txt 15
+  sound.txt 349
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.6057 worst1% 42.0253 speed 328.507 bot_head 155 swap_ms 0.3333 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -42 72000 -1.6205e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.5768 hand_cm 0 0 0 step_ms 0.03695 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 26.9541 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 48.2644 points_ms 7.6619 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+aim_bouncers: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 630
+  menu.txt 15
+  sound.txt 352
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.0965 worst1% 57.6057 speed 540 bot_head 155 swap_ms 0.3449 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 1532.05 0 4.06057e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.4352 hand_cm 0 0 0 step_ms 0.00765 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 20.9316 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 47.9706 points_ms 7.4432 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+aim_crowd: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 636
+  menu.txt 15
+  sound.txt 353
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.0967 worst1% 42.8156 speed 540 bot_head 155 swap_ms 0.3326 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 959.794 -70.4219 7.97212e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.4336 hand_cm 0 0 0 step_ms 0.0129 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 31.3925 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 47.7335 points_ms 7.4716 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+aim_end: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 288
+  drill.txt 43
+  effects.txt 13
+  measurement.txt 638
+  menu.txt 15
+  sound.txt 1340
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.0207 worst1% 47.7145 speed 0 bot_head 155 swap_ms 0.3345 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -11.8518 hand 0 height 196 aiming 0 image 1 pos 0 24000 -1.11014e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 5.4642 hand_cm 0 0 0 step_ms 0.0054 shots 52 bullets 24 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.9549 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 47.9528 points_ms 7.5365 kills 42 hits 51 head 42 bot_shots 52 against 0 damage 0 deaths 0
+aim_page: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 163
+  effects.txt 13
+  measurement.txt 597
+  menu.txt 15
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.296 worst1% 24.2056 speed 0 bot_head 0 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0696 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 42.4408 skin standard notice ERROR  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 36.5762 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+page_today: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  effects.txt 13
+  measurement.txt 599
+  menu.txt 15
+  sound.txt 302
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.3603 worst1% 25.6861 speed 0 bot_head 0 swap_ms 0.3712 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0773 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 41.8965 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 40.3839 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+page_jett: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  effects.txt 13
+  measurement.txt 598
+  menu.txt 15
+  sound.txt 301
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.428 worst1% 19.5967 speed 0 bot_head 0 swap_ms 0.3393 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0778 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 52.5327 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 40.2558 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+page_progress: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  effects.txt 13
+  measurement.txt 597
+  menu.txt 15
+  sound.txt 299
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.5543 worst1% 23.9162 speed 0 bot_head 0 swap_ms 0.3343 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.072 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 42.392 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 40.0569 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+page_preaim: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  effects.txt 13
+  measurement.txt 598
+  menu.txt 15
+  sound.txt 302
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 30.1431 worst1% 25.856 speed 0 bot_head 0 swap_ms 0.3441 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0793 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 41.9774 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 40.1527 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+page_need: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  effects.txt 13
+  measurement.txt 599
+  menu.txt 15
+  sound.txt 301
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.4569 worst1% 26.1299 speed 0 bot_head 0 swap_ms 0.3482 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0835 hand_cm 0 0 0 step_ms 0 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 42.6867 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 40.6049 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+session: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 636
+  menu.txt 15
+  sound.txt 303
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 46.2647 worst1% 25.3931 speed 540 bot_head 155 swap_ms 0.3688 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 94.0856 hand 0 height 196 aiming 0 image 1 pos 3379.03 2343.73 160 ground 1 calls 0 pieces 0 draw_cpu_ms 19.5019 hand_cm 0 0 0 step_ms 0.0159333 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 44.4938 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 44.7229 points_ms 3.4541 kills 0 hits 0 head 0 bot_shots 0 against 4 damage 0 deaths 0
+mode_sound: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 635
+  menu.txt 15
+  sound.txt 302
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.1487 worst1% 44.6309 speed 540 bot_head 155 swap_ms 0.3849 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 180 hand 0 height 196 aiming 0 image 1 pos 2057.95 -500 -1.22935e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1632 hand_cm 0 0 0 step_ms 0.01655 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.9469 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 45.1899 points_ms 3.4872 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+mode_quick-look: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 207
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 628
+  menu.txt 15
+  sound.txt 303
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 51.0575 worst1% 40.0469 speed 0 bot_head 155 swap_ms 0.3299 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos -41.9999 0 -1.14366e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1684 hand_cm 0 0 0 step_ms 0.0111 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 25.5474 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 45.6946 points_ms 3.5053 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+mode_think: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 640
+  menu.txt 15
+  sound.txt 551
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 53.0449 worst1% 38.7133 speed 540 bot_head 155 swap_ms 0.3858 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -102.995 hand 0 height 196 aiming 0 image 1 pos -2145.98 -2958 -1.20327e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1382 hand_cm 0 0 0 step_ms 0.024 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 27.1223 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 47.1478 points_ms 3.5019 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+preaim: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 128
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 643
+  menu.txt 15
+  sound.txt 253
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 50.0327 worst1% 24.6142 speed 540 bot_head 155 swap_ms 0.3623 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -29.8753 hand 0 height 196 aiming 0 image 1 pos -204.365 -602.274 7.30157e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.1418 hand_cm 0 0 0 step_ms 0.0224 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 41.4268 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 240 bots ok points 4466 opening_ms 45.3532 points_ms 3.4408 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+ready: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 633
+  menu.txt 15
+  sound.txt 251
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.1194 worst1% 55.468 speed 540 bot_head 155 swap_ms 0.3563 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 452.048 0 -6.66827e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.5298 hand_cm 0 0 0 step_ms 0.00726667 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 18.2996 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 48.2191 points_ms 7.5303 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+lesson_slice: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 202
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 641
+  menu.txt 15
+  sound.txt 251
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.1354 worst1% 48.7779 speed 324 bot_head 155 swap_ms 0.3436 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -7.34268 hand 0 height 196 aiming 0 image 1 pos 273.625 12062.4 -1.14366e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.402 hand_cm 0 0 0 step_ms 0.0111 shots 4 bullets 21 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 23.2087 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 64.863 points_ms 7.4936 kills 0 hits 1 head 0 bot_shots 4 against 0 damage 0 deaths 0
+lesson_wide: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 202
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 643
+  menu.txt 15
+  sound.txt 249
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 58.9352 worst1% 59.9992 speed 540 bot_head 155 swap_ms 0.3485 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -17.8716 hand 0 height 196 aiming 0 image 1 pos 559.268 12254.9 -1.14366e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.4211 hand_cm 0 0 0 step_ms 0.0076 shots 6 bullets 19 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 24.2616 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 64.5643 points_ms 7.4171 kills 1 hits 3 head 1 bot_shots 6 against 0 damage 0 deaths 0
+lesson_repeek: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 644
+  menu.txt 15
+  sound.txt 253
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 58.1394 worst1% 26.0605 speed 540 bot_head 155 swap_ms 0.3542 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw -6.56932 hand 0 height 196 aiming 0 image 1 pos 319.822 12185.9 -1.14366e-06 ground 1 calls 0 pieces 0 draw_cpu_ms 0.6015 hand_cm 0 0 0 step_ms 0.02035 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 39.5241 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 65.2135 points_ms 7.4584 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+lesson_jett-smoke-peek: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 651
+  menu.txt 15
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 60.1764 worst1% 54.9481 speed 2670.82 bot_head 155 swap_ms 0.3633 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 58.0359 hand 0 height 196 aiming 0 image 1 pos 1388.49 12070 2.45869e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.4185 hand_cm 0 0 0 step_ms 0.01025 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action equipar target 0 0 0 swaps 0 longest_frame_ms 23.5428 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 65.3278 points_ms 7.5832 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+lesson_dash: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 126
+  drill.txt 40
+  effects.txt 13
+  measurement.txt 631
+  menu.txt 15
+  sound.txt 203
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 58.6596 worst1% 54.4959 speed 540 bot_head 155 swap_ms 0.3299 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 907.204 12070 8.3074e-07 ground 1 calls 0 pieces 0 draw_cpu_ms 0.5709 hand_cm 0 0 0 step_ms 0.013 shots 0 bullets 25 weapon Vandal paints 0/1 effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 22.1668 skin standard notice  sound no sound output available final_voices 0 voices 0 peak 0 collision 1116 bots ok points 9545 opening_ms 64.8684 points_ms 7.4659 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+lessons: ended with 0
+  ambience.txt 13
+  capture.bmp 2960694
+  chat.txt 163
+  effects.txt 13
+  measurement.txt 598
+  menu.txt 15
+  sound.txt 99
+  surfaces.txt 13
+  voices.txt 0
+limit 60 measured 29.8031 worst1% 28.0079 speed 0 bot_head 0 swap_ms 0 impacts 0 "" marks 0 surface -1 deviation 0 table -1 yaw 0 hand 0 height 196 aiming 0 image 1 pos 0 0 1 ground 0 calls 0 pieces 0 draw_cpu_ms 0.0757 hand_cm -2e+09 -2e+09 -2e+09 step_ms 0 shots 0 bullets 0 weapon  paints -effects 0 particles 0 swings 0 knife  action  target 0 0 0 swaps 0 longest_frame_ms 40.3067 skin standard notice ERROR  sound no sound output available final_voices 0 voices 0 peak 0 collision 12 bots  points 0 opening_ms 36.9144 points_ms 0 kills 0 hits 0 head 0 bot_shots 0 against 0 damage 0 deaths 0
+ok  a match that is not there
+ok  a map that was never read
+ok  checking it without its map
+ok  something that is not a kind
+drills in the package: 470

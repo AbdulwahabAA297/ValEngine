@@ -1,0 +1,67 @@
+Test project D:/a/ValEngine/ValEngine/build
+      Start  1: language
+ 1/31 Test  #1: language .........................   Passed    0.02 sec
+      Start  2: abilities
+ 2/31 Test  #2: abilities ........................   Passed    0.03 sec
+      Start  3: chat
+ 3/31 Test  #3: chat .............................   Passed    0.03 sec
+      Start  4: movement
+ 4/31 Test  #4: movement .........................   Passed    0.05 sec
+      Start  5: recoil
+ 5/31 Test  #5: recoil ...........................   Passed    0.06 sec
+      Start  6: bots
+ 6/31 Test  #6: bots .............................   Passed    0.32 sec
+      Start  7: crosshair
+ 7/31 Test  #7: crosshair ........................   Passed    0.01 sec
+      Start  8: rhythm
+ 8/31 Test  #8: rhythm ...........................   Passed    0.18 sec
+      Start  9: light
+ 9/31 Test  #9: light ............................   Passed    0.01 sec
+      Start 10: attack_drill
+10/31 Test #10: attack_drill .....................   Passed   18.79 sec
+      Start 11: defense_drill
+11/31 Test #11: defense_drill ....................   Passed    0.19 sec
+      Start 12: drill_code
+12/31 Test #12: drill_code .......................   Passed    0.19 sec
+      Start 13: spike
+13/31 Test #13: spike ............................   Passed    0.01 sec
+      Start 14: narration
+14/31 Test #14: narration ........................   Passed    0.01 sec
+      Start 15: walls
+15/31 Test #15: walls ............................   Passed    0.01 sec
+      Start 16: ways
+16/31 Test #16: ways .............................   Passed    0.02 sec
+      Start 17: scene
+17/31 Test #17: scene ............................   Passed    0.07 sec
+      Start 18: valorant_config
+18/31 Test #18: valorant_config ..................   Passed    0.02 sec
+      Start 19: trainer_match
+19/31 Test #19: trainer_match ....................   Passed    0.49 sec
+      Start 20: trainer_files
+20/31 Test #20: trainer_files ....................   Passed    0.04 sec
+      Start 21: trainer_recorder
+21/31 Test #21: trainer_recorder .................   Passed    0.02 sec
+      Start 22: trainer_guides
+22/31 Test #22: trainer_guides ...................   Passed    1.83 sec
+      Start 23: trainer_jett
+23/31 Test #23: trainer_jett .....................   Passed    0.54 sec
+      Start 24: trainer_crowd
+24/31 Test #24: trainer_crowd ....................   Passed    1.20 sec
+      Start 25: trainer_aim
+25/31 Test #25: trainer_aim ......................   Passed    1.56 sec
+      Start 26: trainer_day
+26/31 Test #26: trainer_day ......................   Passed    0.11 sec
+      Start 27: trainer_song
+27/31 Test #27: trainer_song .....................   Passed   12.05 sec
+      Start 28: hud_text
+28/31 Test #28: hud_text .........................   Passed    2.49 sec
+      Start 29: skin_text
+29/31 Test #29: skin_text ........................   Passed    0.01 sec
+      Start 30: kill_banner
+30/31 Test #30: kill_banner ......................   Passed    0.02 sec
+      Start 31: update
+31/31 Test #31: update ...........................   Passed    6.40 sec
+
+100% tests passed out of 31
+
+Total Test time (real) =  46.82 sec

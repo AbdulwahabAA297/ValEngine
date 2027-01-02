@@ -1,0 +1,19 @@
+check 1
+match demo.match
+map Range
+version 2.01.00.6052825
+
+1 - | round 1, 6.0 s | Sova 1 kills Breach 1 from 37 m
+2 - | round 2, 6.0 s | Sova 1 kills Breach 1 from 37 m
+3 - | round 1, 24.8 s | Omen 1 plants on A
+
+# Measured by the program
+Feet within 5 cm of the floor, standing still: 100% (462 of 462)
+Half of them are +0.0 cm from it, 9 in 10 no more than 0.0 cm
+Standing inside a wall: 0 of 462
+Moves that go through a wall: 0 of 10490
+Aimed at the one they kill: 100% (2 of 2)
+No wall between them: 0% (0 of 2)
+Spikes on the floor: 2 of 2, next to who planted: 2 of 2
+Defuses next to the spike: 0 of 0
+WRONG: there are walls between them

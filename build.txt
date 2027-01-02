@@ -1,0 +1,843 @@
+-- Building for: Visual Studio 18 2026
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (15.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: D:/a/ValEngine/ValEngine/build
+
+  1>Checking Build System
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  imgui.cpp
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  imgui_tables.cpp
+  imgui_draw.cpp
+  imgui_widgets.cpp
+  data_versions.cpp
+  package.cpp
+  download.cpp
+  air_light.cpp
+  safe_file.cpp
+  imgui_impl_dx11.cpp
+  imgui_impl_win32.cpp
+  updater.cpp
+  occlusion.cpp
+  ability_kit.cpp
+  imgui.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\imgui.lib
+  install.cpp
+  collision.cpp
+D:\a\ValEngine\ValEngine\src\engine\physics\collision.cpp(236,28): warning C4456: declaration of 'way' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+      D:\a\ValEngine\ValEngine\src\engine\physics\collision.cpp(215,121):
+      see declaration of 'way'
+      D:\a\ValEngine\ValEngine\src\engine\physics\collision.cpp(236,28):
+      the template instantiation context (the oldest one first) is
+          D:\a\ValEngine\ValEngine\src\engine\physics\collision.cpp(259,5):
+          see reference to function template instantiation or specialization 'void World::along<World::raycast::<lambda_1>>(const Vec3 &,const Vec3 &,bool,float &,Visit) const' being compiled
+          with
+          [
+              Visit=World::raycast::<lambda_1>
+          ]
+  
+  jett.cpp
+  bot_pose.cpp
+  val_update.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\val_update.lib
+  reyna.cpp
+  bots.cpp
+  val_install.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\val_install.lib
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  attack_drill.cpp
+  awareness.cpp
+  defense_drill.cpp
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244: '=': conversion from '_Ty' to '_Ty', possible loss of data [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:         with [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:         and [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:             _Ty=float [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  (compiling source file '../src/game/bots/bots.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(223,65):
+      the template instantiation context (the oldest one first) is
+          D:\a\ValEngine\ValEngine\src\game\bots\bots.cpp(728,12):
+          see reference to function template instantiation or specialization 'std::optional<float> &std::optional<float>::operator =<int,0>(_Ty2 &&) noexcept' being compiled
+          with
+          [
+              _Ty2=int
+          ]
+              D:\a\ValEngine\ValEngine\src\game\bots\bots.cpp(728,12):
+              see the first reference to 'std::optional<float>::operator =' in 'Bots::lie'
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(369,15):
+          see reference to function template instantiation or specialization 'void std::_Optional_construct_base<_Ty>::_Assign<int>(_Ty2 &&) noexcept' being compiled
+          with
+          [
+              _Ty=float,
+              _Ty2=int
+          ]
+  
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244: 'initializing': conversion from '_Ty' to '_Ty', possible loss of data [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:         with [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:         and [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:             _Ty=float [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  (compiling source file '../src/game/bots/bots.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(647,64):
+      the template instantiation context (the oldest one first) is
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(369,15):
+          see reference to function template instantiation or specialization 'void std::_Optional_construct_base<_Ty>::_Assign<int>(_Ty2 &&) noexcept' being compiled
+          with
+          [
+              _Ty=float,
+              _Ty2=int
+          ]
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(225,13):
+          see reference to function template instantiation or specialization '_Ty &std::_Optional_construct_base<_Ty>::_Construct<int>(int &&) noexcept' being compiled
+          with
+          [
+              _Ty=float
+          ]
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(213,14):
+          see reference to function template instantiation or specialization 'void std::_Construct_in_place<float,_Ty>(float &,_Ty &&) noexcept' being compiled
+          with
+          [
+              _Ty=int
+          ]
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(668,14):
+          see reference to function template instantiation or specialization '_Ty *std::construct_at<_Ty,int>(_Ty *const ,int &&) noexcept(<expr>)' being compiled
+          with
+          [
+              _Ty=float
+          ]
+  
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(672,61): warning C4244: 'initializing': conversion from '_Ty' to 'float', possible loss of data [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(672,61): warning C4244:         with [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(672,61): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(672,61): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(672,61): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  (compiling source file '../src/game/bots/bots.cpp')
+  
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244: 'initializing': conversion from '_Ty' to '_Ty', possible loss of data [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:         with [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:         and [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:             _Ty=float [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  (compiling source file '../src/game/bots/bots.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(658,73):
+      the template instantiation context (the oldest one first) is
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\optional(213,14):
+          see reference to function template instantiation or specialization 'void std::_Construct_in_place<float,_Ty>(float &,_Ty &&) noexcept' being compiled
+          with
+          [
+              _Ty=int
+          ]
+          C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(668,14):
+          see reference to function template instantiation or specialization '_Ty *std::construct_at<_Ty,int>(_Ty *const ,int &&) noexcept' being compiled
+          with
+          [
+              _Ty=float
+          ]
+  
+  fake_game.cpp
+  drill_plan.cpp
+  valorant_guard.cpp
+  drill_code.cpp
+  instincts.cpp
+  spike_routes.cpp
+  main.cpp
+  walker.cpp
+  map_parts.cpp
+  map_use.cpp
+  order.cpp
+  ways.cpp
+  fake_game.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\fake_game.exe
+  rope.cpp
+D:\a\ValEngine\ValEngine\src\game\maps\ways.cpp(86,21): warning C4458: declaration of 'kEach' hides class member [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\maps\ways.h(21,28):
+      see declaration of 'Ways::kEach'
+  
+  portals.cpp
+  narration.cpp
+  footsteps.cpp
+  movement.cpp
+  auto_map.cpp
+D:\a\ValEngine\ValEngine\src\game\player\movement.cpp(344,17): warning C4456: declaration of 'k' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\player\movement.cpp(320,38):
+      see declaration of 'k'
+  
+  beatmap.cpp
+  rhythm_game.cpp
+  spectrum.cpp
+  launcher.vcxproj -> D:\a\ValEngine\ValEngine\build\launcher\Release\ValEngine.exe
+  keys.cpp
+  spike.cpp
+  settings.cpp
+  valorant_config.cpp
+  chat_log.cpp
+  language.cpp
+  crosshair.cpp
+  penetration.cpp
+  angles.cpp
+  areas.cpp
+  ideas.cpp
+  jett_plan.cpp
+  jett_room.cpp
+  ledges.cpp
+  places.cpp
+  spot_drill.cpp
+  spot_finder.cpp
+  sight.cpp
+  spots.cpp
+  belongings.cpp
+  cards.cpp
+  crowd.cpp
+  crowd_drill.cpp
+  plan_drill.cpp
+  situation.cpp
+  habits.cpp
+  mind.cpp
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244: 'initializing': conversion from '_Ty' to '_Ty2', possible loss of data [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         with [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         and [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:             _Ty2=float [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  (compiling source file '../src/trainer/habits.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54):
+      the template instantiation context (the oldest one first) is
+          D:\a\ValEngine\ValEngine\src\trainer\habits.cpp(182,41):
+          see reference to function template instantiation or specialization 'std::pair<int,float>::pair<int,int,0>(_Other1 &&,_Other2 &&) noexcept' being compiled
+          with
+          [
+              _Other1=int,
+              _Other2=int
+          ]
+              D:\a\ValEngine\ValEngine\src\trainer\habits.cpp(182,14):
+              see the first reference to 'std::pair<int,float>::pair' in 'trainer::madeUp'
+  
+  modes.cpp
+  utility.cpp
+  exercise.cpp
+  head_line.cpp
+  history.cpp
+D:\a\ValEngine\ValEngine\src\trainer\history.cpp(43,31): warning C4996: 'sscanf': This function or variable may be unsafe. Consider using sscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  hold_drill.cpp
+  holds.cpp
+  rest.cpp
+  route.cpp
+  route_drill.cpp
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244: 'initializing': conversion from '_Ty' to '_Ty1', possible loss of data [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         with [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         and [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:             _Ty1=float [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\val_rules.vcxproj]
+  (compiling source file '../src/trainer/route_drill.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16):
+      the template instantiation context (the oldest one first) is
+          D:\a\ValEngine\ValEngine\src\trainer\route_drill.cpp(35,15):
+          see reference to function template instantiation or specialization 'std::pair<float,int>::pair<int,const int&,0>(_Other1 &&,_Other2) noexcept' being compiled
+          with
+          [
+              _Other1=int,
+              _Other2=const int &
+          ]
+              D:\a\ValEngine\ValEngine\src\trainer\route_drill.cpp(35,14):
+              see the first reference to 'std::pair<float,int>::pair' in 'trainer::RouteDrill::startOf'
+  
+  walls.cpp
+  real_rounds.cpp
+  content.cpp
+  preaim.cpp
+  today.cpp
+  day.cpp
+  backup.cpp
+  senses.cpp
+  drill_extra.cpp
+  effects.cpp
+  deathmatch.cpp
+  live_song.cpp
+  weak.cpp
+  aim.cpp
+  aim_drill.cpp
+  full_match.cpp
+  words.cpp
+  film.cpp
+  full_copy.cpp
+  lesson.cpp
+  pixels.cpp
+  puppet.cpp
+  room.cpp
+  match_check.cpp
+  match_file.cpp
+  match_play.cpp
+  order.cpp
+  passes.cpp
+  recorder.cpp
+  results.cpp
+  stop_trainer.cpp
+  viewer.cpp
+  recoil.cpp
+  weapon_stats.cpp
+  val_rules.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\val_rules.lib
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  hud_style.cpp
+  hud_text_tests.cpp
+  walls_tests.cpp
+  attack_drill_tests.cpp
+D:\a\ValEngine\ValEngine\tests\attack_drill_tests.cpp(394,19): warning C4456: declaration of 'two' hides previous local declaration [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+      D:\a\ValEngine\ValEngine\tests\attack_drill_tests.cpp(133,17):
+      see declaration of 'two'
+  
+D:\a\ValEngine\ValEngine\tests\attack_drill_tests.cpp(641,23): warning C4456: declaration of 'q' hides previous local declaration [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+      D:\a\ValEngine\ValEngine\tests\attack_drill_tests.cpp(106,15):
+      see declaration of 'q'
+  
+  ways_tests.cpp
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244: 'initializing': conversion from '_Ty' to '_Ty1', possible loss of data [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         with [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         and [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:             _Ty1=float [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+  (compiling source file '../tests/attack_drill_tests.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16):
+      the template instantiation context (the oldest one first) is
+          D:\a\ValEngine\ValEngine\tests\attack_drill_tests.cpp(358,38):
+          see reference to function template instantiation or specialization 'std::pair<float,float>::pair<int,int,0>(_Other1 &&,_Other2 &&) noexcept' being compiled
+          with
+          [
+              _Other1=int,
+              _Other2=int
+          ]
+              D:\a\ValEngine\ValEngine\tests\attack_drill_tests.cpp(358,37):
+              see the first reference to 'std::pair<float,float>::pair' in 'main'
+  
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244: 'initializing': conversion from '_Ty' to '_Ty2', possible loss of data [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         with [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         and [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:             _Ty2=float [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\attack_drill_tests.vcxproj]
+  (compiling source file '../tests/attack_drill_tests.cpp')
+  
+  drill_code_tests.cpp
+  trainer_recorder_tests.cpp
+  hud_text_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\hud_text_tests.exe
+  defense_drill_tests.cpp
+  trainer_guides_tests.cpp
+  crosshair_tests.cpp
+  drill_code_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\drill_code_tests.exe
+  chat_tests.cpp
+  ways_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\ways_tests.exe
+D:\a\ValEngine\ValEngine\tests\defense_drill_tests.cpp(340,25): warning C4456: declaration of 's' hides previous local declaration [D:\a\ValEngine\ValEngine\build\defense_drill_tests.vcxproj]
+      D:\a\ValEngine\ValEngine\tests\defense_drill_tests.cpp(307,15):
+      see declaration of 's'
+  
+  attack_drill_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\attack_drill_tests.exe
+  crosshair_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\crosshair_tests.exe
+  trainer_recorder_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_recorder_tests.exe
+  valorant_config_tests.cpp
+  trainer_song_tests.cpp
+  chat_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\chat_tests.exe
+  defense_drill_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\defense_drill_tests.exe
+  trainer_crowd_tests.cpp
+  walls_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\walls_tests.exe
+  trainer_files_tests.cpp
+  trainer_guides_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_guides_tests.exe
+  trainer_match_tests.cpp
+  trainer_song_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_song_tests.exe
+  trainer_aim_tests.cpp
+  trainer_files_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_files_tests.exe
+  valorant_config_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\valorant_config_tests.exe
+  spike_tests.cpp
+  trainer_jett_tests.cpp
+  spike_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\spike_tests.exe
+  trainer_day_tests.cpp
+  trainer_match_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_match_tests.exe
+  update_tests.cpp
+  trainer_aim_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_aim_tests.exe
+  scene_tests.cpp
+  trainer_crowd_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_crowd_tests.exe
+  recoil_tests.cpp
+  scene_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\scene_tests.exe
+  narration_tests.cpp
+  trainer_jett_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_jett_tests.exe
+D:\a\ValEngine\ValEngine\tests\recoil_tests.cpp(278,28): warning C4456: declaration of 'walks' hides previous local declaration [D:\a\ValEngine\ValEngine\build\recoil_tests.vcxproj]
+      D:\a\ValEngine\ValEngine\tests\recoil_tests.cpp(43,39):
+      see declaration of 'walks'
+  
+  language_tests.cpp
+  rhythm_tests.cpp
+  narration_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\narration_tests.exe
+  map_file.cpp
+  trainer_day_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\trainer_day_tests.exe
+  update_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\update_tests.exe
+  chunks.cpp
+D:\a\ValEngine\ValEngine\src\engine\core\chunks.cpp(1,9): warning C4005: 'WIN32_LEAN_AND_MEAN': macro redefinition [D:\a\ValEngine\ValEngine\build\val_engine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\engine\core\chunks.cpp(1,9):
+      'WIN32_LEAN_AND_MEAN' previously declared on the command line
+  
+D:\a\ValEngine\ValEngine\src\engine\core\chunks.cpp(2,9): warning C4005: 'NOMINMAX': macro redefinition [D:\a\ValEngine\ValEngine\build\val_engine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\engine\core\chunks.cpp(2,9):
+      'NOMINMAX' previously declared on the command line
+  
+  sound.cpp
+  bots_tests.cpp
+  language_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\language_tests.exe
+  movement_tests.cpp
+  recoil_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\recoil_tests.exe
+  rhythm_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\rhythm_tests.exe
+  light_tests.cpp
+D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(122,50): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(123,56): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(477,14): warning C4456: declaration of 'a' hides previous local declaration [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+      D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(63,9):
+      see declaration of 'a'
+  
+D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(490,17): warning C4456: declaration of 'n' hides previous local declaration [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+      D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(85,9):
+      see declaration of 'n'
+  
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244: 'initializing': conversion from '_Ty' to '_Ty1', possible loss of data [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         with [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         and [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:             _Ty1=float [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+  (compiling source file '../tests/bots_tests.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,16):
+      the template instantiation context (the oldest one first) is
+          D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(109,23):
+          see reference to function template instantiation or specialization 'std::pair<float,float>::pair<int,float,0>(_Other1 &&,_Other2 &&) noexcept' being compiled
+          with
+          [
+              _Other1=int,
+              _Other2=float
+          ]
+              D:\a\ValEngine\ValEngine\tests\bots_tests.cpp(109,20):
+              see the first reference to 'std::pair<float,float>::pair' in 'main'
+  
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244: 'initializing': conversion from '_Ty' to '_Ty2', possible loss of data [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         with [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:             _Ty=int [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         and [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         [ [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:             _Ty2=float [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\utility(277,54): warning C4244:         ] [D:\a\ValEngine\ValEngine\build\bots_tests.vcxproj]
+  (compiling source file '../tests/bots_tests.cpp')
+  
+  gpu_timer.cpp
+  model.cpp
+  light_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\light_tests.exe
+  abilities_tests.cpp
+  bytes.cpp
+  abilities_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\abilities_tests.exe
+  movement_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\movement_tests.exe
+  paint.cpp
+  bots_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\bots_tests.exe
+  renderer.cpp
+  scene.cpp
+  shader.cpp
+  screen.cpp
+  glass.cpp
+  sign.cpp
+  ball_paint.cpp
+  video_player.cpp
+  val_engine.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\val_engine.lib
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  ability_view.cpp
+  narrator.cpp
+  ambience.cpp
+  surface_sounds.cpp
+  agent_pool.cpp
+  bot_renderer.cpp
+  spike_view.cpp
+  level.cpp
+  room_level.cpp
+  game_mode.cpp
+  countdown.cpp
+  kill_banner.cpp
+  hands.cpp
+  impacts.cpp
+  particles.cpp
+  particles_draw.cpp
+  skins.cpp
+  weapon_display.cpp
+  weapon.cpp
+D:\a\ValEngine\ValEngine\src\game\weapons\particles_draw.cpp(345,49): warning C4456: declaration of 'q' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\particles_draw.cpp(329,28):
+      see declaration of 'q'
+  
+  weapon_draw.cpp
+  weapon_effects.cpp
+  weapon_fire.cpp
+  weapon_load.cpp
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_draw.cpp(603,35): warning C4456: declaration of 'q' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_draw.cpp(274,16):
+      see declaration of 'q'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(234,42): warning C4456: declaration of 'n' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(86,25):
+      see declaration of 'n'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(525,40): warning C4457: declaration of 'd' hides function parameter [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(28,55):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(934,28): warning C4458: declaration of 'isNew' hides class member [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\effects.h(183,20):
+      see declaration of 'WeaponEffects::isNew'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(951,25): warning C4456: declaration of 'g' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(916,13):
+      see declaration of 'g'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(1003,36): warning C4456: declaration of 'd' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(652,42):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(1027,30): warning C4456: declaration of 'd' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_effects.cpp(652,42):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(84,24): warning C4706: assignment used as a condition [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(84,24):
+      if an assignment is intended you can enclose it in parentheses, '(e1 = e2)', to silence this warning
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(99,29): warning C4706: assignment used as a condition [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(99,29):
+      if an assignment is intended you can enclose it in parentheses, '(e1 = e2)', to silence this warning
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(113,25): warning C4706: assignment used as a condition [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(113,25):
+      if an assignment is intended you can enclose it in parentheses, '(e1 = e2)', to silence this warning
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(118,25): warning C4706: assignment used as a condition [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(118,25):
+      if an assignment is intended you can enclose it in parentheses, '(e1 = e2)', to silence this warning
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(132,28): warning C4706: assignment used as a condition [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(132,28):
+      if an assignment is intended you can enclose it in parentheses, '(e1 = e2)', to silence this warning
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(238,26): warning C4706: assignment used as a condition [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(238,26):
+      if an assignment is intended you can enclose it in parentheses, '(e1 = e2)', to silence this warning
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(386,37): warning C4457: declaration of 'd' hides function parameter [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(47,61):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_fire.cpp(108,112): warning C4804: '>': unsafe use of type 'bool' in operation [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(389,42): warning C4456: declaration of 'l' hides previous local declaration [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(52,16):
+      see declaration of 'l'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(403,40): warning C4457: declaration of 'd' hides function parameter [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(47,61):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(419,40): warning C4457: declaration of 'd' hides function parameter [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(47,61):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(436,52): warning C4457: declaration of 'd' hides function parameter [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+      D:\a\ValEngine\ValEngine\src\game\weapons\weapon_load.cpp(47,61):
+      see declaration of 'd'
+  
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_fire.cpp(434,103): warning C4100: 'sound': unreferenced parameter [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+  weapon_pose.cpp
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_pose.cpp(630,38): warning C4804: '>': unsafe use of type 'bool' in operation [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+D:\a\ValEngine\ValEngine\src\game\weapons\weapon_pose.cpp(673,38): warning C4804: '>': unsafe use of type 'bool' in operation [D:\a\ValEngine\ValEngine\build\val_game.vcxproj]
+  val_game.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\val_game.lib
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt
+  chat.cpp
+  app.cpp
+  abilities.cpp
+  loading.cpp
+D:\a\ValEngine\ValEngine\src\app\loading.cpp(28,45): warning C4458: declaration of 'full' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(325,7):
+      see declaration of 'App::full'
+  
+  kill_banner_tests.cpp
+  drawing.cpp
+  skin_text_tests.cpp
+  crosshair_view.cpp
+  combat.cpp
+  kill_banner_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\kill_banner_tests.exe
+  drill_editor.cpp
+  skin_text_tests.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\skin_text_tests.exe
+  drill_editor_view.cpp
+  drills_tab.cpp
+  file_picker.cpp
+  abilities_hud.cpp
+  chat_hud.cpp
+D:\a\ValEngine\ValEngine\src\app\drills\drills_tab.cpp(110,27): warning C4458: declaration of 'place' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(302,7):
+      see declaration of 'App::place'
+  
+  game_hud.cpp
+  key_icon.cpp
+  hud_art.cpp
+  match_hud.cpp
+  prompts.cpp
+  round_hud.cpp
+  hud_style.cpp
+  hud.cpp
+  loadout.cpp
+  buy_menu.cpp
+D:\a\ValEngine\ValEngine\src\app\menu\buy_menu.cpp(117,35): warning C4458: declaration of 'held' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(966,45):
+      see declaration of 'App::held'
+  
+  main_menu.cpp
+  collection.cpp
+  crosshair_tab.cpp
+  menu_kit.cpp
+D:\a\ValEngine\ValEngine\src\app\menu\main_menu.cpp(77,45): warning C4458: declaration of 'full' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(325,7):
+      see declaration of 'App::full'
+  
+D:\a\ValEngine\ValEngine\src\app\menu\main_menu.cpp(108,33): warning C4458: declaration of 'held' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(966,45):
+      see declaration of 'App::held'
+  
+D:\a\ValEngine\ValEngine\src\app\menu\collection.cpp(210,23): warning C4458: declaration of 'held' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(966,45):
+      see declaration of 'App::held'
+  
+D:\a\ValEngine\ValEngine\src\app\menu\main_menu.cpp(167,45): warning C4458: declaration of 'full' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(325,7):
+      see declaration of 'App::full'
+  
+  pause_menu.cpp
+  showcase.cpp
+  skin_pictures.cpp
+  settings_tabs.cpp
+  map_parts.cpp
+  ropes.cpp
+  map_reads.cpp
+  portals.cpp
+D:\a\ValEngine\ValEngine\src\app\map_parts.cpp(167,16): warning C4458: declaration of 'place' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(302,7):
+      see declaration of 'App::place'
+  
+  spike_play.cpp
+  exercises.cpp
+  jett_page.cpp
+  crowds.cpp
+D:\a\ValEngine\ValEngine\src\trainer\crowds.cpp(145,37): warning C4996: 'sscanf': This function or variable may be unsafe. Consider using sscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+D:\a\ValEngine\ValEngine\src\trainer\jett_page.cpp(294,16): warning C4458: declaration of 'shown' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(953,12):
+      see declaration of 'App::shown'
+  
+  show_guides.cpp
+  train_page.cpp
+  match_list.cpp
+  my_files.cpp
+  no_window.cpp
+D:\a\ValEngine\ValEngine\src\trainer\train_page.cpp(23,36): warning C4458: declaration of 'level' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(741,11):
+      see declaration of 'App::level'
+  
+  place_page.cpp
+  need_page.cpp
+  progress_page.cpp
+  today_page.cpp
+D:\a\ValEngine\ValEngine\src\trainer\place_page.cpp(76,76): warning C4458: declaration of 'mode' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(743,31):
+      see declaration of 'App::mode'
+  
+D:\a\ValEngine\ValEngine\src\trainer\place_page.cpp(110,28): warning C4458: declaration of 'sound' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(774,11):
+      see declaration of 'App::sound'
+  
+D:\a\ValEngine\ValEngine\src\trainer\place_page.cpp(202,34): warning C4458: declaration of 'drill' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(751,28):
+      see declaration of 'App::drill'
+  
+D:\a\ValEngine\ValEngine\src\trainer\need_page.cpp(337,9): warning C4458: declaration of 'shown' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(953,12):
+      see declaration of 'App::shown'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(64,15): warning C4458: declaration of 'cost' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(1009,73):
+      see declaration of 'App::cost'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(78,23): warning C4458: declaration of 'cost' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(1009,73):
+      see declaration of 'App::cost'
+  
+D:\a\ValEngine\ValEngine\src\trainer\progress_page.cpp(112,9): warning C4458: declaration of 'shown' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(953,12):
+      see declaration of 'App::shown'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(88,20): warning C4458: declaration of 'mode' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(743,31):
+      see declaration of 'App::mode'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(139,25): warning C4458: declaration of 'need' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(375,7):
+      see declaration of 'App::need'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(192,15): warning C4458: declaration of 'parts' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(745,14):
+      see declaration of 'App::parts'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(237,117): warning C4458: declaration of 'mode' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(743,31):
+      see declaration of 'App::mode'
+  
+D:\a\ValEngine\ValEngine\src\trainer\today_page.cpp(525,9): warning C4458: declaration of 'parts' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(745,14):
+      see declaration of 'App::parts'
+  
+D:\a\ValEngine\ValEngine\src\trainer\progress_page.cpp(260,9): warning C4458: declaration of 'shown' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(953,12):
+      see declaration of 'App::shown'
+  
+  link.cpp
+  drill_page.cpp
+  full_page.cpp
+  game_page.cpp
+D:\a\ValEngine\ValEngine\src\trainer\full_page.cpp(233,51): warning C4458: declaration of 'deaths' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(958,9):
+      see declaration of 'App::deaths'
+  
+  aim_page.cpp
+  texts.cpp
+  read_all.cpp
+  report.cpp
+D:\a\ValEngine\ValEngine\src\trainer\aim_page.cpp(343,9): warning C4458: declaration of 'level' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(741,11):
+      see declaration of 'App::level'
+  
+D:\a\ValEngine\ValEngine\src\trainer\report.cpp(181,17): warning C4458: declaration of 'mode' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(743,31):
+      see declaration of 'App::mode'
+  
+D:\a\ValEngine\ValEngine\src\trainer\report.cpp(241,29): warning C4458: declaration of 'mode' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(743,31):
+      see declaration of 'App::mode'
+  
+D:\a\ValEngine\ValEngine\src\trainer\report.cpp(393,9): warning C4458: declaration of 'mode' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(743,31):
+      see declaration of 'App::mode'
+  
+  shapes.cpp
+  show_match.cpp
+  valorant_guard.cpp
+  show_eyes.cpp
+  main.cpp
+D:\a\ValEngine\ValEngine\src\trainer\show_match.cpp(494,89): warning C4456: declaration of 'top' hides previous local declaration [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\trainer\show_match.cpp(449,18):
+      see declaration of 'top'
+  
+D:\a\ValEngine\ValEngine\src\trainer\show_match.cpp(753,12): warning C4458: declaration of 'shown' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(953,12):
+      see declaration of 'App::shown'
+  
+D:\a\ValEngine\ValEngine\src\trainer\show_eyes.cpp(158,16): warning C4458: declaration of 'place' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(302,7):
+      see declaration of 'App::place'
+  
+D:\a\ValEngine\ValEngine\src\trainer\show_eyes.cpp(187,11): warning C4458: declaration of 'full' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(325,7):
+      see declaration of 'App::full'
+  
+D:\a\ValEngine\ValEngine\src\trainer\show_eyes.cpp(227,73): warning C4458: declaration of 'held' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(966,45):
+      see declaration of 'App::held'
+  
+D:\a\ValEngine\ValEngine\src\trainer\show_eyes.cpp(232,20): warning C4458: declaration of 'life' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(956,11):
+      see declaration of 'App::life'
+  
+  narration.cpp
+  options.cpp
+  refresher.cpp
+  hit_sounds.cpp
+  rhythm_editor.cpp
+  rhythm_stage.cpp
+  rhythm_live.cpp
+  ear.cpp
+  rhythm_view.cpp
+  space_scene.cpp
+  setup.cpp
+  simulation.cpp
+  test_run.cpp
+  updates.cpp
+D:\a\ValEngine\ValEngine\src\app\simulation.cpp(201,19): warning C4458: declaration of 'seen' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(991,7):
+      see declaration of 'App::seen'
+  
+  window.cpp
+D:\a\ValEngine\ValEngine\src\app\updates.cpp(63,10): warning C4458: declaration of 'pressed' hides class member [D:\a\ValEngine\ValEngine\build\ValEngine.vcxproj]
+      D:\a\ValEngine\ValEngine\src\app\app.h(964,33):
+      see declaration of 'App::pressed'
+  
+  ValEngine.vcxproj -> D:\a\ValEngine\ValEngine\build\Release\ValEngine.exe
+  Building Custom Rule D:/a/ValEngine/ValEngine/CMakeLists.txt

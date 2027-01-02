@@ -202,7 +202,7 @@ bool App::setup() {
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
-        if (ui.quit) return false;
+        if (ui.quit || closesForValorant()) return false;
         s.step(now());
         beginInterface();
         ImGui::NewFrame();

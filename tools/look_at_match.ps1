@@ -36,7 +36,7 @@ Show 'eyes' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3 1 0'; VAL_TIME = '2' }
 Show 'shots' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 4.5 7 0'; VAL_TIME = '2' }
 Show 'spike' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 24 4 0'; VAL_TIME = '3' }
 Show 'moment' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 0 1 1'; VAL_TIME = '4' }
-Show 'outside' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 0 1 2'; VAL_TIME = '4' }
+Show 'outside' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 0 1 3'; VAL_TIME = '4' }
 Show 'free' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3 1 0'; VAL_TIME = '3'; VAL_KEYS = '70 1 1.2' }
 foreach ($page in 0, 1, 2) { Show "menu$page" 1 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3 1 0'; VAL_TIME = '3'; VAL_TAB = '0'; VAL_SUBTAB = "$page" } }
 Show 'matches' 1 @{ VAL_TIME = '4'; VAL_TAB = '0'; VAL_SUBTAB = '2' } "$($work.FullName)\data\Menu.map"

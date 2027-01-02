@@ -176,7 +176,7 @@ void App::matchEvents(double after, double until) {
         const Vec3 from = s.feet + Vec3{0, 0, s.eye()}, way = x.known ? directionOf(x.yaw * kRad, x.pitch * kRad) : directionOf(s.yaw, s.pitch);
         const Vec3 d = from - camera.eye;
         const float away = std::max(1.f, std::sqrt(dot(d, d)));
-        if (hasSound) sound.playDistant(botRenderer.shot[size_t(gun)], botRenderer.curves[int(gun)], away, sideOf(from, camera.eye),
+        if (hasSound && size_t(gun) < botRenderer.shot.size()) sound.playDistant(botRenderer.shot[size_t(gun)], botRenderer.curves[int(gun)], away, sideOf(from, camera.eye),
             surfaceSounds.shotMuffle(detourTo(from, camera.eye)));
         bool body = false;
         for (const Blow& h : r.blows) body |= h.from == x.who && std::abs(h.ms - x.ms) < 20;
@@ -441,9 +441,9 @@ void App::drawWatchHud() {
     gameHud.drawVersion(options.version);
 
     const float center = art.width() / 2;
-    constexpr float kWide = 940, kPanel = 950;
+    constexpr float kWide = 1080, kPanel = 926, kTallPanel = 126;
     const float left = center - kWide / 2, right = center + kWide / 2;
-    art.rect({left, kPanel}, {kWide, 96}, MenuKit::dark(.55f));
+    art.rect({left, kPanel}, {kWide, kTallPanel}, MenuKit::dark(.72f));
     const auto toRight = [&](HudArt::Face face, float points, float x, float y, const std::string& text, const HudColor& color) {
         art.text(face, points, {x - art.measure(face, points, text).x, y}, text, color);
     };
@@ -451,7 +451,7 @@ void App::drawWatchHud() {
     if (v.flies) art.text(HudArt::Title, 22, {left + 20, kPanel + 8}, "FREE CAMERA", MenuKit::cream());
     else {
         const Fighter& f = m.fighters[size_t(v.seat)];
-        art.rect({left, kPanel}, {4, 96}, seatIsMine(v.seat) ? MenuKit::green() : MenuKit::red());
+        art.rect({left, kPanel}, {4, kTallPanel}, seatIsMine(v.seat) ? MenuKit::green() : MenuKit::red());
         art.image(art.find("face:" + matchFighter(v.seat).face), {left + 14, kPanel + 8}, {40, 40});
         const std::string name = f.me ? f.label + " (me)" : f.label;
         art.text(HudArt::Title, 22, {left + 66, kPanel + 8}, name, MenuKit::cream());
@@ -471,7 +471,7 @@ void App::drawWatchHud() {
     art.rect({left + 20, kPanel + 82}, {(kWide - 40) * std::clamp(part, 0.f, 1.f), 4}, MenuKit::cream(.9f));
     const std::string keys = v.flies ? "SPACE stop     LEFT RIGHT 5 seconds     UP DOWN speed     WASD E Q fly     SHIFT faster     F back to the player     C check     ESC menu"
                                      : "SPACE stop     LEFT RIGHT 5 seconds     UP DOWN speed     1 to 0 or click: whose eyes     F fly     , . round     N names     C check     ESC menu";
-    art.text(HudArt::Regular, 9, {center - art.measure(HudArt::Regular, 9, keys).x / 2, kPanel + 102}, keys, MenuKit::cream(.65f));
+    art.text(HudArt::Regular, 9, {center - art.measure(HudArt::Regular, 9, keys).x / 2, kPanel + 99}, keys, MenuKit::cream(.75f));
 
     if (s.asking < 0) return;
     // the moment to look at, and its question

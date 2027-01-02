@@ -1,4 +1,5 @@
 // Real matches: reading the file, seeing any of its moments and checking it on a map. The match here is made up.
+#include "game/bots/bots.h"
 #include "trainer/viewer.h"
 #include <algorithm>
 #include <cmath>
@@ -158,7 +159,7 @@ namespace {
         check(p.spike(14000).state == SpikeNow::Planted && p.spike(14000).who == kNobody, "planted");
         check(p.spike(15500).who == 0 && p.spike(17000).who == kNobody, "being defused, and not any more");
         int shots = 0;
-        Playback::between(p.round().shots, 7900, 8000, [&](const Shot& s) { shots += s.ms; });
+        Playback::between(p.round().shots, 7900, 8000, [&](const trainer::Shot& s) { shots += s.ms; });
         check(shots == 8000, "each thing that happens is seen once");
         p.open(7);
         check(p.index() == 1 && !p.at(0, 0).there, "the last round, which nobody played");
@@ -331,6 +332,53 @@ namespace {
     }
 }
 
+namespace {
+    // The bodies, when where they are comes from a match and not from the bots themselves.
+    void moving() {
+        World floor;
+        floor.add(Box{{-5000, -5000, -50}, {5000, 5000, 0}});
+        floor.prepare();
+        BotSkeleton e;
+        e.names = {"Root"};
+        e.parents = {-1};
+        e.boxes = {{0, Body, {0, 0, 100}, {0, 0, 130}, 20}, {0, Head, {0, 0, 165}, {0, 0, 165}, 12}};
+        const Bone o{{}, {}, {1, 1, 1}};
+        for (auto& body : e.base) body = {o};
+        e.add("Idle_LB", {0, 1, {0}, {{{o}}, {{o}}}});
+        Bots bots;
+        bots.init(e, {});
+        bots.list.resize(1);
+        Bot& b = bots.list[0];
+        b.alive = b.exists = true;
+        const MovementSettings mov;
+        const auto run = [&](float speed, int steps, bool quiet) {
+            for (int k = 0; k < steps; k++) {
+                Player p = b.j;
+                p.vel = {speed, 0, 0};
+                p.pos = b.j.pos + p.vel * kStep;
+                p.onGround = true;
+                bots.follow(b, floor, p, mov, quiet);
+            }
+        };
+        run(540, 128, false);
+        check(bots.steps.size() >= 2 && bots.steps.size() <= 5, "the steps of somebody running are heard");
+        check(near(b.j.pos.x, 540, 1) && near(b.j.pos.x - b.ant.pos.x, 540 * kStep, .01f) && b.motion.stride > 1, "and the legs move");
+        bots.steps.clear();
+        run(540, 128, true);
+        run(200, 128, false);
+        check(bots.steps.empty(), "not the ones of who walks");
+        bots.flinch(b, Head, {1, 0, 0});
+        check(b.motion.hit == 0 && std::string(b.motion.hitClip).starts_with("HitReact_Head"), "a hit");
+        bots.drop(b, Body, {1, 0, 0});
+        check(!b.alive && std::string(b.motion.deathClip).starts_with("Death_Body_Back"), "falls away from the bullet");
+        const Vec3 at = b.j.pos;
+        run(540, 400, false);
+        check(near(b.j.pos.x, at.x, .01f) && b.motion.death > 3 && b.exists, "and stays there");
+        bots.drop(b, Leg, {0, 1, 0}, 20);
+        check(near(b.motion.death, 20), "one that died before");
+    }
+}
+
 int main(int count, char** words) {
     if (count == 3 && std::string(words[1]) == "--write") {
         std::ofstream f(words[2], std::ios::binary);
@@ -338,6 +386,7 @@ int main(int count, char** words) {
         return f.flush() ? 0 : 1;
     }
     watching();
+    moving();
     check(errorOf(demo()).empty(), "the match to look at");
     reading();
     refusing();

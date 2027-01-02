@@ -2,7 +2,9 @@
 #pragma once
 #include "trainer/angles.h"
 #include "trainer/exercise.h"
+#include "trainer/match_play.h"
 #include "trainer/route.h"
+#include "trainer/spots.h"
 
 namespace trainer {
 
@@ -24,6 +26,10 @@ public:
     std::vector<std::string> lines(const std::string& time, const Context& c) override;
     std::string summary() const override;
     std::vector<std::pair<const char*, std::string>> columns() const override;
+    std::vector<Prop> props() const override;
+    // Of the whole way of a real player: who took it, running ahead of me as he did, and the spots for the smoke and the dash on it.
+    void runsAhead(std::shared_ptr<const Match> match, int round, int seat);
+    void knows(const std::vector<Spot>& spots);
     bool chance = true;  // false: nobody is ever there, to learn the way first
 protected:
     DrillPlan draw(std::mt19937& rng) override;
@@ -31,6 +37,15 @@ protected:
     void watch(float dt) override;
 private:
     Vec3 startOf() const;
+    const Spot* spotNow() const;  // the one to do now, after the angle it belongs to
+    std::shared_ptr<const Match> match_;
+    std::optional<Playback> ghost_;
+    int seat_ = 0;
+    double ghostFrom_ = 0;  // ms
+    std::vector<Spot> spots_;
+    std::vector<double> doneAt_;  // of each angle, seconds of the round
+    int clouds_ = 0;
+    bool dashed_ = false;
     Route route_;
     std::map<std::string, Known> known_;
     std::optional<Grade> fixed_;

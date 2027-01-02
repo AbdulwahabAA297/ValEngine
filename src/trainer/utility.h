@@ -30,6 +30,9 @@ struct Prop {
 };
 std::vector<Prop> propsAt(std::span<const Object> objects, double ms);
 
+// Somebody who is not there, as a figure one can see through: it shows where a real player was.
+void addFigure(std::vector<Prop>& to, const Vec3& feet, float height, float yaw, float pitch, unsigned color, float alpha = .35f);
+
 // What nobody sees through at that moment: the smokes, as the world keeps them.
 std::vector<World::Veil> veilsAt(std::span<const Object> objects, double ms);
 

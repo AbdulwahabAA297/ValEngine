@@ -55,7 +55,9 @@ bool App::startOrder(const Order& o) {
         std::string error;
         if (!loadRoute(r, t.file, error) || !settleRoute(r, level.world(), error)) return tell("This route cannot be played. " + error);
         const std::string name = textOf(t.file.filename());
-        startExercise(std::make_unique<RouteDrill>(std::move(r), name, level.world(), waysNow(), levelsFor("angle", name, "angle"), fixedLevel()));
+        auto x = std::make_unique<RouteDrill>(std::move(r), name, level.world(), waysNow(), levelsFor("angle", name, "angle"), fixedLevel());
+        if (x->route().attack) dressRoute(*x);
+        startExercise(std::move(x));
         return true;
     }
     if (o.kind == "lesson" && !o.words.empty()) {
@@ -75,6 +77,8 @@ bool App::startOrder(const Order& o) {
     }
     if (o.kind == "spots") return startSpots(o);
     if (o.kind == "situation") return startSituation(o);
+    if (o.kind == "hold") return startHold(o);
+    if (o.kind == "training") return startMode(o);
     return tell(t.why.empty() ? "This cannot be opened yet." : t.why);
 }
 

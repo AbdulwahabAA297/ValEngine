@@ -129,6 +129,7 @@ BotPilot::Led Crowd::lead(size_t which, Bots& bots, const Player& player, float 
     if (!std::exchange(m.born, true)) {
         m.alive = true;
         m.comes = false;
+        m.shots = 0;
         b.agent = m.who.agent;
         b.body = b.agent >= 0 && size_t(b.agent) < bots.agents.size() ? std::max(0, bots.agents[size_t(b.agent)]) : 0;
         b.life = m.who.life;
@@ -232,6 +233,7 @@ void Crowd::kills(size_t which, Bots& bots, int by, int thing, bool head, bool w
 
 std::optional<Crowd::Shot> Crowd::fire(size_t which, Bots& bots, const Player& player, const Vec3& from, const Vec3& dir, int meant) {
     Bot& b = bots.list[which];
+    members_[which].shots++;
     const Inside& m = members_[which];
     const WeaponStats& w = bots.guns_[size_t(b.gun)];
     noise(Noise::Shot, b.j.pos, int(which) + 1, kShotReach);

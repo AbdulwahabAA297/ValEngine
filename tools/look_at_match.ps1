@@ -90,6 +90,9 @@ foreach ($t in '3', '9', '22') { Show "route$t" 0 @{ VAL_OPEN = 'route test.rout
 Show 'card' 0 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_WEAPON = 'Vandal'; VAL_TIME = '.9' } $world
 Show 'train' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '4'; VAL_TIME = '4' } $world
 Show 'report' 1 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_TAB = '0'; VAL_SUBTAB = '0'; VAL_TIME = '4' } $world
+# training on a map: enemies where people play, a place to hold, and the page with all of it
+foreach ($m in 'duels', 'blitz', 'post-plant', 'angle-trainer') { Show "mode_$m" 0 @{ VAL_OPEN = "training Ascent $m"; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '6' } $world }
+Show 'hold' 0 @{ VAL_OPEN = 'hold Ascent.holds#h1'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '6' } $world
 $room = "$($work.FullName)\world\data\Room.map"
 foreach ($l in 'slice', 'wide', 'repeek', 'jett-smoke-peek') { Show "lesson_$l" 0 @{ VAL_OPEN = "lesson $l demo"; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = $(if ($l -like 'jett*') { '3.9' } else { '5' }) } $room }
 Show 'lesson_dash' 0 @{ VAL_OPEN = 'lesson jett-dash-in practice'; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = '4' } $room

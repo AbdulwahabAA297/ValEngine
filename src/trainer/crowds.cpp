@@ -57,8 +57,9 @@ void App::returnGun() {
 
 // The smokes of the training hide as the ones of Jett.
 void App::stepUtility() {
-    const CrowdDrill* c = crowd();
+    Exercise* c = watch || editor ? nullptr : anyExercise();
     if (!c) return;
+    if (usesAbilities()) c->smokes(abilities->clouds);
     if (!usesAbilities()) level.veils().clear();
     for (const World::Veil& v : c->veils()) level.veils().push_back(v);
 }
@@ -66,8 +67,10 @@ void App::stepUtility() {
 // ---- once per frame
 
 void App::pollCrowd() {
+    pollPlaces();
     if (Exercise* x = exercise(); x && !watch) {
         if (const auto g = x->gun()) lendGun(*g);
+        if (x->knives() && usesAbilities() && x->holds()) abilities->ultimate.now = abilities->ultimate.most;
     }
     CrowdDrill* c = crowd();
     if (!c) {

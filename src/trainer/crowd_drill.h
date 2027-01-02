@@ -24,8 +24,6 @@ public:
     void playerBack() override;
     int remaining() const override { return crowd_ ? crowd_->living(1) : 0; }
 
-    virtual std::vector<Prop> props() const { return {}; }  // of the abilities, in the world
-    virtual std::vector<World::Veil> veils() const { return {}; }
     virtual std::string nameOf(int which) const { return crowd_ && size_t(which) < crowd_->size() ? crowd_->member(size_t(which)).name : ""; }
     // I died and the round goes on: where I come back, when it is time.
     struct Back { Vec3 feet; float yaw = 0; };

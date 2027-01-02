@@ -54,6 +54,7 @@ public:
     std::function<std::optional<Seen>(size_t which)> script;
     std::function<bool(size_t which)> uses;  // it has its hands on the spike in this step; false: it cannot
     std::function<void(size_t which)> wakes;  // it stops following the script, by itself
+    int shotsOf(size_t which) const { return members_[which].shots; }  // in this life
     bool scripted(size_t which) const { return members_[which].scripted; }
     void wake(size_t which);
     void follow(size_t which) { members_[which].scripted = true; }
@@ -69,7 +70,7 @@ private:
         std::unique_ptr<Mind> mind;
         bool alive = false, comes = true, scripted = false, born = false;
         float steps = 0, reload = 0;
-        int magazine = 25;
+        int shots = 0;
     };
     struct Call { int team, who, by; Vec3 at; double due, when; float off; };
     void look();

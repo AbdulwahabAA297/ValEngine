@@ -171,6 +171,16 @@ def main():
     spots = [(2000, 0, 0), (2500, 900, 0), (1500, -800, 1), (3300, 0, 0), (2400, -900, 0), (3300, 2700, 0)]
     (drills / 'test.drill').write_text(f'drill 1\ntitle Test\nmap {name}\nsite \nseconds 60\nfill 100 100\nstart -1200 0 1 0\n'
                                        + ''.join(f'spot {x} {y} {160 if y > 2000 else 0} 3.14159 13 {c} 0\n' for x, y, c in spots))
+    defend = [(1800, -700, 0), (2300, 500, 0), (3400, -300, 0), (1200, 1400, 0)]
+    (drills / 'defend.drill').write_text(f'drill 1\ntitle Hold it\nmap {name}\nsite A\nseconds 60\nfill 100 100\nstart 2600 -700 0 3.14\ndefense 2 6\n'
+                                         + ''.join(f'spot {x} {y} 0 0 13 0 0\n' for x, y in ((-3000, -800), (-2600, 400), (-3400, 300), (-2000, -1500))))
+    (drills / 'planted.drill').write_text(f'drill 1\ntitle Take it back\nmap {name}\nsite A\nseconds 60\nfill 100 100\nstart -1500 -700 0 0\nspike 2600 -100 0 20\n'
+                                          + ''.join(f'spot {x} {y} {z} 3.14159 13 0 0\n' for x, y, z in defend))
+    holds = data.parent / 'holds'
+    holds.mkdir(exist_ok=True)
+    (holds / f'{name}.holds').write_text(f'holds 1\nmap {name}\nhold h1\ntitle Behind the long box\nside defense\nsite A\nsource players\nstand 3050 -500 0 180 0\nwatch -100 -700 0\nwatch -100 900 0\n'
+                                         'why Only the near gap can see it.\nused 31 9 4\nended 12 5 14\nmine 3 1 2\n'
+                                         'hold h2\ntitle Middle of the floor\nside defense\nsite A\nsource players\nstand 1200 0 0 180 0\nwatch -100 -700 0\nused 0 0 0\nended 0 0 0\nmine 11 1 7\nend 2\n')
     routes = data.parent / 'routes'
     routes.mkdir(exist_ok=True)
     angles = [((-900, -700, 0), (1500, -560, 0), 'Crates', 100), ((-500, -760, 0), (2000, 200, 0), 'Middle', 0), ((-60, -700, 0), (900, -1900, 0), 'Behind the wall', 100)]

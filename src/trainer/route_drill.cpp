@@ -1,4 +1,5 @@
 #include "trainer/route_drill.h"
+#include "trainer/jett_plan.h"
 #include <algorithm>
 #include <queue>
 
@@ -29,19 +30,19 @@ Vec3 RouteDrill::startOf() const {
         const Vec3 eye = feet + Vec3{0, 0, 175};
         return std::none_of(route_.angles.begin(), route_.angles.end(), [&](const Angle& a) { return inSight(world(), eye, a.enemy, a.crouched ? 156.f : 196.f, a.crouched ? 115.f : 155.f); });
     };
-    std::map<int, float> far{{from, 0.f}};
+    std::map<int, float> length{{from, 0.f}};
     std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<>> todo;
     todo.push({0, from});
     while (!todo.empty()) {
         const auto [d, at] = todo.top();
         todo.pop();
-        if (d > far[at]) continue;
+        if (d > length[at]) continue;
         if (d >= kLeast && hidden(ways_->at(at)))
             if (const auto feet = rest(world(), ways_->at(at), 45, 60)) return *feet;
         for (const int to : ways_->around(at)) {
             const float more = d + flatDistance(ways_->at(at), ways_->at(to));
-            if (more > kMost || (far.contains(to) && far[to] <= more)) continue;
-            far[to] = more;
+            if (more > kMost || (length.contains(to) && length[to] <= more)) continue;
+            length[to] = more;
             todo.push({more, to});
         }
     }
@@ -81,6 +82,7 @@ void RouteDrill::began() {
         places.push_back({a.id, a.callout, a.enemy, a.crouched, there_[i] != 0});
     }
     watch_.start(std::move(places));
+    doneAt_.assign(route_.angles.size(), -1);
     waits_ = 0;
 }
 
@@ -88,6 +90,8 @@ void RouteDrill::watch(float dt) {
     constexpr float kThere = 220, kGives = 12;  // cm and seconds
     if (!sees_) return;
     watch_.step(world(), me_, dt);
+    for (size_t i = 0; i < doneAt_.size(); i++)
+        if (doneAt_[i] < 0 && watch_.done(i)) doneAt_[i] = played_;
     // at the end of the way, what was never in view was left out
     const Angle& last = route_.angles.back();
     if (watch_.done(route_.angles.size() - 1) && flatDistance(me_.feet, last.stand) < kThere)
@@ -103,6 +107,41 @@ void RouteDrill::watch(float dt) {
     } else if ((waits_ += dt) > kGives) finish(false, "ONE LEFT BEHIND", "time", with);
 }
 
+void RouteDrill::runsAhead(std::shared_ptr<const Match> match, int round, int seat) {
+    if (!match || seat < 0 || seat >= kSeats) return;
+    match_ = std::move(match);
+    ghost_.emplace(*match_);
+    ghost_->open(round);
+    seat_ = seat;
+    // from the moment he was nearest to where I start
+    float least = 1e9f;
+    for (const Sample& s : ghost_->round().tracks[size_t(seat)])
+        if (const float d = flatDistance(s.feet, start_) + std::fabs(s.feet.z - start_.z); s.ms >= 0 && d < least) least = d, ghostFrom_ = s.ms;
+}
+
+void RouteDrill::knows(const std::vector<Spot>& spots) {
+    for (const Spot& s : spots)
+        if (s.whole() && std::any_of(route_.angles.begin(), route_.angles.end(), [&](const Angle& a) { return a.spot == s.id; })) spots_.push_back(s);
+}
+
+const Spot* RouteDrill::spotNow() const {
+    constexpr double kFor = 7;  // seconds
+    for (size_t i = doneAt_.size(); i-- > 0;)
+        if (doneAt_[i] >= 0 && played_ - doneAt_[i] < kFor && !route_.angles[i].spot.empty())
+            for (const Spot& s : spots_)
+                if (s.id == route_.angles[i].spot) return &s;
+    return nullptr;
+}
+
+std::vector<Prop> RouteDrill::props() const {
+    std::vector<Prop> r;
+    if (!ghost_ || ended() || !helps()) return r;
+    constexpr double kAhead = 1300;  // ms
+    const Seen s = ghost_->at(seat_, ghostFrom_ + (wait_ > 0 ? 0 : double(played_) * 1000 + kAhead));
+    if (s.there) addFigure(r, s.feet, s.height, s.yaw, s.pitch, 0x3affb0);
+    return r;
+}
+
 bool RouteDrill::helps() const {
     for (size_t i = 0; i < route_.angles.size(); i++)
         if (levelOf(i) != Grade::Test) return true;
@@ -110,7 +149,9 @@ bool RouteDrill::helps() const {
 }
 
 std::string RouteDrill::step() const {
+    if (const Spot* s = spotNow(); s && helps()) return s->dash && !s->smokes.empty() ? "Now the smoke, and dash into it." : s->dash ? "Now dash." : "Now the smoke.";
     const auto n = next();
+    if (!n && route_.after && helps()) return "You are in. Now to the place for after the plant.";
     if (!n || levelOf(*n) != Grade::Learn) return {};
     const std::string& where = route_.angles[*n].callout;
     return (where.empty() ? std::string("Next angle") : where) + ": put the crosshair on the marker, at head height. Then step out.";
@@ -118,7 +159,12 @@ std::string RouteDrill::step() const {
 
 std::vector<Hint> RouteDrill::marks() const {
     std::vector<Hint> r;
+    if (const Spot* s = spotNow(); s && helps()) {
+        for (const Vec3& c : s->smokes) r.push_back({Hint::Smoke, c, {}, "smoke", JettPlan::kSmokeRadius});
+        if (s->dash) r.push_back({Hint::Floor, *s->dash, {}, "dash to here", 55});
+    }
     const auto n = next();
+    if (!n && route_.after && helps()) r.push_back({Hint::Floor, route_.after->feet, {}, "after the plant", 55});
     if (!n) return r;
     const Angle& a = route_.angles[*n];
     if (levelOf(*n) == Grade::Learn) {

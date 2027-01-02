@@ -42,7 +42,9 @@ protected:
     std::optional<size_t> nextSpot(const Vec3& eye);  // of a defense: where the next one comes from
     void sendToSpike(float dt);
     Person person() { return personOf(team_.habits.get(), team_.rank, rng_); }
+    virtual bool plantedByMe() const { return !base_.defense; }
     DrillPlan base_;  // the whole drill; plan_ is the round
+    int total_ = 0;  // of a defense without a spike: how many come; 0: they never stop
     Team team_;
     std::vector<size_t> drawn_;  // the spots of this round, in the order of the crowd
     std::vector<size_t> spotOf_;  // of each place in the crowd

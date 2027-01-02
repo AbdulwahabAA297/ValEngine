@@ -98,7 +98,11 @@ void App::trainRows(const std::string& map) {
         if (changed) saveDraft();
         if (kit.buttons({"DONE"}) == 0) guides.draft.reset();
     }
+    attackRows(map, opens);
+    modeRows(map, opens);
+    holdRows(map, opens);
     spotRows(map, opens);
+    wallRows(map, opens);
     if (here) {
         loadPixels();
         kit.section("MY MARKS");

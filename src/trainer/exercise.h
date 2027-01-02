@@ -1,12 +1,14 @@
 // A training with rounds of its own. The enemies are those of a drill, drawn again for each round; when a round begins and ends, what counts and what it says
 // is of each kind of training: a class derived from this one. Only rules: no video, sound or window.
 #pragma once
+#include "game/abilities/ability_kit.h"
 #include "game/drills/attack_drill.h"
 #include "game/drills/defense_drill.h"
 #include "trainer/cards.h"
 #include "trainer/history.h"
 #include "trainer/puppet.h"
 #include "trainer/results.h"
+#include "trainer/utility.h"
 #include <map>
 
 namespace trainer {
@@ -46,6 +48,10 @@ public:
     virtual std::optional<bool> jobDone() const { return {}; }
     virtual bool tellsFights() const { return true; }
     virtual Puppet* shownBy() { return nullptr; }  // who plays instead, while it is being shown
+    virtual std::vector<Prop> props() const { return {}; }  // simple shapes in the world: abilities, and who shows the way
+    virtual std::vector<World::Veil> veils() const { return {}; }  // and the smokes that hide
+    virtual bool knives() const { return false; }  // her ultimate is ready when the round begins
+    virtual void smokes(const std::vector<SmokeCloud>&) {}  // mine, once per step
     virtual bool isDrill() const { return false; }  // one of the drills of always, with other bots: it shows and says what they do
     virtual std::optional<int> gun() const { return {}; }  // the one it gives, as in BotGun; nothing: the ones I carry
     virtual std::string summary() const { return {}; }  // the first line between two rounds, in place of the usual one
@@ -106,6 +112,8 @@ private:
 };
 
 // The levels of something, from the results: source and the id inside it ("" for the whole of it). key: the word that says which ("angle"), or nothing.
+// How well each thing of a mode is known, from how its rounds ended: by source and map, "duels@Ascent". In the places to hold, by their job.
+std::map<std::string, Known> roundLevels(const History& all, std::string_view mode);
 std::map<std::string, Known> levelsOf(const History& all, std::string_view kind, std::string_view source, std::string_view key);
 
 }

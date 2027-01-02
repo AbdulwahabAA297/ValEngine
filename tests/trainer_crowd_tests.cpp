@@ -1,8 +1,11 @@
 // Bots with a mind of their own: what they can know, how fast and how well they shoot by the person they are, and that they fight each other.
 #include "trainer/crowd.h"
+#include "trainer/hold_drill.h"
+#include "trainer/modes.h"
 #include "trainer/plan_drill.h"
 #include "trainer/sight.h"
 #include "trainer/situation.h"
+#include "trainer/walls.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -462,7 +465,156 @@ namespace {
     }
 }
 
+namespace {
+    // Any exercise with a crowd, with me standing where it starts.
+    template <class Kind> struct Trying {
+        Kind& drill;
+        Bots bots;
+        Player player;
+        bool alive = true;
+        float life = 150;
+        const World& world;
+        Trying(Kind& d, const World& w) : drill(d), world(w) {
+            bots.pilot = &drill;
+            static const auto stats = weapons();
+            bots.arm(stats);
+            bots.reset(1);
+            player.onGround = true;
+            back();
+        }
+        void back() {
+            player.pos = drill.plan().start;
+            life = drill.startLife();
+            alive = true;
+            bots.list.clear();
+        }
+        void run(float seconds, const std::function<void()>& each = {}) {
+            const MovementSettings mov;
+            for (int k = 0; k < int(seconds * 128); k++) {
+                Recorder::Me me;
+                me.feet = player.pos;
+                me.vel = player.vel;
+                drill.see(me);
+                drill.adjust(bots.rules);
+                bots.step(world, player, mov);
+                if (each) each();
+                for (const BotShot& s : bots.shots)
+                    if (s.at == -1 && alive && (life -= s.damage) <= 0) alive = false, drill.playerDied();
+                bots.shots.clear();
+                bots.fells.clear();
+                if (drill.over()) drill.playerBack(), back();
+            }
+        }
+    };
+
+    std::shared_ptr<const MapData> aMap() {
+        auto d = std::make_shared<MapData>();
+        DrillPlan a;
+        a.site = "A";
+        a.start = {-2500, 0, 0};
+        for (const Vec3 v : {Vec3{300, 1500, 0}, Vec3{2500, -1500, 0}, Vec3{1000, 300, 0}, Vec3{2400, 1500, 0}, Vec3{600, -1700, 0}, Vec3{1700, -100, 0}}) {
+            DrillSpot s;
+            s.pos = v;
+            s.yaw = 3.14159f;
+            a.spots.push_back(s);
+        }
+        d->plans.push_back(a);
+        DrillPlan b;
+        b.defense = true;
+        b.start = {1000, 300, 0};
+        for (const float y : {1500.f, -1700.f}) {
+            DrillSpot s;
+            s.pos = {-2500, y, 0};
+            s.path = {{-500, y, 0}, {600, y, 0}};
+            b.spots.push_back(s);
+        }
+        d->plans.push_back(b);
+        DrillPlan c = a;
+        c.spike = SpikeSpot{{1500, 800, 0}, 0, 40};
+        for (DrillSpot& s : c.spots) s.pos.x = -s.pos.x;
+        d->plans.push_back(c);
+        d->spikes.push_back(*c.spike);
+        for (const DrillSpot& s : a.spots) d->places.defenders.push_back(s.pos);
+        for (const float y : {1500.f, -1700.f, 1200.f}) for (const float x : {-500.f, 100.f, -1500.f}) d->places.attackers.push_back({x, y, 0});
+        return d;
+    }
+
+    void playing() {
+        const World w = arena();
+        const auto ways = waysOf(w);
+        const auto data = aMap();
+        for (const ModeInfo& m : modes()) {
+            ModeDrill d(m, data, {nullptr, 4}, 3, w, ways);
+            d.reset(11);
+            Trying t(d, w);
+            int rounds = 0, people = 0, shots = 0;
+            t.run(60, [&] {
+                rounds = std::max(rounds, d.round());
+                people = std::max(people, d.crowd()->living(1));
+                shots += int(t.bots.shots.size());
+                for (const Bot& b : t.bots.list) check(!b.alive || (std::fabs(b.j.pos.x) < 3050 && std::fabs(b.j.pos.y) < 2050 && b.j.pos.z > -50), std::string("somebody left the place in ") + m.id);
+            });
+            check(people >= 1 && !d.card.advice.todo.empty() && d.card.id == m.id, std::string("nobody there, or no card, in ") + m.id);
+const std::string id = m.id;
+            check(shots > 0 || (id != "blitz" && id != "defender" && id != "waves" && id != "eco-round" && id != "trade"), "nobody ever shoots in " + id);
+            check(d.gun().has_value() == (std::string(m.id) == "pistol"), "and only the pistol round gives a gun");
+            check(rounds >= 1, "rounds");
+        }
+
+        // the places to hold of that map
+        const Areas none;
+        const Holds all = holdsFrom(data->plans, w, ways.get(), none, data->places);
+        check(all.all.size() >= 3 && !all.all[0].watch.empty() && all.all[0].side == "defense", "places to hold come from the drills: " + std::to_string(all.all.size()));
+        Holds back;
+        std::string e;
+        Holds named = all;
+        named.map = "Ascent";
+        check(readHolds(back, holdsText(named), e) && holdsText(back) == holdsText(named), "and can be written: " + e);
+        check(!readHolds(back, "holds 1\nmap A\nhold h1\nend 2\n", e) && !readHolds(back, "holds 1\nmap A\nhold h1\nhold h1\nend 2\n", e), "wrong ones are refused");
+        for (const Hold& h : all.all) {
+            HoldDrill d({h}, "Ascent.holds", w, ways, data->places.attackers, {nullptr, 2}, {});
+            d.reset(5);
+            Trying t(d, w);
+            int came = 0;
+            bool seen = false;
+            t.run(40, [&] { came = std::max(came, d.crowd()->living(1)); for (size_t k = 0; k < d.crowd()->size(); k++) seen |= d.crowd()->scene().clearTo(int(k) + 1, 0) > 0; });
+            check(came >= 1 && seen && !d.marks().empty(), "they come to " + h.title);
+        }
+        // through the thin wall, from one side to the other: here every wall lets half of it through
+        WallFinder find(w, {{-1000, 500, 0}}, {{900, 500, 0}, {2500, 1500, 0}}, [](const World& world, const Vec3& from, const Vec3& dir, float range) {
+            BulletPath p;
+            p.until = range;
+            if (const RayHit h = world.raycast(from, from + dir * range); h.found) p.after.push_back({h.t * range, .5f});
+            return p;
+        });
+        for (int k = 0; k < 10000 && !find.step(5); k++) {}
+        check(find.found().size() == 1 && std::fabs(find.found()[0].left - .5f) < .01f, "a wall worth shooting through");
+        if (!find.found().empty()) {
+            WallDrill wall(find.found()[0], "walls#0", w, ways, {nullptr, 3});
+            wall.reset(2);
+            Trying q(wall, w);
+            bool behind = false, sawMe = false, shown = false;
+            q.run(12, [&] { behind |= wall.crowd()->size() && flatDistance(wall.crowd()->scene().actors[1].feet, {900, 500, 0}) < 90; sawMe |= wall.crowd()->scene().clearTo(1, 0) > 0; shown |= wall.marks().size() == 2; });
+            check(behind && !sawMe && shown, "and somebody behind it");
+        }
+
+        // a kill, and leaving, wins it
+        HoldDrill d({all.all[0]}, "Ascent.holds", w, ways, data->places.attackers, {nullptr, 0}, {});
+        d.reset(5);
+        Trying t(d, w);
+        for (int k = 0; k < 40 && (!d.ended() || !d.leaves()); k++) {
+            t.run(.5f);
+            if (d.crowd()->size() && d.crowd()->alive(0) && d.played() > 1 && !d.leaves()) {
+                d.hitSomebody(0, 0, false);
+                t.player.pos = {2900, 1900, 0};  // away from everything
+            }
+        }
+        check(d.leaves(), "after the shot it is time to leave");
+    }
+}
+
 int main() {
+    playing();
     drills();
     again();
     habits();

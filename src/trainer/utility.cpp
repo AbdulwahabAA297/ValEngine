@@ -81,10 +81,10 @@ std::vector<WallPiece> wallOf(std::span<const Object> all, size_t which) {
         if (!r.empty()) return r;
     }
     // one piece of several, side by side: they are in line with the farthest one
-    const Object* far = nullptr;
+    const Object* other = nullptr;
     for (const Object& q : all)
-        if (sibling(q) && q.kind == Object::Barrier && (!far || flat(q.at, o.at) > flat(far->at, o.at))) far = &q;
-    return {{o.at, far ? towards(o.at, far->at) : 0, kPiece}};
+        if (sibling(q) && q.kind == Object::Barrier && (!other || flat(q.at, o.at) > flat(other->at, o.at))) other = &q;
+    return {{o.at, other ? towards(o.at, other->at) : 0, kPiece}};
 }
 
 std::vector<Prop> propsAt(std::span<const Object> all, double ms) {
@@ -161,6 +161,19 @@ std::vector<Prop> propsAt(std::span<const Object> all, double ms) {
         }
     }
     return r;
+}
+
+void addFigure(std::vector<Prop>& to, const Vec3& feet, float height, float yaw, float pitch, unsigned color, float alpha) {
+    const float eye = 135 + (height - kCrouchedHeight);
+    const auto box = [&](const Vec3& at, float wide, float deep, float tall) { to.push_back({.shape = Prop::Box, .at = at, .wide = wide, .deep = deep, .tall = tall, .yaw = yaw, .color = color, .alpha = alpha}); };
+    const Vec3 side{-std::sin(yaw) * 13, std::cos(yaw) * 13, 0};
+    box(feet + side, 18, 15, height * .44f);
+    box(feet - side, 18, 15, height * .44f);
+    box(feet + Vec3{0, 0, height * .44f}, 26, 46, eye - 22 - height * .44f);
+    to.push_back({.shape = Prop::Ball, .at = feet + Vec3{0, 0, eye - 18}, .radius = 14, .color = color, .alpha = alpha + .1f});
+    // to where it looks
+    const Vec3 way{std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch)};
+    for (int k = 1; k <= 3; k++) to.push_back({.shape = Prop::Ball, .at = feet + Vec3{0, 0, eye - 18} + way * (30.f * float(k)), .radius = 3, .color = color, .alpha = alpha, .glows = true});
 }
 
 std::vector<World::Veil> veilsAt(std::span<const Object> all, double ms) {

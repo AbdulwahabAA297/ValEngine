@@ -40,6 +40,10 @@
 #include "game/weapons/weapon.h"
 #include "trainer/crowd_drill.h"
 #include "trainer/guides.h"
+#include "trainer/hold_drill.h"
+#include "trainer/modes.h"
+#include "trainer/route_drill.h"
+#include "trainer/walls.h"
 #include "trainer/jett_room.h"
 #include "trainer/order.h"
 #include "trainer/shapes.h"
@@ -268,6 +272,30 @@ private:
     bool castByDrill = false;
     bool startSituation(const trainer::Order& order);
     std::unique_ptr<Drill> realDrill(const DrillPlan& plan, const std::filesystem::path& file);
+    // trainer/place_page.cpp
+    struct PlaceGuide {
+        bool asked = false, ownAsked = false, hasPro = false, wallsDone = false;
+        std::future<std::shared_ptr<const trainer::MapData>> reading;
+        std::shared_ptr<const trainer::MapData> data;
+        trainer::Shelf<trainer::Holds> shelf;
+        std::future<trainer::Holds> looking;
+        trainer::Holds pro;  // where professionals stand
+        std::unique_ptr<trainer::WallFinder> finder;
+        std::vector<trainer::WallSpot> walls;
+    } place;
+    std::vector<std::filesystem::path> drillFolders() const;
+    trainer::PlanDrill::Team teamNow();
+    std::shared_ptr<const trainer::MapData> mapNow(bool waits);
+    void pollPlaces();
+    const trainer::Holds* holdsOfFile(const std::string& map, std::string* error = nullptr);
+    const std::map<std::string, trainer::Known>& roundLevelsFor(const std::string& mode);
+    bool startHold(const trainer::Order& order);
+    bool startMode(const trainer::Order& order);
+    void dressRoute(trainer::RouteDrill& drill);
+    void modeRows(const std::string& map, std::optional<trainer::Order>& opens);
+    void holdRows(const std::string& map, std::optional<trainer::Order>& opens);
+    void attackRows(const std::string& map, std::optional<trainer::Order>& opens);
+    void wallRows(const std::string& map, std::optional<trainer::Order>& opens);
     // trainer/show_eyes.cpp
     std::string agentFileOf(const std::string& name) const;
     bool askFor(const std::string& weapon, bool mine);

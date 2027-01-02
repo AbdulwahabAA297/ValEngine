@@ -21,6 +21,7 @@ DrillPlace PlanDrill::place() const {
 }
 
 int PlanDrill::remaining() const {
+    if (base_.defense && total_) return std::max(0, total_ - came_) + crowd_->living(1);
     if (base_.defense) return spike_ && base_.enemies ? std::max(0, base_.enemies - came_) + crowd_->living(1) : -1;
     return CrowdDrill::remaining();
 }
@@ -76,7 +77,7 @@ void PlanDrill::began() {
     isBest_ = false;
     patience_ = between(2, 9);
     spike_.reset();
-    if (base_.spike) spike_.emplace(*base_.spike, !base_.defense);
+    if (base_.spike) spike_.emplace(*base_.spike, plantedByMe());
     drawn_.clear();
     if (!base_.defense) {
         // as the drills always did: one mark of each place, and not all of them
@@ -216,7 +217,7 @@ void PlanDrill::sendToSpike(float dt) {
 void PlanDrill::watch(float dt) {
     if (base_.defense) {
         gap_ -= dt;
-        const bool more = !(spike_ && base_.enemies && came_ >= base_.enemies);
+        const bool more = !(spike_ && base_.enemies && came_ >= base_.enemies) && !(total_ && came_ >= total_);
         if (more && gap_ <= 0 && crowd_->living(1) < base_.atOnce)
             for (size_t k = 0; k < crowd_->size(); k++) {
                 if (crowd_->alive(k) || crowd_->appear(k) || deadFor_[k] < 4.3f) continue;
@@ -256,7 +257,8 @@ void PlanDrill::decide(float) {
         if (spike_->state() == Spike::Defused) return finish(!spike_->ours(), "SPIKE DEFUSED", "defused");
         if (spike_->state() == Spike::Exploded) return finish(spike_->ours(), "SPIKE DETONATED", "exploded");
     }
-    if (!base_.defense && crowd_->living(1) == 0 && crowd_->size()) {
+    if (base_.defense && total_ && came_ >= total_ && crowd_->living(1) == 0) return finish(true, "CLEARED", "cleared");
+    if (!base_.defense && crowd_->living(1) == 0 && crowd_->size() && !(spike_ && !spike_->ours())) {
         isBest_ = best_ <= 0 || played_ < best_;
         if (isBest_) best_ = played_;
         return finish(true, "CLEARED", "cleared");

@@ -95,6 +95,21 @@ void Exercise::tick(float dt) {
     if (!ended_ && plan_.seconds && !plan_.spike && played_ >= float(plan_.seconds)) finish(false, "TIME OUT", "time");
 }
 
+std::map<std::string, Known> roundLevels(const History& all, std::string_view mode) {
+    std::map<std::string, std::vector<Try>> tries;
+    for (const History::Line& l : all.lines()) {
+        if (!all.is(l, "kind", "round") || !all.is(l, "mode", mode) || all.number(l, "retry", 0) > 0 || all.number(l, "game_speed", 100) < 100) continue;
+        const std::string& job = all.word(l, "job");
+        auto& t = tries[(mode == "hold" ? job : all.word(l, "source")) + "@" + all.word(l, "map")];
+        // the lines do not say the level: it is the one of the tries before
+        const Grade level = t.empty() ? Grade::Learn : knownFrom(t).level;
+        t.push_back({l.day(), level, all.is(l, "result", "won")});
+    }
+    std::map<std::string, Known> r;
+    for (const auto& [id, t] : tries) r[id] = knownFrom(t);
+    return r;
+}
+
 std::map<std::string, Known> levelsOf(const History& all, std::string_view kind, std::string_view source, std::string_view key) {
     std::map<std::string, std::vector<Try>> tries;
     for (const History::Line& l : all.lines()) {

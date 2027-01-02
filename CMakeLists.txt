@@ -75,13 +75,17 @@ add_library(val_rules STATIC
   src/trainer/situation.cpp
   src/trainer/habits.cpp
   src/trainer/mind.cpp
+  src/trainer/modes.cpp
   src/trainer/utility.cpp
   src/trainer/exercise.cpp
   src/trainer/head_line.cpp
   src/trainer/history.cpp
+  src/trainer/hold_drill.cpp
+  src/trainer/holds.cpp
   src/trainer/rest.cpp
   src/trainer/route.cpp
   src/trainer/route_drill.cpp
+  src/trainer/walls.cpp
   src/trainer/words.cpp
   src/trainer/film.cpp
   src/trainer/full_copy.cpp
@@ -206,6 +210,7 @@ add_executable(ValEngine WIN32
   src/trainer/match_list.cpp
   src/trainer/my_files.cpp
   src/trainer/no_window.cpp
+  src/trainer/place_page.cpp
   src/trainer/read_all.cpp
   src/trainer/report.cpp
   src/trainer/shapes.cpp

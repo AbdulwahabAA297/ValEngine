@@ -127,7 +127,7 @@ void App::standAtStart() {
     level.start = {};
     level.start.pos = x->plan().start + Vec3{0, 0, 1};
     level.startYaw = x->plan().yaw;
-    if (crowd()) life = crowd()->startLife();
+    if (crowd()) life = crowd()->startLife(), mended = 0;
     player = previousPlayer = shown = level.start;
     yaw = level.startYaw;
     pitch = 0;

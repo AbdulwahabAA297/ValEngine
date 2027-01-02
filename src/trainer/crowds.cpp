@@ -95,6 +95,7 @@ void App::pollCrowd() {
     if (const auto back = c->comesBack()) {
         // another life in the same round
         life = c->startLife();
+        mended = 0;
         level.start.pos = back->feet + Vec3{0, 0, 1};
         level.startYaw = back->yaw;
         player = previousPlayer = shown = level.start;

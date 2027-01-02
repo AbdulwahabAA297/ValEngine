@@ -761,7 +761,7 @@ Always through `Trainer\ValEngine.exe`, never the one in `play`.
 | `ValEngine.exe --open spots Ascent.spots#s1` | that spot, or all of them without `#s1` |
 | `ValEngine.exe --open hold Ascent.holds#h1` | that place to hold, or all of them without `#h1` |
 | `ValEngine.exe --open weekly` | the weekly test |
-| `ValEngine.exe --open today 60` | makes the plan of the day for 60 minutes and starts it. `today` alone opens the page, and `today 60 ranked` ends with the check before ranked |
+| `ValEngine.exe --open today 60` | makes the plan of the day for 60 minutes and starts it. `today` alone opens the page, and `today 60 ranked` ends with an easy warm-up |
 | `ValEngine.exe --open ready` | the two minutes before ranked |
 | `ValEngine.exe --open situation a7f3c21e.match#at-12-51000` | the fight at that round and time, from my place. Nothing has to be marked in the match |
 | `ValEngine.exe --open training Ascent at preaim 5210 -5120 401 118 attack` | preaims the places around this one: feet, then the yaw and my side, which can be left out |

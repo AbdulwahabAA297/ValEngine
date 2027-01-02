@@ -402,6 +402,33 @@ void App::todayPage() {
         if (kit.buttons({"DONE"}) == 0) d.run.reset();
     }
 
+    const auto read = [](DayPlan& p, const std::filesystem::path& f, std::string& e) {
+        std::string text;
+        return readWholeFile(f, text) ? readPlan(p, text, e) : (e = "it could not be opened", false);
+    };
+    todayView.sessions.poll(rootFolder() / L"sessions", L".session", time, read);
+    todayView.saved.poll(rootFolder() / L"plans", L".session", time, read);
+    std::filesystem::path doomed;
+    DayPlan chosen;
+    constexpr const char* kFromMatches = "sightline-today.session";  // the one Sightline makes after each match
+    const auto rows = [&](const trainer::Shelf<DayPlan>& all, bool mine, bool first = false) {
+        for (const auto* item : all.items()) {
+            if (item->name == "now.session" || (!mine && first != (item->name == kFromMatches))) continue;
+            ImGui::PushID(item->name.c_str());
+            if (!item->error.empty()) kit.note(item->name + " cannot be used. " + item->error);
+            else {
+                const int p = kit.actions(item->thing.title.empty() ? item->name : item->thing.title, plural(int(item->thing.items.size()), "part") + ", " + std::to_string(item->thing.minutes()) + " min", mine ? std::vector<const char*>{"START", "OPEN", "DELETE"} : std::vector<const char*>{"START", "OPEN"});
+                if (!item->thing.advice.goal.empty()) kit.note(item->thing.advice.goal + ".");
+                if (p == 0) chosen = item->thing;
+                if (p == 1) d.plan = item->thing, todayView.open = -1;
+                if (p == 2) doomed = item->file;
+            }
+            ImGui::PopID();
+        }
+    };
+    const auto has = [&](bool first) { return std::any_of(todayView.sessions.items().begin(), todayView.sessions.items().end(), [&](const auto* i) { return (i->name == kFromMatches) == first; }); };
+    if (has(true)) kit.section("FROM YOUR LAST MATCHES"), rows(todayView.sessions, false, true);
+
     findRows(opens);
     int each = settings.dayEach <= 5 ? 0 : settings.dayEach <= 10 ? 1 : settings.dayEach <= 15 ? 2 : 3;
     kit.slider("How Long I Have", settings.dayMinutes, 10, 240, 0, "The breaks come on top: five minutes after every hour.", nullptr, " min");
@@ -472,30 +499,7 @@ void App::todayPage() {
         }
     settings.dayParts = float(parts);
 
-    const auto read = [](DayPlan& p, const std::filesystem::path& f, std::string& e) {
-        std::string text;
-        return readWholeFile(f, text) ? readPlan(p, text, e) : (e = "it could not be opened", false);
-    };
-    todayView.sessions.poll(rootFolder() / L"sessions", L".session", time, read);
-    todayView.saved.poll(rootFolder() / L"plans", L".session", time, read);
-    std::filesystem::path doomed;
-    DayPlan chosen;
-    const auto rows = [&](const trainer::Shelf<DayPlan>& all, bool mine) {
-        for (const auto* item : all.items()) {
-            if (item->name == "now.session") continue;
-            ImGui::PushID(item->name.c_str());
-            if (!item->error.empty()) kit.note(item->name + " cannot be used. " + item->error);
-            else {
-                const int p = kit.actions(item->thing.title.empty() ? item->name : item->thing.title, plural(int(item->thing.items.size()), "part") + ", " + std::to_string(item->thing.minutes()) + " min", mine ? std::vector<const char*>{"START", "OPEN", "DELETE"} : std::vector<const char*>{"START", "OPEN"});
-                if (!item->thing.advice.goal.empty()) kit.note(item->thing.advice.goal + ".");
-                if (p == 0) chosen = item->thing;
-                if (p == 1) d.plan = item->thing, todayView.open = -1;
-                if (p == 2) doomed = item->file;
-            }
-            ImGui::PopID();
-        }
-    };
-    if (!todayView.sessions.items().empty()) kit.section("FROM SIGHTLINE"), rows(todayView.sessions, false);
+    if (has(false)) kit.section("FROM SIGHTLINE"), rows(todayView.sessions, false);
     if (std::any_of(todayView.saved.items().begin(), todayView.saved.items().end(), [](const auto* i) { return i->name != "now.session"; })) kit.section("MY PLANS"), rows(todayView.saved, true);
     kit.endList();
     if (!doomed.empty()) {

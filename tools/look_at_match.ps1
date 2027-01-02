@@ -80,6 +80,8 @@ Show 'abilities_air' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 4 4 0'; VAL_TIME
 Show 'fights' 1 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 5 1 0'; VAL_TAB = '0'; VAL_SUBTAB = '3'; VAL_TIME = '4' } $world
 New-Item -ItemType Directory -Force "$($work.FullName)\world\matches" | Out-Null
 Copy-Item $match "$($work.FullName)\world\matches"
+# the same one, on the made-up map
+[IO.File]::WriteAllText("$($work.FullName)\world\matches\full.match", ((([IO.File]::ReadAllText($match)) -replace '(?m)^map \S+', 'map Ascent') -replace '(?m)^id \S+', 'id full'))
 Show 'situation' 0 @{ VAL_OPEN = 'situation demo.match#S1'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $world
 Show 'drill' 0 @{ VAL_DRILL = 'test'; VAL_BOTS = '6'; VAL_BOTS_MODE = 'a'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '25' } $world
 # the one of the situation ends by itself, and says so in the results

@@ -157,6 +157,45 @@ def make_weapon(table):
     return out
 
 
+def make_played(name):
+    """A whole match of 24 rounds in that map, in which player 1 dies in the same places again and again. All of it is made up."""
+    agents = ['Jett', 'Sova', 'Omen', 'Sage', 'Raze', 'Jett', 'Reyna', 'Cypher', 'Clove', 'Breach']
+    out = ['match 1', 'id played', f'map {name}', 'mode competitive', 'date 2027-01-02']
+    out += [f'player {k + 1} {1 if k < 5 else 2} {a} {int(k == 0)} {a} {1 if a not in agents[:k] else 2}' for k, a in enumerate(agents)]
+    left, right = [(-3500, y) for y in (-800, -400, 0, 400, 800)], [(3500, y) for y in (-800, -400, 0, 400, 800)]
+    # me, and who is there: attacking, and then defending
+    fights = {True: [((-500, -700), (1700, -600)), ((-420, -640), (1750, -560)), ((-600, 900), (2000, 700)), ((-300, -700), (2600, -300))],
+              False: [((1800, -700), (-900, -690)), ((1850, -650), (-700, -720)), ((2400, 500), (-800, 900))]}
+    score, samples = [0, 0], 0
+    for n in range(24):
+        attacks = n < 12
+        mine, his = fights[attacks][n % len(fights[attacks])]
+        won = n % 3 == 2
+        out += [f'round {n + 1} {1 if attacks else 2} 30000', f'score {score[0]} {score[1]}']
+        for who in range(10):
+            a = (left if (who < 5) == attacks else right)[who % 5]
+            b = mine if who == 0 else his if who == 5 else (a[0] * .9, a[1])
+            yaw = math.degrees(math.atan2(his[1] - mine[1], his[0] - mine[0])) if who != 5 else math.degrees(math.atan2(mine[1] - his[1], mine[0] - his[0]))
+            out += [f'weapon -5000 {who + 1} Vandal', f'life -5000 {who + 1} 100 50', f'track {who + 1}']
+            dies = (who == 0 and not won) or (who == 5 and won)
+            for t in range(-5000, 16301 if dies else 30001, 100):
+                part = min(1, max(0, (t - 2000) / 13800))
+                # the crosshair of player 1 is mostly too low, and sometimes beside
+                off = (4 if n % 4 == 1 else 0, -3) if who == 0 and t < 16150 else (0, 0)
+                out.append(f'{t} {a[0] + (b[0] - a[0]) * part:.1f} {a[1] + (b[1] - a[1]) * part:.1f} 98.0 {(yaw + off[0] + 180) % 360 - 180:.2f} {off[1]:.2f} 0')
+                samples += 1
+        out += ['shot 16100 6 Vandal - -', 'shot 16200 1 Vandal - -']
+        if won:
+            out += ['hit 16200 1 6 Vandal head 160 0', 'life 16200 6 0 0', 'kill 16200 1 6 Vandal 1 0']
+        else:
+            out += ['hit 16200 6 1 Vandal head 160 0', 'life 16200 1 0 0', 'kill 16200 6 1 Vandal 1 0']
+        if attacks and n % 2:
+            out += ['plantstart 20000 2', 'plant 24000 2 2600 -100 0 0 A']
+        out.append(f'won {1 if won else 2} elimination')
+        score[0 if won else 1] += 1
+    return '\n'.join(out + [f'end {samples}', ''])
+
+
 def main():
     data = pathlib.Path(sys.argv[1])
     name = sys.argv[2] if len(sys.argv) > 2 else 'Ascent'
@@ -187,6 +226,9 @@ def main():
     (routes / 'test.route').write_text(f'route 1\ntitle Through the gap\nmap {name}\nside attack\nsource editor\ngoal Get your crosshair on each angle before it opens\n'
                                        + ''.join(f'angle a{n + 1}\nstand {s[0]} {s[1]} {s[2]}\nenemy {e[0]} {e[1]} {e[2]} 0\nchance {c}\nweapon 13\ncallout {t}\nwhy Made up\n' for n, (s, e, t, c) in enumerate(angles))
                                        + f'end {len(angles)}\n')
+    matches = data.parent / 'matches'
+    matches.mkdir(exist_ok=True)
+    (matches / 'played.match').write_text(make_played(name))
     (data / 'WeaponStats.txt').write_text('TRN1\n' + (ROOT / 'tests' / 'weapon_stats.txt').read_text())
 
 

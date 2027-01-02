@@ -228,8 +228,37 @@ DayPlan App::warmUp() {
 
 // ---- playing it
 
+// The parts of a plan that came without names: "Duels, ASCENT", and not "Ascent#duels".
+void App::dayNames(DayPlan& plan) const {
+    const auto& all = content();
+    for (PlanItem& i : plan.items) {
+        if (i.title != i.what) continue;
+        const size_t cut = i.what.find('#');
+        const std::string first = i.what.substr(0, cut), second = cut == i.what.npos ? "" : i.what.substr(cut + 1), mode = second.substr(0, second.find(' '));
+        if (i.kind == "training") i.title = (mode == "preaim" ? "Preaim" : cardFor(mode, mode).title) + ", " + mapTitle(pathOf(first).wstring());
+        else if (i.kind == "deathmatch") i.title = "Deathmatch, " + mapTitle(pathOf(first).wstring());
+        else if (i.kind == "situation") i.title = "A fight of your own match";
+        else if (i.kind == "weekly") i.title = "The weekly test";
+        else if (i.kind == "ready") i.title = "Ready for ranked?";
+        else if (i.kind == "lesson") i.title = cardFor(first, first).title;
+        else if (i.kind == "aim") {
+            const auto set = std::find_if(all.sets.begin(), all.sets.end(), [&](const AimSet& s) { return s.id == first; });
+            i.title = set != all.sets.end() ? "Aim: " + set->title : cardFor(first, first).title;
+        } else if (const Target t = targetOf(Order{i.kind, {first}}, rootFolder()); t.ended == Opened) {
+            // what its own file says
+            std::string text;
+            if (!readWholeFile(t.file, text)) continue;
+            size_t from = 0;
+            if (!second.empty()) from = text.find("\n" + i.kind.substr(0, 4) + " " + second);  // "spot s1" and "hold h1"
+            const size_t at = from == text.npos ? from : text.find("\ntitle ", from);
+            if (at != text.npos) i.title = text.substr(at + 7, text.find_first_of("\r\n", at + 7) - at - 7);
+        }
+    }
+}
+
 void App::dayStart(DayPlan plan, size_t at) {
     Day& d = program.day;
+    dayNames(plan);
     for (size_t k = 0; k < plan.items.size(); k++) plan.items[k].done = k < at;
     d.run = DayRun(std::move(plan), at);
     d.goes = true;
@@ -402,9 +431,12 @@ void App::todayPage() {
         if (kit.buttons({"DONE"}) == 0) d.run.reset();
     }
 
-    const auto read = [](DayPlan& p, const std::filesystem::path& f, std::string& e) {
+    const auto read = [this](DayPlan& p, const std::filesystem::path& f, std::string& e) {
         std::string text;
-        return readWholeFile(f, text) ? readPlan(p, text, e) : (e = "it could not be opened", false);
+        if (!readWholeFile(f, text)) return e = "it could not be opened", false;
+        if (!readPlan(p, text, e)) return false;
+        dayNames(p);
+        return true;
     };
     todayView.sessions.poll(rootFolder() / L"sessions", L".session", time, read);
     todayView.saved.poll(rootFolder() / L"plans", L".session", time, read);

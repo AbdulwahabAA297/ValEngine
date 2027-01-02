@@ -177,6 +177,7 @@ std::vector<Hint> LookDrill::marks() const {
 
 std::string LookDrill::summary() const {
     if (!ended()) return {};
+    if (them_.empty()) return "This map has no place from where two of its usual places can be seen at once.";
     std::string s = "You found " + std::to_string(found_) + " of " + std::to_string(them_.size());
     if (clicks_.size() > them_.size()) s += ", and clicked " + std::to_string(clicks_.size() - them_.size()) + " where nobody was";
     else if (found_) s += ", " + std::to_string(int(std::lround(off_))) + " cm off on average";

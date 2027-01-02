@@ -297,12 +297,15 @@ void App::needPage() {
     }
     kit.section("WHAT GOES WRONG");
     kit.note("From your newest " + std::to_string(mine->all.matches) + (mine->all.matches == 1 ? " match" : " matches") + ", in the fights you lost.");
+    bool any = false;
     for (const MyHabit& h : mine->habits) {
         if (!h.times) continue;
+        any = true;
         ImGui::PushID(h.id.c_str());
         if (kit.actions(h.text, std::to_string(h.times) + " of " + std::to_string(h.of), {"TRAIN IT"}) == 0) opens = cureOf(h.id);
         ImGui::PopID();
     }
+    if (!any) kit.note("Nothing stands out yet.");
     kit.section("YOUR MAPS");
     std::vector<std::pair<float, std::string>> sides;
     for (const auto& [map, two] : mine->all.rounds)
@@ -311,6 +314,7 @@ void App::needPage() {
             if (r.played >= 3) sides.push_back({float(r.lost) / float(r.played), map + (s ? "+" : "-")});
         }
     std::stable_sort(sides.rbegin(), sides.rend());
+    if (sides.empty()) kit.note("A side of a map comes in here after three rounds.");
     for (const auto& [share, key] : sides) {
         const std::string map = key.substr(0, key.size() - 1);
         const bool attack = key.back() == '+';
@@ -329,7 +333,7 @@ void App::needPage() {
         ImGui::PopID();
     }
     kit.section("WHERE YOU DIE THE MOST");
-    kit.note("PREAIM walks you through the angles you died to. HOLD puts you back there with enemies who come from where they came. REPLAY IT is the last one of those fights again, and you play it.");
+    kit.note(mine->weak.empty() ? "No death of yours in these matches yet." : "PREAIM walks you through the angles you died to. HOLD puts you back there with enemies who come from where they came. REPLAY IT is the last one of those fights again, and you play it.");
     int shown = 0;
     for (const Weak& w : mine->weak) {
         if (shown >= 15 || (w.deaths.size() < 2 && shown >= 6)) break;

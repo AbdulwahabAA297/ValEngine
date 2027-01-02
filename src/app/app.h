@@ -405,6 +405,7 @@ private:
     std::vector<trainer::Choice> dayChoices();
     void makeDay();
     trainer::DayPlan warmUp();
+    void dayNames(trainer::DayPlan& plan) const;
     void dayStart(trainer::DayPlan plan, size_t at);
     void daySave();
     void dayGo();

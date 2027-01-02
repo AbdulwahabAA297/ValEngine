@@ -447,6 +447,7 @@ end 5
 
 - `rounds` is a number, or **minutes** when it ends with `m`: `5m`. With minutes it goes on until the time is over, and the round I am in is finished first.
 - `because` is optional, after an `item`: one sentence on why it is there, shown on its card. Use real numbers.
+- `name` is optional, after an `item`: what this part is called. Without it the name comes from its file, its scenario or its mode.
 
 | Kind | `rounds` means | `level` | `what` |
 | --- | --- | --- | --- |

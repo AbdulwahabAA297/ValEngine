@@ -43,6 +43,7 @@ void App::drawGuides() {
             const bool help = h.kind == Hint::Head || h.kind == Hint::Floor;
             if (!help || (guidesOn() && settings.guideMarker > 0)) drawHint(h);
         }
+    drawJettGuide();
     if (settings.showPixels > 0 && !watch && !editor && level.hasMap && !level.isBackdrop) drawPixels();
     if (guides.draft) drawDraft();
     drawStep();

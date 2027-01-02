@@ -22,6 +22,7 @@ public:
     const Part stage;
     Puppet puppet;  // plays during the demo
     bool shows() const { return stage == Part::Demo; }
+    Puppet* shownBy() override { return shows() ? &puppet : nullptr; }
     bool passed() const { return done_ >= kTries && right_ >= kPasses; }
     bool finished() const { return stage == Part::Test && done_ >= kTries; }
 

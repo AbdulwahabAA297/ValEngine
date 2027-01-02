@@ -23,6 +23,7 @@ if (args.Length < 1) {
           map <map code> <output.map>                    a map
           sky <output.map>                               the sky of Ascent and what is seen far away
           air <map code> <output.map>                    only the light in the air of a map
+          areas <map code> <output.areas>                the names of the parts of a map
           kill-banners <data folder> [part of the name]  kill banners
           banner-list <data folder> | skull <data folder>
         The other commands only study the game files: see StudyCommands.cs.
@@ -49,6 +50,7 @@ if (args[0] == "setup") {
     return 0;
 }
 if (args[0] == "refresh") return Refresh.Files(p, args[1], args.Skip(2));
+if (args[0] == "areas") new Map(p, args[1]).ConvertAreas(args[2]);  // trainer
 if (args[0] == "air") new Map(p, args[1]).ConvertAir(args[2]);
 if (args[0] == "sky") {
     new Map(p, "Ascent").ConvertSky(args[1]);
@@ -56,6 +58,7 @@ if (args[0] == "sky") {
 }
 if (args[0] == "map") {
     new Map(p, args[1]).ConvertAsset(args[2]);
+    try { new Map(p, args[1]).ConvertAreas(Path.ChangeExtension(args[2], ".areas")); } catch (Exception e) { Log.Step("Notice", "names of the places: " + e.Message); }  // trainer
     return Keep(args[2]);
 }
 if (args[0] == "banner-list") {

@@ -19,6 +19,7 @@ Puppet::Does Puppet::step(const World& world, const Recorder::Me& me, int enemie
     const Move& m = moves_[at_];
     if (fresh_) {
         began_ = enemies;
+        left_ = false;
         if (!m.says.empty()) says_ = m.says;
     }
     const Vec3 eye = me.feet + Vec3{0, 0, me.eye};
@@ -47,7 +48,8 @@ Puppet::Does Puppet::step(const World& world, const Recorder::Me& me, int enemie
     d.down = m.ability >= 0 && (fresh_ || m.holds) ? m.ability : -1;
     fresh_ = false;
     since_ += dt;
-    const bool over = m.until == Move::There ? there : m.until == Move::Seen ? world.sees(eye, m.place) : m.until == Move::Hidden ? !world.sees(eye, m.place) : m.until == Move::Dead && enemies < began_;
+    left_ |= !me.onGround;
+    const bool over = m.until == Move::There ? there : m.until == Move::Ground ? left_ && me.onGround : m.until == Move::Seen ? world.sees(eye, m.place) : m.until == Move::Hidden ? !world.sees(eye, m.place) : m.until == Move::Dead && enemies < began_;
     if (over || since_ >= m.seconds) {
         at_++;
         since_ = 0;

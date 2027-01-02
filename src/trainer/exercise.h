@@ -5,6 +5,7 @@
 #include "game/drills/defense_drill.h"
 #include "trainer/cards.h"
 #include "trainer/history.h"
+#include "trainer/puppet.h"
 #include "trainer/results.h"
 #include <map>
 
@@ -44,6 +45,7 @@ public:
     virtual std::string job() const { return {}; }
     virtual std::optional<bool> jobDone() const { return {}; }
     virtual bool tellsFights() const { return true; }
+    virtual Puppet* shownBy() { return nullptr; }  // who plays instead, while it is being shown
     virtual std::string summary() const { return {}; }  // the first line between two rounds, in place of the usual one
 
     // what the program tells it

@@ -27,6 +27,8 @@ void App::guideRows() {
     kit.onOff("Line at Head Height", settings.guideLine, "On the walls, where the middle of the head of somebody standing there would be. It follows stairs, ramps and boxes.");
     kit.onOff("Mark of the Next Angle", settings.guideMarker);
     kit.onOff("Degrees to It", settings.guideDegrees);
+    kit.onOff("Where My Dash Lands", settings.dashGuide, "With the keys you are holding. Green: at most one place can see you there. Yellow: two. Red: three or more, or a wall in the way. In the spots it always shows while you learn.");
+    kit.onOff("Where My Smoke Goes", settings.smokeGuide, "At its real size. With a smoke up: red places still see you, gray ones do not.");
     kit.onOff("Also in Drills and on the Empty Map", settings.guidesEverywhere, "Off, the drills never show a guide.");
     kit.enabled(true);
     kit.onOff("Card Before It Starts", settings.showCards, "What to do, step by step, and the easy mistake. F1 brings it back.");
@@ -96,6 +98,7 @@ void App::trainRows(const std::string& map) {
         if (changed) saveDraft();
         if (kit.buttons({"DONE"}) == 0) guides.draft.reset();
     }
+    spotRows(map, opens);
     if (here) {
         loadPixels();
         kit.section("MY MARKS");
@@ -180,6 +183,14 @@ void App::exercisePage() {
     }
     if (level.name == kRoomName) {
         kit.section("THE OTHER LESSONS");
+        for (const JettLesson& l : jettLessons()) {
+            ImGui::PushID(l.id);
+            const int press = kit.actions(l.title, "", {"SHOW ME", "PRACTISE", "TEST"});
+            ImGui::PopID();
+            if (press < 0) continue;
+            kit.endList();
+            return void(startOrder({"lesson", {l.id, kPartNames[size_t(press)]}}));
+        }
         for (const LessonInfo& l : lessons()) {
             if (x && x->source == l.id) continue;
             ImGui::PushID(l.id);
@@ -207,6 +218,15 @@ void App::lessonsPage() {
             if (h.is(q, "mode", "lesson") && h.is(q, "kind", "round")) guides.passes[h.word(q, "source")].first += h.is(q, "result", "won"), guides.passes[h.word(q, "source")].second++;
     }
     for (const LessonInfo& l : lessons()) {
+        const auto [right, tries] = guides.passes[l.id];
+        ImGui::PushID(l.id);
+        const int press = kit.actions(l.title, tries ? std::to_string(right) + " of " + std::to_string(tries) + " right in the tests" : "", {"SHOW ME", "PRACTISE", "TEST"});
+        ImGui::PopID();
+        kit.note(l.what);
+        if (press >= 0) opens = Order{"lesson", {l.id, kPartNames[size_t(press)]}};
+    }
+    kit.section("JETT");
+    for (const JettLesson& l : jettLessons()) {
         const auto [right, tries] = guides.passes[l.id];
         ImGui::PushID(l.id);
         const int press = kit.actions(l.title, tries ? std::to_string(right) + " of " + std::to_string(tries) + " right in the tests" : "", {"SHOW ME", "PRACTISE", "TEST"});

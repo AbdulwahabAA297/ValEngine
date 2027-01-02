@@ -82,5 +82,7 @@ Show 'card' 0 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_WEAPON = 'Va
 Show 'train' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '4'; VAL_TIME = '4' } $world
 Show 'report' 1 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_TAB = '0'; VAL_SUBTAB = '0'; VAL_TIME = '4' } $world
 $room = "$($work.FullName)\world\data\Room.map"
-foreach ($l in 'slice', 'wide', 'repeek') { Show "lesson_$l" 0 @{ VAL_OPEN = "lesson $l demo"; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $room }
+foreach ($l in 'slice', 'wide', 'repeek', 'jett-smoke-peek') { Show "lesson_$l" 0 @{ VAL_OPEN = "lesson $l demo"; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = $(if ($l -like 'jett*') { '3.9' } else { '5' }) } $room }
+Show 'lesson_dash' 0 @{ VAL_OPEN = 'lesson jett-dash-in practice'; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = '4' } $room
+Show 'lessons' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '4'; VAL_TIME = '2' } "$($work.FullName)\data\Menu.map"
 Get-ChildItem "$($work.FullName)\route22\results" -Filter *.jsonl -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName "$Folder\route.jsonl" }

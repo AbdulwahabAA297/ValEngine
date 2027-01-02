@@ -151,6 +151,7 @@ void App::simulate() {
         pushAbilities(pushed, kStep);
         stepMovement(player, pushed, mov, world, kStep, &others);
         stepAbilities(pushed);
+        followJett();  // trainer
         if (drill) drill->confine(player);
         playSteps(mov);
         stepPortals();

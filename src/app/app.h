@@ -39,6 +39,7 @@
 #include "game/weapons/skins.h"
 #include "game/weapons/weapon.h"
 #include "trainer/guides.h"
+#include "trainer/jett_room.h"
 #include "trainer/order.h"
 #include "trainer/stage.h"
 #include "trainer/training.h"
@@ -310,6 +311,17 @@ private:
     void drawCard();
     float guideView[16]{};
     trainer::Guides guides;
+    // trainer/jett_page.cpp
+    std::filesystem::path spotsFile() const;
+    bool isJett() const;
+    void pollAreas();
+    void followJett();
+    void keepSpot();
+    void drawJettGuide();
+    void findSpots();
+    void spotRows(const std::string& map, std::optional<trainer::Order>& opens);
+    bool startSpots(const trainer::Order& order);
+    trainer::JettGuide jett;
     // trainer/train_page.cpp
     void open(const trainer::Order& order);
     void trainRows(const std::string& map);
@@ -635,6 +647,7 @@ private:
     const std::filesystem::path statsFile;
     std::map<std::string, WeaponStats> statsOf;
     GameReader statsReader;
+    GameReader areasReader;  // trainer
     bool readingStats = false;
 
     // Kill banners: those of all collections are read once, in the background. For a skin not in the list yet (weapon read

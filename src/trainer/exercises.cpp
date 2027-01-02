@@ -3,6 +3,7 @@
 #include "trainer/lesson.h"
 #include "trainer/room.h"
 #include "trainer/route_drill.h"
+#include "trainer/spot_drill.h"
 #include <chrono>
 #include <cmath>
 
@@ -54,12 +55,21 @@ bool App::startOrder(const Order& o) {
         return true;
     }
     if (o.kind == "lesson" && !o.words.empty()) {
+        const std::string part = o.words.size() > 1 ? o.words[1] : "demo";
+        if (const auto spot = jettLesson(o.words[0], level.world())) {
+            if (!isJett()) notify("Choose Jett in the COLLECTION: this lesson is about her abilities.");
+            auto x = std::make_unique<SpotDrill>(std::vector<Spot>{*spot}, "Room.spots", level.world(), nullptr, spot->clear, std::map<std::string, Known>{}, part == "test" ? Grade::Test : Grade::Learn, "lesson", o.words[0]);
+            x->demo = part == "demo";
+            x->counts = part == "test";
+            startExercise(std::move(x));
+            return true;
+        }
         const auto& all = lessons();
         if (std::none_of(all.begin(), all.end(), [&](const LessonInfo& l) { return o.words[0] == l.id; })) return tell("There is no lesson called " + o.words[0] + ".");
-        const std::string part = o.words.size() > 1 ? o.words[1] : "demo";
         startExercise(std::make_unique<LessonDrill>(o.words[0], part == "test" ? Part::Test : part == "practice" ? Part::Practice : Part::Demo, level.world()));
         return true;
     }
+    if (o.kind == "spots") return startSpots(o);
     return tell(t.why.empty() ? "This cannot be opened yet." : t.why);
 }
 
@@ -76,8 +86,7 @@ void App::startExercise(std::unique_ptr<Exercise> e) {
     guides.next = {};
     ui.menuOpen = ui.shopOpen = false;
     // the demo of a lesson says what it does while it does it
-    const auto* lesson = dynamic_cast<const LessonDrill*>(&x);
-    if (settings.showCards > 0 && !(lesson && lesson->shows())) showCard();
+    if (settings.showCards > 0 && !x.shownBy()) showCard();
 }
 
 // Each round of a training may begin somewhere else.
@@ -123,6 +132,7 @@ void App::cardKeys() {
     if (ui.menuOpen || watch) return;
     if (press(VK_F8)) keepPixel();
     if (press(VK_F9) && guides.draft) markAngle();
+    if (press(VK_F10)) keepSpot();
 }
 
 Recorder::Me App::meNow() const {
@@ -141,8 +151,8 @@ Recorder::Me App::meNow() const {
 }
 
 bool App::isShown() const {
-    const auto* lesson = dynamic_cast<const LessonDrill*>(drill.get());
-    return (lesson && lesson->shows()) || (test.on && test.action == "walk" && exercise());
+    Exercise* x = exercise();
+    return (x && x->shownBy()) || (test.on && test.action == "walk" && exercise());
 }
 
 // Only for the tests: goes along a route as it is meant to be done.
@@ -172,14 +182,15 @@ bool App::walksByItself(Command& c) {
 
 // The demo of a lesson plays with the same keys, and nobody else does meanwhile.
 bool App::puppetPlays(Command& c) {
-    if (test.on && test.action == "walk" && !dynamic_cast<LessonDrill*>(drill.get())) return exercise() && walksByItself(c);
-    auto* lesson = dynamic_cast<LessonDrill*>(drill.get());
-    if (!lesson || !lesson->shows()) return false;
+    Exercise* lesson = exercise();
+    Puppet* hands2 = lesson ? lesson->shownBy() : nullptr;
+    if (test.on && test.action == "walk" && !hands2) return lesson && walksByItself(c);
+    if (!hands2) return false;
     valid = held = clicked = {};
     c = {};
     jumpRequested = false;
     if (lesson->wait() > 0 || lesson->ended()) return true;
-    const Puppet::Does d = lesson->puppet.step(level.world(), meNow(), lesson->remaining(), dt);
+    const Puppet::Does d = hands2->step(level.world(), meNow(), lesson->remaining(), dt);
     yaw = d.yaw;
     pitch = std::clamp(d.pitch, -1.553f, 1.553f);
     c.forward = d.forward;
@@ -387,9 +398,6 @@ void App::saveDraft() {
     if (!saveText(guides.draftFile, routeText(r))) notify("The route could not be saved in the folder \"routes\".");
     guides.routes.soon();
 }
-
-// The name of a place; the areas of the map are read in part J.
-std::string App::calloutAt(const Vec3&) const { return {}; }
 
 // From the places of the drill that is open.
 void App::routeFromDrill() {

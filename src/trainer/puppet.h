@@ -9,7 +9,7 @@
 namespace trainer {
 
 struct Move {
-    enum Until { Time, There, Seen, Hidden, Dead } until = Time;
+    enum Until { Time, There, Seen, Hidden, Dead, Ground } until = Time;  // Ground: back on it, after having left it
     float seconds = 1;  // as long as it takes, or at most
     std::optional<Vec3> to, look;  // where the feet go, and what the crosshair goes to
     bool walk = false, crouch = false, fire = false, jump = false;
@@ -36,7 +36,7 @@ private:
     size_t at_ = 0;
     float since_ = 0;
     int began_ = 0;  // enemies when this move began
-    bool fresh_ = true;
+    bool fresh_ = true, left_ = false;  // left_: the ground, in this move
     std::string says_;
 };
 

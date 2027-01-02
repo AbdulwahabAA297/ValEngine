@@ -461,7 +461,7 @@ private:
     std::filesystem::path sightlineFile();
     void seeInSightline(const std::string& match, int round, double ms);
     std::filesystem::path sightline;
-    bool sightlineAsked = false;
+    double sightlineAskedAt = -1;
     std::string told;
     double toldAt = -9;
     // trainer/texts.cpp

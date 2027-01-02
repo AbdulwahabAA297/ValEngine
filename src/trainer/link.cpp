@@ -149,13 +149,15 @@ void App::tellNow(bool closes) {
 
 // ---- going to Sightline
 
-// Next to the folder of the Trainer, which is inside the one of Sightline. Empty: it is not there.
+// Where it says it is (shared/sightline.txt), or around the folder of the Trainer, which can be inside the one of Sightline. Empty: it was not found.
 std::filesystem::path App::sightlineFile() {
-    if (!sightlineAsked) {
-        sightlineAsked = true;
+    if (sightline.empty() && (sightlineAskedAt < 0 || time - sightlineAskedAt > 10)) {
+        sightlineAskedAt = time;
         std::error_code e;
-        const auto file = rootFolder().parent_path() / L"Sightline.exe";
-        if (std::filesystem::is_regular_file(file, e)) sightline = file;
+        std::string said;
+        if (readWholeFile(sharedFolder() / L"sightline.txt", said)) said = said.substr(0, said.find_first_of("\r\n"));
+        for (const auto& file : {pathOf(said), rootFolder().parent_path() / L"Sightline.exe"})
+            if (sightline.empty() && _wcsicmp(file.filename().c_str(), L"Sightline.exe") == 0 && file.is_absolute() && std::filesystem::is_regular_file(file, e)) sightline = file;
     }
     return sightline;
 }

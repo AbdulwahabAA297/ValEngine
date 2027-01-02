@@ -8,7 +8,7 @@ What to change it with is in [CHANGE_IT.md](CHANGE_IT.md). A new line in a forma
 
 ## 0. Folders
 
-The Trainer is in a folder called `Trainer`, next to `Sightline.exe`. Every path is relative to that.
+The Trainer is in a folder of its own, which is called `Trainer` here. Sightline asks me once where it is (the folder with `ValEngine.exe`) and remembers it. Every path is relative to that.
 
 | Folder or file | What | Written by | Read by |
 | --- | --- | --- | --- |
@@ -814,7 +814,7 @@ A line that does not apply is left out. When the program was closed by force the
 
 ### From the Trainer to Sightline
 
-When `Sightline.exe` is in the folder around the one of the Trainer, the Trainer has a button SEE IT IN SIGHTLINE, which runs `Sightline.exe --open match a7f3c21e 12 51000`: that match, that round and that time.
+`shared\sightline.txt` has one line, written by Sightline each time it opens: the whole path of `Sightline.exe`. Without that file the Trainer looks in the folder around its own. When it finds it, it has a button SEE IT IN SIGHTLINE, which runs `Sightline.exe --open match a7f3c21e 12 51000`: that match, that round and that time.
 
 ### `shared\trainer.txt`, written each time the Trainer opens
 

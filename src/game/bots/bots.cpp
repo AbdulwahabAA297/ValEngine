@@ -634,21 +634,30 @@ void Bots::step(const World& m, const Player& player, const MovementSettings& mo
         if (looks) b.seesPlayer = m.sees(b.j.pos + Vec3{0, 0, head(b)}, eye);
         b.ant = b.j;
         b.before = b.motion;
-        suspect(b, m, player, dt);
-        if (pilot) pilot->prepare(which, b, dt);
+        const bool led = pilot && pilot->leads(which);  // trainer
+        if (!led) suspect(b, m, player, dt);
+        if (led) {}
+        else if (pilot) pilot->prepare(which, b, dt);
         else b.zoomed = isSniper(b.gun) && b.seesPlayer && b.aware;
         const WeaponStats& w = guns_[size_t(b.gun)];
         if (b.loaded != b.gun) {
             b.loaded = b.gun;
             b.magazine = w.magazine;
         }
-        watch(b, eye, dt);
-        aim(b, m, player, dt);
+        if (!led) {
+            watch(b, eye, dt);
+            aim(b, m, player, dt);
+        }
         Command c;
         c.yaw = b.yaw;
-        if (pilot) c = pilot->drive(which, b, dt);
+        std::optional<Player> there;  // trainer
+        if (led) {
+            const BotPilot::Led l = pilot->lead(which, *this, m, player, dt);
+            c = l.moves;
+            there = l.there;
+        } else if (pilot) c = pilot->drive(which, b, dt);
         else walk(b, m, eye, looks, dt, c);
-        if (uses) {
+        if (uses && !there) {
             const MapUse::Did did = uses->step(which, b.j, b.yaw, c, m, !b.fights(), dt);
             b.busy = did.busy;
             if (did.took) {
@@ -664,7 +673,10 @@ void Bots::step(const World& m, const Player& player, const MovementSettings& mo
         others.push_back({player.pos, player.height});
         MovementSettings own = mov;
         own.weaponFactor = w.speed;
-        stepMovement(b.j, c, own, m, dt, &others);
+        if (there) {  // trainer
+            b.j = *there;
+            if (const Vec3 d = b.j.pos - b.ant.pos; dot(d, d) > 200 * 200) b.ant = b.j;
+        } else stepMovement(b.j, c, own, m, dt, &others);
         b.feet.pace = pace;
         b.feet.landing = landing;
         if (const Foot foot = b.feet.step(b.ant, b.j, mov, dt); foot != Foot::None) steps.push_back({b.j.pos, foot, b.agent});
@@ -727,7 +739,7 @@ Hit Bots::aimAt(const Vec3& from, const Vec3& dir, float until, float k, size_t*
     Hit a;
     a.dist = until;
     for (const Bot& b : list) {
-        if (!b.alive) continue;
+        if (!b.alive || b.ally) continue;
         const Vec3 v = b.j.pos + Vec3{0, 0, 100} - from;
         const float outside = norm(v - dir * dot(v, dir));
         if (dot(v, dir) < 0 || outside > 180) continue;
@@ -803,7 +815,7 @@ Hit Bots::strike(const Vec3& from, const Vec3& dir, const KnifeSwing& g, const W
     size_t which = 0;
     float best = 1e9f;
     for (const Bot& b : list) {
-        if (!b.alive) continue;
+        if (!b.alive || b.ally) continue;
         const Vec3 v = b.j.pos + Vec3{0, 0, 100} - from;
         if (norm(v) > g.range + g.radius + 200) continue;
         const auto o = bones(b, k);

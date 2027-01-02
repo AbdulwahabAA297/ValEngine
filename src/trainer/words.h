@@ -48,6 +48,7 @@ public:
         if (std::fabs(v.x) > 1e6f || std::fabs(v.y) > 1e6f || std::fabs(v.z) > 1e6f) bad_ = true;
         return v;
     }
+    bool flag() { return number<int>() == 1; }
     bool good() const { return !bad_; }
 private:
     std::string_view left_;

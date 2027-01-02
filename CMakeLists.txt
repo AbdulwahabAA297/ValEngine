@@ -68,6 +68,11 @@ add_library(val_rules STATIC
   src/trainer/spots.cpp
   src/trainer/belongings.cpp
   src/trainer/cards.cpp
+  src/trainer/crowd.cpp
+  src/trainer/crowd_drill.cpp
+  src/trainer/situation.cpp
+  src/trainer/habits.cpp
+  src/trainer/mind.cpp
   src/trainer/utility.cpp
   src/trainer/exercise.cpp
   src/trainer/head_line.cpp

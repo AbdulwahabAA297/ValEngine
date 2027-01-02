@@ -11,6 +11,8 @@
 #include <utility>
 #include <vector>
 
+namespace trainer { class Crowd; }
+
 // Mixed rolls one of the others on each spawn, in the proportion given in bots.cpp.
 enum BotsMode { Blended, StandStill, MoveAfterShooting, BackAndForth, Peeking };
 
@@ -80,7 +82,7 @@ struct Bot {
     std::optional<float> lean;  // of a dead one: how much it turns up or down to lie on the ground, once that is known
     Vec3 falls;  // to where, on the map
     int trips = 0;  // moves between A and B; a peeking bot hides at A and shows up at B
-    bool bare = false, plain = false;  // trainer: nothing in the hands; without the outline
+    bool bare = false, plain = false, ally = false;  // trainer: nothing in the hands; without the outline; on my side
 };
 
 struct Hit {
@@ -102,6 +104,7 @@ struct BotShot {
     Vec3 dir;
     int part = -1;  // shot at this part of the map, which was in its way, and not at the player
     bool wall = false, blind = false;  // hit through a wall; shot at who it does not see
+    int at = -1;  // trainer: the place in the list of who it was shot at; -1: the player
 };
 
 struct BotStep {
@@ -122,6 +125,10 @@ public:
     virtual void died(size_t which) = 0;
     virtual void heard(const Vec3&) {}  // a shot of the player, from there
     virtual void noise(const Vec3&) {}  // a door or a portal that the player used, there
+    // trainer: a bot with a mind of its own (src/trainer/crowd.h). Here it only walks, falls and is hit. there: it is taken to that place instead of walking.
+    struct Led { Command moves; std::optional<Player> there; };
+    virtual bool leads(size_t) const { return false; }
+    virtual Led lead(size_t, class Bots&, const World&, const Player&, float) { return {}; }
 };
 
 class Bots {
@@ -178,7 +185,11 @@ public:
     void follow(Bot& b, const World& m, const Player& now, const MovementSettings& mov, bool quiet, float dt = kStep);
     void flinch(Bot& b, int region, const Vec3& dir) const;  // dir: of the bullet
     void drop(Bot& b, int region, const Vec3& dir, float since = 0);  // it dies, or died some seconds ago
+    // trainer: one bot dies by the hand of another
+    struct Fell { int who = 0, by = -1, gun = 0; bool head = false, wall = false; };
+    std::vector<Fell> fells;  // whoever reads them empties the list
 private:
+    friend class trainer::Crowd;
     void hurt(Bot& target, Hit& a, const Vec3& dir);
     void walk(Bot& b, const World& m, const Vec3& eye, bool looks, float dt, Command& c);
     bool hideout(Bot& b, const World& m, const Vec3& eye, const Vec3& p);

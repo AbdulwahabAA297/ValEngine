@@ -494,3 +494,35 @@ void App::routeFromDrill() {
     guides.routes.soon();
     startOrder({"route", {textOf(file.filename())}});
 }
+
+// What a training asks is answered with 1, 2 and 3, which then do not change the weapon; or with R.
+void App::answerKeys() {
+    Exercise* x = exercise();
+    const Exercise::Question* q = x && playing() ? x->asks() : nullptr;
+    if (!q) {
+        answersUp = false;
+        return;
+    }
+    int choice = -2;
+    if (q->choices.empty()) {
+        if (std::exchange(pressed['R'], false)) choice = -1;
+    } else
+        for (size_t k = 0; k < q->choices.size() && k < 9; k++)
+            if (std::exchange(pressed['1' + k], false)) choice = int(k);
+    if (choice == -2) answersUp = true;
+    else if (std::exchange(answersUp, false)) x->answers(choice);
+}
+
+void App::drawQuestion() {
+    const Exercise* x = exercise();
+    const Exercise::Question* q = x ? x->asks() : nullptr;
+    if (!q) return;
+    HudArt& art = gameHud.art;
+    std::string line;
+    for (size_t k = 0; k < q->choices.size(); k++) line += (k ? "          " : "") + std::to_string(k + 1) + "   " + q->choices[k];
+    const float wide = std::max(art.measure(HudArt::Medium, 15, q->text).x, art.measure(HudArt::Medium, 15, line).x) + 60, left = art.width() / 2 - wide / 2, y = 196, tall = line.empty() ? 52.f : 88.f;
+    art.rect({left, y}, {wide, tall}, MenuKit::dark(.72f));
+    art.rect({left, y}, {wide, 2}, MenuKit::green());
+    art.text(HudArt::Medium, 15, {art.width() / 2 - art.measure(HudArt::Medium, 15, q->text).x / 2, y + 14}, q->text, MenuKit::cream());
+    if (!line.empty()) art.text(HudArt::Medium, 15, {art.width() / 2 - art.measure(HudArt::Medium, 15, line).x / 2, y + 48}, line, MenuKit::green());
+}

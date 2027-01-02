@@ -295,7 +295,7 @@ private:
     const std::map<std::string, trainer::Known>& roundLevelsFor(const std::string& mode);
     bool startHold(const trainer::Order& order);
     bool startMode(const trainer::Order& order);
-    bool startAngles();
+    bool startAngles(bool sound = false);
     void dressRoute(trainer::RouteDrill& drill);
     void modeRows(const std::string& map, std::optional<trainer::Order>& opens);
     void holdRows(const std::string& map, std::optional<trainer::Order>& opens);
@@ -366,6 +366,9 @@ private:
     bool startPreaim(const std::string& id);
     const trainer::Weak* weakNear(const std::string& map, bool attack, const Vec3& at);
     bool startWeak(const trainer::Order& order);
+    bool answersUp = false;  // the keys of the answers were let go
+    void answerKeys();
+    void drawQuestion();
     void pollPreaim();
     void drawPreaim();
     void preaimRows(const std::string& map, std::optional<trainer::Order>& opens);
@@ -381,6 +384,7 @@ private:
         trainer::Shelf<trainer::DayPlan> sessions, saved;
     } todayView;
     struct { bool has = false; std::filesystem::file_time_type when; trainer::RealProgress now; std::string error; } real;
+    struct { bool is = false; trainer::Ready now; } ready;  // the check before ranked that just ended
     std::string dayWas;  // the order that was started last
     double dayEndsAt = 0;
     std::pair<std::string, std::string> mainHabit();

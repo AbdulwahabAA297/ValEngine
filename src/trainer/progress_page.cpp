@@ -98,6 +98,21 @@ void App::progressPage() {
     }
     if (!any) kit.note("It starts with your first training: every fight in here counts.");
 
+    kit.section("THE WEEKLY TEST");
+    std::map<std::string, std::array<int, 4>> tests;  // won, rounds, moving and fights, by week
+    const History& h = past();
+    for (const History::Line& l : h.lines()) {
+        const std::string& week = h.word(l, "weekly");
+        if (week.empty()) continue;
+        auto& t = tests[week];
+        if (h.is(l, "kind", "round")) t[0] += h.is(l, "result", "won"), t[1]++;
+        else if (h.is(l, "kind", "fight") && h.has(l, "moving")) t[2] += h.number(l, "moving") > 0, t[3]++;
+    }
+    if (tests.empty()) kit.note("The same twenty fights once a week. It is in TODAY, and each week has a line here.");
+    int shown = 0;
+    for (auto i = tests.rbegin(); i != tests.rend() && shown < 8; ++i, shown++)
+        kit.actions(i->first, std::to_string(i->second[0]) + " of " + std::to_string(i->second[1]) + " won" + (i->second[3] ? ", moving in " + std::to_string(i->second[2]) + " of " + std::to_string(i->second[3]) + " first bullets" : ""), {});
+
     kit.section("MY MAPS IN COLOURS");
     const auto maps = mapsNow();
     const Mine* mine = mineNow();

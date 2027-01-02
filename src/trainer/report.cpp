@@ -175,6 +175,9 @@ void App::pollRounds() {
     c.agent = agentName();
     c.help = guidesOn() ? "learn" : settings.help == 2 ? "test" : "play";
     c.gameSpeed = t.speed;
+    const auto* mode = dynamic_cast<const ModeDrill*>(drill.get());
+    c.weekly = mode && mode->weekly() ? weekOf(dayOf(wallNow())) : "";
+    if (!c.weekly.empty()) c.help = "test";
     c.plan = program.day.goes ? "today" : "";
     if (c.run.empty()) c.run = newRun();
     const std::string now = timeNow();

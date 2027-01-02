@@ -58,6 +58,10 @@ public:
     virtual std::vector<World::Veil> veils() const { return {}; }  // and the smokes that hide
     virtual bool knives() const { return false; }  // her ultimate is ready when the round begins
     virtual void smokes(const std::vector<SmokeCloud>&) {}  // mine, once per step
+    // Something it asks while one plays: answered with the keys 1, 2 and 3, or with R when it has no choices.
+    struct Question { std::string text; std::vector<std::string> choices; };
+    virtual const Question* asks() const { return nullptr; }
+    virtual void answers(int /*choice*/) {}  // from 0; below 0: R
     virtual bool isDrill() const { return false; }  // one of the drills of always, with other bots: it shows and says what they do
     virtual std::optional<int> gun() const { return {}; }  // the one it gives, as in BotGun; nothing: the ones I carry
     virtual std::string summary() const { return {}; }  // the first line between two rounds, in place of the usual one

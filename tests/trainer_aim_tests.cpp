@@ -29,7 +29,7 @@ namespace {
     void texts() {
         const auto wrong = loadContent(own(), "nowhere");
         check(wrong.empty(), wrong.empty() ? "" : wrong[0].error);
-        check(scenarios().size() == 52 && content().cards.size() > 90 && aimSets().size() == 8, "every scenario and card: " + std::to_string(scenarios().size()) + ", " + std::to_string(content().cards.size()));
+        check(scenarios().size() == 53 && content().cards.size() > 90 && aimSets().size() == 8, "every scenario and card: " + std::to_string(scenarios().size()) + ", " + std::to_string(content().cards.size()));
         for (const Scenario& s : scenarios()) {
             const Card* c = findCard(s.id);
             check(c && !c->advice.todo.empty() && !c->advice.avoid.empty(), s.id + " says what to do");

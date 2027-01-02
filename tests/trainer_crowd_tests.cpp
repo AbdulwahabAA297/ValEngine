@@ -1,4 +1,5 @@
 // Bots with a mind of their own: what they can know, how fast and how well they shoot by the person they are, and that they fight each other.
+#include "trainer/senses.h"
 #include "trainer/crowd.h"
 #include "trainer/hold_drill.h"
 #include "trainer/modes.h"
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <set>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -486,7 +488,8 @@ namespace {
         }
         void back() {
             player.pos = drill.plan().start;
-            life = drill.startLife();
+            if constexpr (requires { drill.startLife(); }) life = drill.startLife();
+            else life = 150;
             alive = true;
             bots.list.clear();
         }
@@ -539,6 +542,103 @@ namespace {
         for (const DrillSpot& s : a.spots) d->places.defenders.push_back(s.pos);
         for (const float y : {1500.f, -1700.f, 1200.f}) for (const float x : {-500.f, 100.f, -1500.f}) d->places.attackers.push_back({x, y, 0});
         return d;
+    }
+
+    // Hearing, seeing for a moment, and thinking on the way.
+    void senses(const World& w, const std::shared_ptr<const Ways>& ways, const std::shared_ptr<const MapData>& data, const Holds& holds) {
+        {
+            SoundDrill d(holds.all, "", w, ways, data->places.attackers, {nullptr, 3}, {}, {}, HoldDrill::Sound);
+            d.reset(9);
+            check(d.source == "sound" && d.mode == "training" && !d.card.advice.todo.empty(), "the sound training has its card");
+            Trying t(d, w);
+            bool came = false, told = false, marked = false;
+            int ended = 0;
+            bool before = false;
+            t.run(90, [&] {
+                marked |= !d.cameOut() && !d.marks().empty();
+                came |= d.cameOut().has_value();
+                const bool is = d.ended().has_value();
+                if (is && !before) {
+                    ended++;
+                    if (d.cameOut()) told |= d.lines("2027-01-02T20:00:00+02:00", {}).size() == 1 && !d.summary().empty();
+                }
+                before = is;
+            });
+            check(came && ended >= 2 && told, "somebody comes out, and it says how far off I was: " + std::to_string(ended));
+            check(!marked, "nothing shows where he will come from");
+        }
+        for (const Grade g : {Grade::Learn, Grade::Fade, Grade::Test}) {
+            LookDrill d(data, w, ways, g);
+            d.reset(4);
+            Trying t(d, w);
+            t.run(Drill::kCountdown + .5f);
+            check(d.black() == 1 && d.them().size() >= 2 && !d.asks(), "first it is black");
+            t.run(1);
+            check(d.black() == 0, "then it is not");
+            int living = 0;
+            for (const Bot& b : t.bots.list) living += b.alive && b.life > 0;
+            check(living >= int(d.them().size()), "and they are there: " + std::to_string(living) + " of " + std::to_string(d.them().size()));
+            for (const Vec3& p : d.them()) check(w.sees(d.plan().start + Vec3{0, 0, 175}, p + Vec3{0, 0, 155}), "in plain view");
+            t.run(1);
+            check(d.asks() && d.asks()->choices.empty() && !d.ended(), "and then it asks");
+            // one click for each of them, at the chest
+            const auto them = d.them();
+            for (const Vec3& p : them) {
+                Recorder::Me me;
+                me.feet = t.player.pos;
+                const Vec3 to = p + Vec3{0, 0, 120} - (me.feet + Vec3{0, 0, me.eye});
+                me.yaw = std::atan2(to.y, to.x), me.pitch = std::atan2(to.z, std::hypot(to.x, to.y));
+                d.see(me);
+                d.fired(true, false);
+            }
+            d.answers(-1);
+            check(d.ended() && d.ended()->won && d.lines("t", {}).size() == 1 && d.lines("t", {})[0].find("\"found\":" + std::to_string(them.size())) != std::string::npos, "all of them found: " + d.summary());
+            d.reset(5);
+            t.back();
+            t.run(Drill::kCountdown + 2.5f);
+            d.answers(-1);
+            check(d.ended() && !d.ended()->won, "and without a click none");
+        }
+        {
+            Route r = routeFrom(data->plans[0], w, *ways);
+            std::string e;
+            r.map = "Ascent";
+            for (size_t k = 0; k < r.angles.size(); k++) r.angles[k].chance = 0, r.angles[k].callout = "Place " + std::to_string(k);
+            check(settleRoute(r, w, e) && r.angles.size() >= 3, "a route to think on: " + e);
+            ThinkDrill d(r, w, ways, Grade::Test);
+            d.reset(2);
+            check(d.mode == "training" && d.source == "think" && d.card.id == "think", "its name");
+            Trying t(d, w);
+            int asked = 0, good = 0;
+            t.run(40, [&] {
+                if (!d.asks()) return;
+                check(d.asks()->choices.size() == 3 && std::set<std::string>(d.asks()->choices.begin(), d.asks()->choices.end()).size() == 3, "three different answers");
+                asked++;
+                d.answers(d.correct());
+                good = d.right();
+                check(!d.asks(), "one answer for each");
+            });
+            check(asked >= 3 && good == asked && int(d.lines("t", {}).size()) == asked, "questions on the way: " + std::to_string(asked));
+            d.reset(3);
+            t.back();
+            t.run(25);
+            check(d.asked() >= 1 && d.right() == 0, "no answer is a wrong one");
+        }
+        // the weekly test is the same every time
+        std::vector<Vec3> first, second;
+        for (std::vector<Vec3>* all : {&first, &second}) {
+            ModeDrill d(*modeNamed("weekly"), data, {nullptr, 5}, 3, w, ways);
+            d.reset(all == &first ? 1u : 99u);
+            for (int k = 0; k < 5; k++) {
+                all->push_back(d.plan().start);
+                for (size_t i = 0; i < d.crowd()->size(); i++) all->push_back(d.crowd()->scene().actors[i + 1].feet);
+                d.playerBack();
+            }
+            check(d.weekly() && !d.helps(), "without help");
+        }
+        bool same = first.size() == second.size();
+        for (size_t k = 0; same && k < first.size(); k++) same = flatDistance(first[k], second[k]) < 1;
+        check(same && first.size() >= 10, "the same fights in the same places");
     }
 
     void playing() {
@@ -599,6 +699,8 @@ const std::string id = m.id;
             q.run(12, [&] { behind |= wall.crowd()->size() && flatDistance(wall.crowd()->scene().actors[1].feet, {900, 500, 0}) < 90; sawMe |= wall.crowd()->scene().clearTo(1, 0) > 0; shown |= wall.marks().size() == 2; });
             check(behind && !sawMe && shown, "and somebody behind it");
         }
+
+        senses(w, ways, data, all);
 
         // a kill, and leaving, wins it
         HoldDrill d({all.all[0]}, "Ascent.holds", w, ways, data->places.attackers, {nullptr, 0}, {});

@@ -8,7 +8,8 @@ const std::vector<ModeInfo>& modes() {
     static const std::vector<ModeInfo> all{
         {"duels", "Duels"}, {"post-plant", "Post-plant"}, {"quickfire", "Quickfire"}, {"repeek", "Repeek"}, {"retake", "Retake", ModeInfo::Both}, {"clutch", "Clutch", ModeInfo::Both}, {"entry", "Entry", ModeInfo::Attack, true},
         {"trade", "Trade"}, {"blitz", "Blitz", ModeInfo::Defense}, {"defender", "Defender", ModeInfo::Defense}, {"waves", "Waves", ModeInfo::Defense}, {"angle-holding", "Angle holding", ModeInfo::Defense}, {"pistol", "Pistol round", ModeInfo::Both}, {"eco-round", "Their eco round", ModeInfo::Both},
-        {"beat-operator", "Beat the Operator", ModeInfo::Attack, true}, {"first-kill", "First kill of the round", ModeInfo::Both}, {"blade-storm-round", "Blade Storm round", ModeInfo::Attack, true}, {"kit-rounds", "Kit rounds", ModeInfo::Attack, true}, {"gun-ladder", "Gun ladder", ModeInfo::Both}, {"one-try", "One try", ModeInfo::Both}};
+        {"beat-operator", "Beat the Operator", ModeInfo::Attack, true}, {"first-kill", "First kill of the round", ModeInfo::Both}, {"blade-storm-round", "Blade Storm round", ModeInfo::Attack, true}, {"kit-rounds", "Kit rounds", ModeInfo::Attack, true}, {"gun-ladder", "Gun ladder", ModeInfo::Both}, {"one-try", "One try", ModeInfo::Both},
+        {"sound", "Steps behind a wall", ModeInfo::Both}, {"quick-look", "Quick look", ModeInfo::Both}, {"think", "Think while you aim", ModeInfo::Attack}, {"updraft", "Where to updraft", ModeInfo::Attack, true}, {"weekly", "Weekly test", ModeInfo::Both}};
     return all;
 }
 
@@ -39,7 +40,7 @@ namespace {
 }
 
 ModeDrill::ModeDrill(const ModeInfo& mode, std::shared_ptr<const MapData> data, Team team, int sidearm, const World& world, std::shared_ptr<const Ways> ways)
-    : PlanDrill(DrillPlan{}, std::move(team), "training", mode.id, cardFor(mode.id, mode.title), world, std::move(ways)), info_(&mode), data_(std::move(data)), sidearm_(sidearm), ladder_(std::string_view(mode.id) == "gun-ladder"), once_(std::string_view(mode.id) == "one-try") {}
+    : PlanDrill(DrillPlan{}, std::move(team), "training", mode.id, cardFor(mode.id, mode.title), world, std::move(ways)), info_(&mode), data_(std::move(data)), sidearm_(sidearm), ladder_(std::string_view(mode.id) == "gun-ladder"), once_(std::string_view(mode.id) == "one-try"), weekly_(std::string_view(mode.id) == "weekly") {}
 
 std::optional<int> ModeDrill::gun() const {
     if (ladder_) return kLadder[size_t(std::min<int>(rungs_, int(std::size(kLadder)) - 1))];
@@ -255,6 +256,11 @@ bool ModeDrill::make() {
 DrillPlan ModeDrill::draw(std::mt19937& rng) {
     if (ladder_) info_ = modeNamed("duels");
     if (once_) info_ = modeNamed(kTries[size_t(std::clamp(round_ - 1, 0, kRounds - 1))]);
+    if (weekly_) {
+        // the same fight for the same round, in every week
+        rng_.seed(20270104u + unsigned(round_) * 7919u);
+        info_ = modeNamed(round_ % 4 == 0 ? "repeek" : "duels");
+    }
     for (int k = 0; k < 6; k++)
         if (make()) break;
     return PlanDrill::draw(rng);
@@ -425,6 +431,8 @@ std::string ModeDrill::step() const {
 std::string ModeDrill::summary() const {
     if (!ended()) return {};
     if (ladder_) return rungs_ >= int(std::size(kLadder)) ? "The whole ladder." : std::string("Next: ") + thingName(kLadder[size_t(rungs_)]) + ", " + std::to_string(rungs_ + 1) + " of " + std::to_string(std::size(kLadder)) + ".";
+    if (weekly_ && round_ >= kWeekly) return std::to_string(wins_) + " of " + std::to_string(round_) + " won. That was the test of this week. It is in PROGRESS, next to the ones before.";
+    if (weekly_) return std::to_string(wins_) + " of " + std::to_string(round_) + " won, and " + std::to_string(kWeekly - round_) + " to go.";
     if (once_) return std::to_string(wins_) + " of " + std::to_string(round_) + " won" + (round_ >= kRounds ? ". That was your try of today. The next one is tomorrow." : ", and " + std::to_string(kRounds - round_) + " to go.");
     if (!job_.empty()) return job_ + (jobDone_ ? ": done." : ": not done.");
     if (is("trade") && friendDied_ >= 0) {

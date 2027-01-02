@@ -104,6 +104,18 @@ foreach ($a in 'micro', 'tight-or-wide', 'op-peek', 'bouncers', 'crowd') { Show 
 Show 'aim_end' 0 @{ VAL_OPEN = 'aim micro-sprint'; VAL_BOTS = '9'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '27' } $room
 Get-ChildItem "$($work.FullName)\aim_end\results" -Filter *.jsonl -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName "$Folder\aim.jsonl" }
 Show 'aim_page' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '5'; VAL_TIME = '4' } "$($work.FullName)\data\Menu.map"
+# the pages of today, what my matches say, the levels of preaiming, and a session that is being played
+$drills = "$($work.FullName)\world\drills"
+$one = Get-ChildItem $drills -Filter *.drill | Where-Object { (Get-Content $_.FullName -Raw) -notmatch '(?m)^(defense|spike) ' } | Select-Object -First 1
+foreach ($n in 'common-places-from-a-main', 'pre-aim-from-a-main', 'rare-corners-from-a-main', 'common-places-from-b-main') { Copy-Item $one.FullName "$drills\Ascent-$n.drill" }
+[void](New-Item -ItemType Directory -Force "$($work.FullName)\world\sessions")
+[IO.File]::WriteAllText("$($work.FullName)\world\sessions\test.session", "session 1`ntitle Tuesday`nsource sightline`nitem training 2m auto Ascent#duels`nbecause You shot while moving in 5 of 8 fights`nitem break 5m - -`nitem aim 5m - set`nend 3`n")
+$menu = "$($work.FullName)\world\data\Menu.map"
+foreach ($p in @{ today = '6'; need = '7'; preaim = '8'; progress = '9'; jett = '10' }.GetEnumerator()) { Show "page_$($p.Name)" 1 @{ VAL_TAB = '0'; VAL_SUBTAB = $p.Value; VAL_TIME = '6' } $menu }
+Show 'session' 0 @{ VAL_OPEN = 'session test.session'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '6' } $world
+foreach ($m in 'sound', 'quick-look', 'think') { Show "mode_$m" 0 @{ VAL_OPEN = "training Ascent $m"; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = $(if ($m -eq 'think') { '11' } else { '6' }) } $world }
+Show 'preaim' 0 @{ VAL_OPEN = 'training Ascent preaim a-main'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $world
+Show 'ready' 0 @{ VAL_OPEN = 'aim ready'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $room
 foreach ($l in 'slice', 'wide', 'repeek', 'jett-smoke-peek') { Show "lesson_$l" 0 @{ VAL_OPEN = "lesson $l demo"; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = $(if ($l -like 'jett*') { '3.9' } else { '5' }) } $room }
 Show 'lesson_dash' 0 @{ VAL_OPEN = 'lesson jett-dash-in practice'; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = '4' } $room
 Show 'lessons' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '4'; VAL_TIME = '2' } "$($work.FullName)\data\Menu.map"

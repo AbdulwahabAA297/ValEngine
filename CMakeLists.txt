@@ -88,7 +88,7 @@ add_library(val_rules STATIC
   src/trainer/walls.cpp
   src/trainer/real_rounds.cpp
   src/trainer/content.cpp
-  src/trainer/preaim.cpp src/trainer/today.cpp src/trainer/day.cpp src/trainer/backup.cpp
+  src/trainer/preaim.cpp src/trainer/today.cpp src/trainer/day.cpp src/trainer/backup.cpp src/trainer/senses.cpp
   src/trainer/weak.cpp
   src/trainer/aim.cpp
   src/trainer/aim_drill.cpp

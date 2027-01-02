@@ -457,6 +457,12 @@ void AimDrill::fired(bool first, bool moving) {
         // the key was already let go, and the shot came before he had stopped
         const float speed = std::hypot(me_.vel.x, me_.vel.y);
         if (moving && speed < killedFrom_ - 20) result.early++;
+        // to the nearest one that could be meant
+        std::optional<Off> best;
+        for (const Target& t : targets_)
+            if (t.here && t.alive && seen(t))
+                if (const Off o = offFrom(eye(), me_.yaw, me_.pitch, t.head()); std::hypot(o.side, o.height) < 15 && (!best || std::hypot(o.side, o.height) < std::hypot(best->side, best->height))) best = o;
+        if (best) result.firstHeights.push_back(-best->height), result.firstSides.push_back(std::fabs(best->side));
     }
     if (scenario.gun == 17 && me_.scope < .95f && gun_ == 17) result.scoping++;
     firstNow_ = first;

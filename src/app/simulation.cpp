@@ -41,6 +41,7 @@ void App::readKeys() {
     }
     for (const FakeKey& q : test.keys)
         if (elapsed() >= q.from && elapsed() < q.until) pressed[size_t(q.k)] = true;
+    answerKeys();  // trainer
     valid = held = clicked = {};
     for (size_t q = 0; q < kActionCount; q++) {
         bool turned = false;

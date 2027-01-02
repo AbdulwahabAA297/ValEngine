@@ -11,6 +11,8 @@
 
 namespace trainer {
 
+struct Context;  // of the results
+
 enum class DayPart { Stopping, Aim, Holding, Preaim, Clearing, Repeek, DashSmoke, Holds, AttackRoutes, Sound, Retakes, Operator, Deathmatch, Fights, kParts };
 inline constexpr size_t kDayCount = size_t(DayPart::kParts);
 extern const std::array<const char*, kDayCount> kDayTitles;  // in the page
@@ -75,6 +77,21 @@ private:
     float seconds_ = 0;
     int rounds_ = 0;
 };
+
+// Ready for ranked? Two minutes, next to my own normal.
+struct ReadyNow { float firstBullet = 0, height = 0, side = 0; int firsts = 0, moving = 0; };  // ms and degrees
+struct Ready {
+    enum Verdict { Unknown, Play, WarmUp, Later } verdict = Unknown;  // Unknown: for the first five there is no normal yet
+    int before = 0;  // checks it was compared with
+    std::vector<std::string> why;
+    std::optional<int> goodMinutes;
+};
+inline constexpr const char* kVerdictNames[]{"", "play", "warm_up", "later"};
+// today: this is not the first one of the day, and it was not good either.
+Ready readyOf(const History& all, const ReadyNow& now, int day);
+std::string readyLine(const std::string& time, const Context& c, const ReadyNow& now, const Ready& r);
+// After how many minutes of training in one day my fights usually get worse. Nothing: not known yet.
+std::optional<int> goodMinutes(const History& all);
 
 // The same mistake in here and in my real matches: progress/real.progress.
 struct RealProgress {

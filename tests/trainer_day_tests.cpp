@@ -2,6 +2,7 @@
 #include "trainer/backup.h"
 #include "trainer/content.h"
 #include "trainer/day.h"
+#include "trainer/results.h"
 #include "trainer/today.h"
 #include <cmath>
 #include <cstdio>
@@ -212,6 +213,35 @@ namespace {
         if (!weeks.empty()) check(std::fabs(weeks.begin()->second.shares.at("moving").value - .4f) < .001f && weeks.begin()->second.middles.at("height_deg").of == 10, "and its numbers, with the same names");
     }
 
+    void readyForIt() {
+        History h;
+        const auto add = [&](int k, float ms, int moving, const char* verdict) {
+            char b[400];
+            std::snprintf(b, sizeof b, "{\"v\":1,\"kind\":\"ready\",\"time\":\"2027-01-%02dT20:00:00+02:00\",\"verdict\":\"%s\",\"first_bullet_ms\":%.0f,\"height_deg\":-0.5,\"side_deg\":2.0,\"first_bullets\":20,\"first_bullets_moving\":%d}", k, verdict, double(ms), moving);
+            check(h.add(b), "a line of it");
+        };
+        const int day = dayOf(wallSeconds("2027-01-20T20:00:00+02:00"));
+        check(readyOf(h, {400, 0, 2, 20, 2}, day).verdict == Ready::Unknown, "nothing is normal yet");
+        for (int k = 1; k <= 6; k++) add(k, 400 + float(k % 3) * 5, 2, "play");
+        check(readyOf(h, {405, -.4f, 2, 20, 2}, day).verdict == Ready::Play && readyOf(h, {405, -.4f, 2, 20, 2}, day).before == 6, "as always: play");
+        check(readyOf(h, {480, -.4f, 2, 20, 2}, day).verdict == Ready::WarmUp, "slower than usual: warm up");
+        check(readyOf(h, {480, -.4f, 2, 20, 9}, day).verdict == Ready::WarmUp, "two things: warm up, the first time of the day");
+        add(20, 480, 9, "warm_up");
+        check(readyOf(h, {480, -.4f, 2, 20, 9}, day).verdict == Ready::Later, "and the second time, later");
+        check(readyOf(h, {500, -2.5f, 5, 20, 12}, day).why.size() == 3, "all that is worse");
+        check(readyLine("t", {}, {405, 0, 2, 20, 2}, readyOf(h, {405, 0, 2, 20, 2}, day)).find("\"verdict\":\"play\"") != std::string::npos, "its line");
+        // after 45 minutes I start losing, every day
+        History tired;
+        check(!goodMinutes(tired), "not known without fights");
+        for (int d = 1; d <= 6; d++)
+            for (int k = 0; k < 90; k++) {
+                char b[300];
+                std::snprintf(b, sizeof b, "{\"v\":1,\"kind\":\"fight\",\"time\":\"2027-01-%02dT%02d:%02d:00+02:00\",\"retry\":false,\"game_speed\":100,\"help\":\"play\",\"result\":\"%s\",\"moving\":false}", d, 18 + k / 60, k % 60, k < 46 || k % 4 == 0 ? "won" : "lost");
+                tired.add(b);
+            }
+        check(goodMinutes(tired) == 45, "my shots get worse after 45 minutes: " + std::to_string(goodMinutes(tired).value_or(-1)));
+    }
+
     void backups() {
         check(goesInBackup("results/2027-01.jsonl") && goesInBackup("play/settings.ini") && goesInBackup("matches/a.marks") && goesInBackup("beatmaps/a/b.txt"), "what is mine goes in it");
         for (const char* bad : {"matches/a.match", ".env", "local/mappings.usmap", "data/Ascent.map", "play/ValEngine.exe", "results/../../x.jsonl", "/results/a.jsonl", "results\\a.jsonl", "C:/results/a.jsonl", "results/a.exe"}) check(!goesInBackup(bad), std::string("and not ") + bad);
@@ -265,6 +295,7 @@ int main() {
     levels();
     plans();
     progress();
+    readyForIt();
     backups();
     pool();
     std::printf(failures ? "%d failures\n" : "All good\n", failures);

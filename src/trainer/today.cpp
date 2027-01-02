@@ -1,8 +1,10 @@
 #include "trainer/today.h"
+#include "trainer/results.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
 #include <sstream>
+
 
 namespace trainer {
 
@@ -196,6 +198,83 @@ void DayRun::next() {
     seconds_ = 0;
     rounds_ = 0;
     opened = -1;
+}
+
+// ---- ready for ranked?
+
+namespace {
+    float middleOf(std::vector<float> v) {
+        if (v.empty()) return 0;
+        std::nth_element(v.begin(), v.begin() + std::ptrdiff_t(v.size() / 2), v.end());
+        return v[v.size() / 2];
+    }
+}
+
+Ready readyOf(const History& all, const ReadyNow& now, int day) {
+    constexpr int kFirst = 5;
+    Ready r;
+    std::vector<float> bullet, height, side, moving;
+    bool badToday = false;
+    for (const History::Line& l : all.lines()) {
+        if (!all.is(l, "kind", "ready")) continue;
+        r.before++;
+        bullet.push_back(all.number(l, "first_bullet_ms", 0));
+        height.push_back(std::fabs(all.number(l, "height_deg", 0)));
+        side.push_back(all.number(l, "side_deg", 0));
+        moving.push_back(all.number(l, "first_bullets", 0) > 0 ? all.number(l, "first_bullets_moving", 0) / all.number(l, "first_bullets") : 0);
+        if (l.day() == day) badToday |= all.is(l, "verdict", "warm_up") || all.is(l, "verdict", "later");
+    }
+    r.goodMinutes = goodMinutes(all);
+    if (r.before < kFirst) return r;
+    // only the newest ones are my normal
+    for (auto* v : {&bullet, &height, &side, &moving})
+        if (v->size() > 20) v->erase(v->begin(), v->end() - 20);
+    const float mine = now.firsts ? float(now.moving) / float(now.firsts) : 0;
+    const auto percent = [](float x) { return std::to_string(int(std::lround(x * 100))) + "%"; };
+    const float b = middleOf(bullet), h = middleOf(height), s = middleOf(side), m = middleOf(moving);
+    if (now.firstBullet > b * 1.12f + 8) r.why.push_back("Your first bullet comes " + std::to_string(int(std::lround(now.firstBullet - b))) + " ms later than usual");
+    if (mine > m + .12f) r.why.push_back("You shoot while moving more than usual: " + percent(mine) + ", and usually " + percent(m));
+    if (now.side > s * 1.25f + .2f || std::fabs(now.height) > h * 1.4f + .3f) r.why.push_back("Your crosshair is farther from the head than usual");
+    r.verdict = r.why.empty() ? Ready::Play : r.why.size() == 1 ? Ready::WarmUp : badToday ? Ready::Later : Ready::WarmUp;
+    if (r.why.size() == 3) r.verdict = Ready::Later;
+    return r;
+}
+
+std::string readyLine(const std::string& time, const Context& c, const ReadyNow& n, const Ready& r) {
+    JsonLine l = lineFor("ready", time, c);
+    l.text("verdict", kVerdictNames[r.verdict]).number("checks_before", r.before).number("first_bullet_ms", double(std::lround(n.firstBullet))).number("height_deg", double(n.height), 1).number("side_deg", double(n.side), 1);
+    l.number("first_bullets", n.firsts).number("first_bullets_moving", n.moving).number("good_minutes", r.goodMinutes);
+    return l.done();
+}
+
+std::optional<int> goodMinutes(const History& all) {
+    constexpr int kEach = 15, kDays = 4;  // minutes of each piece of a day, and days that have to have one
+    struct Piece { float sum = 0; int fights = 0; };
+    std::map<int, std::vector<Piece>> days;  // the pieces of each day
+    std::map<int, std::pair<double, double>> last;  // of each day: the last fight, and the seconds trained until it
+    for (const History::Line& l : all.lines()) {
+        if (!all.is(l, "kind", "fight") || !all.counts(l) || all.is(l, "result", "broke_off")) continue;
+        const int day = l.day();
+        auto [i, fresh] = last.try_emplace(day, l.at, 0.);
+        if (!fresh) i->second.second += std::clamp(l.at - i->second.first, 0., 300.), i->second.first = l.at;
+        const size_t k = size_t(i->second.second / 60 / kEach);
+        auto& p = days[day];
+        if (p.size() <= k) p.resize(k + 1);
+        p[k].sum += (all.is(l, "result", "won") ? 1.f : 0.f) - .5f * all.number(l, "moving", 0);
+        p[k].fights++;
+    }
+    // each piece next to the first half hour of its own day
+    std::vector<std::pair<float, int>> change(24);
+    for (const auto& [day, p] : days) {
+        Piece first;
+        for (size_t k = 0; k < p.size() && k < 2; k++) first.sum += p[k].sum, first.fights += p[k].fights;
+        if (first.fights < 8) continue;
+        for (size_t k = 2; k < p.size() && k < change.size(); k++)
+            if (p[k].fights >= 4) change[k].first += p[k].sum / float(p[k].fights) - first.sum / float(first.fights), change[k].second++;
+    }
+    for (size_t k = 2; k < change.size(); k++)
+        if (change[k].second >= kDays && change[k].first / float(change[k].second) < -.1f) return int(k) * kEach;
+    return {};
 }
 
 // ---- progress

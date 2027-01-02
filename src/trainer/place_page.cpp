@@ -4,6 +4,7 @@
 #include "trainer/modes.h"
 #include "trainer/plan_drill.h"
 #include "trainer/route_drill.h"
+#include "trainer/senses.h"
 #include "trainer/walls.h"
 #include <algorithm>
 
@@ -106,7 +107,7 @@ bool App::startHold(const Order& o) {
 }
 
 // Holding an angle on this map: every place there is to hold on defense, with what I carry.
-bool App::startAngles() {
+bool App::startAngles(bool sound) {
     const auto data = mapNow(true);
     std::vector<Hold> chosen;
     if (const Holds* h = holdsOfFile(textOf(level.name)))
@@ -118,7 +119,9 @@ bool App::startAngles() {
         if (const auto feet = rest(level.world(), h.stand, 45, 100)) h.stand = *feet;
     if (!data || chosen.empty()) return notify("The places to hold on this map are not worked out yet. Try again in a moment."), false;
     const auto& who = data->places.attackers;
-    startExercise(std::make_unique<HoldDrill>(std::move(chosen), "", level.world(), waysNow(), who.empty() ? data->places.defenders : who, teamNow(), std::map<std::string, Known>{}, fixedLevel(), true));
+    auto people = who.empty() ? data->places.defenders : who;
+    if (sound) startExercise(std::make_unique<SoundDrill>(std::move(chosen), "", level.world(), waysNow(), std::move(people), teamNow(), std::map<std::string, Known>{}, fixedLevel(), HoldDrill::Sound));
+    else startExercise(std::make_unique<HoldDrill>(std::move(chosen), "", level.world(), waysNow(), std::move(people), teamNow(), std::map<std::string, Known>{}, fixedLevel(), HoldDrill::Angles));
     return true;
 }
 
@@ -130,7 +133,7 @@ bool App::startMode(const Order& o) {
     if (id == "weak" || id == "at") return startWeak(o);
     const auto data = mapNow(true);
     if (!data) return tell("This is trained on a map.");
-    if (id == "angle-trainer") {
+    if (id == "angle-trainer" || id == "think") {
         // the places of one drill as a way, and nobody in some of them
         std::vector<const DrillPlan*> all;
         for (const DrillPlan& p : data->plans)
@@ -143,7 +146,12 @@ bool App::startMode(const Order& o) {
             r.map = textOf(level.name);
             for (Angle& a : r.angles) a.chance = 55;
             if (r.angles.empty() || !settleRoute(r, level.world(), error)) continue;
-            r.title = "Angle Trainer";
+            r.title = id == "think" ? "Think while you aim" : "Angle Trainer";
+            if (id == "think") {
+                for (Angle& a : r.angles)
+                    if (a.callout.empty()) a.callout = calloutAt(a.enemy);
+                return startExercise(std::make_unique<ThinkDrill>(std::move(r), level.world(), w, fixedLevel())), true;
+            }
             startExercise(std::make_unique<RouteDrill>(std::move(r), "angle-trainer", level.world(), w, std::map<std::string, Known>{}, fixedLevel()));
             return true;
         }
@@ -156,7 +164,23 @@ bool App::startMode(const Order& o) {
         return true;
     }
     if (id == "eliminate-100") return open(Order{"aim", {id}}), true;
-    if (id == "angle-holding") return startAngles();
+    if (id == "angle-holding" || id == "sound") return startAngles(id == "sound");
+    const auto gradeOf = [&](const std::string& mode) {
+        const auto& known = roundLevelsFor("training");
+        const auto i = known.find(mode + "@" + textOf(level.name));
+        return fixedLevel().value_or(i == known.end() ? Grade::Learn : i->second.level);
+    };
+    if (id == "quick-look") {
+        if (data->places.defenders.size() < 4) return tell("This one needs the drills of this map. ADD THEM TO MINE in MY FILES brings them.");
+        startExercise(std::make_unique<LookDrill>(data, level.world(), waysNow(), gradeOf(id)));
+        return true;
+    }
+    if (id == "updraft") {
+        const std::string file = textOf(level.name) + ".spots";
+        std::error_code e;
+        if (!std::filesystem::exists(rootFolder() / L"spots" / pathOf(file), e)) return tell("First find the boxes and ledges of this map: JETT, in the TRAIN of this map, looks for them.");
+        return startSpots(Order{"spots", {file, "updraft"}});
+    }
     if (id == "one-try") {
         // only once a day
         const int today = dayOf(wallNow());
@@ -168,7 +192,9 @@ bool App::startMode(const Order& o) {
     if (!m) return tell("There is no mode called " + id + ".");
     if (data->plans.empty()) return tell("This mode needs the drills of this map. ADD THE PACK in the DRILLS of the main menu brings them.");
     if (m->jett && !isJett()) notify("This one is made for Jett. Choose her in the COLLECTION.");
-    startExercise(std::make_unique<ModeDrill>(*m, data, teamNow(), thingOf(loadout[1].empty() ? "Classic" : loadout[1]), level.world(), waysNow()));
+    PlanDrill::Team team = teamNow();
+    if (id == "weekly") team = {nullptr, 5, true, true};  // always the same people
+    startExercise(std::make_unique<ModeDrill>(*m, data, team, thingOf(loadout[1].empty() ? "Classic" : loadout[1]), level.world(), waysNow()));
     return true;
 }
 

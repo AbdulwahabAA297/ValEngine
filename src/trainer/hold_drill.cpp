@@ -4,9 +4,9 @@
 
 namespace trainer {
 
-HoldDrill::HoldDrill(std::vector<Hold> holds, std::string file, const World& world, std::shared_ptr<const Ways> ways, std::vector<Vec3> attackers, PlanDrill::Team team, std::map<std::string, Known> known, std::optional<Grade> fixed, bool angles)
-    : CrowdDrill(angles ? "training" : "hold", angles ? "angle-holding" : file + (holds.size() == 1 ? "#" + holds[0].id : ""), angles ? cardFor("angle-holding", "") : cardFor("hold", holds.size() == 1 ? holds[0].title : "Places to hold", holds.size() == 1 ? holds[0].advice : Advice{}), world, std::move(ways)), holds_(std::move(holds)),
-      attackers_(std::move(attackers)), team_(std::move(team)), known_(std::move(known)), fixed_(fixed), angles_(angles) {}
+HoldDrill::HoldDrill(std::vector<Hold> holds, std::string file, const World& world, std::shared_ptr<const Ways> ways, std::vector<Vec3> attackers, PlanDrill::Team team, std::map<std::string, Known> known, std::optional<Grade> fixed, Way way)
+    : CrowdDrill(way ? "training" : "hold", way == Sound ? "sound" : way ? "angle-holding" : file + (holds.size() == 1 ? "#" + holds[0].id : ""), way == Sound ? cardFor("sound", "") : way ? cardFor("angle-holding", "") : cardFor("hold", holds.size() == 1 ? holds[0].title : "Places to hold", holds.size() == 1 ? holds[0].advice : Advice{}), world, std::move(ways)), way_(way), holds_(std::move(holds)),
+      attackers_(std::move(attackers)), team_(std::move(team)), known_(std::move(known)), fixed_(fixed), angles_(way != Job) {}
 
 DrillPlan HoldDrill::draw(std::mt19937& rng) {
     // another one each time, and the ones that are not known yet more often
@@ -81,13 +81,13 @@ void HoldDrill::fill(Crowd& crowd) {
     std::vector<Vec3> in = h.watch;
     if (in.empty()) for (const size_t k : facts_[at_].seenFrom) if (in.size() < 5) in.push_back(attackers_[k]);
     // sometimes nobody comes: who leaves too soon gives the place away
-    nobody_ = in.empty() || rng_() % 100 < 12;
+    nobody_ = in.empty() || (way_ != Sound && rng_() % 100 < 12);
     if (nobody_) return;
-    const int many = 1 + int(rng_() % 3 == 0) + int(rng_() % 5 == 0);
-    const float when = angles_ ? between(kLeast, kMost) : between(1.5f, 9);
+    const int many = way_ == Sound ? 1 : 1 + int(rng_() % 3 == 0) + int(rng_() % 5 == 0);
+    const float when = way_ == Sound ? between(1, 4) : angles_ ? between(kLeast, kMost) : between(1.5f, 9);
     for (int k = 0; k < many; k++) {
         std::vector<double> weight;
-        for (size_t i = 0; i < in.size(); i++) weight.push_back(1. / double(i + 1));
+        for (size_t i = 0; i < in.size(); i++) weight.push_back(way_ == Sound ? 1. : 1. / double(i + 1));
         const Vec3 through = in[size_t(std::discrete_distribution<int>(weight.begin(), weight.end())(rng_))];
         const auto way = wayIn(through);
         if (!way) continue;

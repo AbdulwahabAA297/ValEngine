@@ -156,6 +156,22 @@ void App::pollAim() {
         aim.scores = aimScores(past(), key, x->choices.shootsBack, x->choices.level);
         aim.next = aimScores(past(), key, x->choices.shootsBack).level;
         aim.keysUp = false;
+        ready = {};
+        if (key == "ready") {
+            const auto& r = x->result;
+            const auto middle = [](std::vector<float> v) {
+                if (v.empty()) return 0.f;
+                std::nth_element(v.begin(), v.begin() + std::ptrdiff_t(v.size() / 2), v.end());
+                return v[v.size() / 2];
+            };
+            const ReadyNow now{middle(r.reactions), middle(r.firstHeights), middle(r.firstSides), r.firsts, r.firstsMoving};
+            ready.now = readyOf(past(), now, dayOf(wallNow()));
+            ready.is = true;
+            Context c = training.context;
+            c.mode = "ready", c.source = "ready", c.help = "test";
+            const std::string when = timeNow();
+            writeResults(when, {readyLine(when, c, now, ready.now)});
+        }
         aim.total = aim.at == 0 || aim.set.empty() ? x->points() : aim.total + x->points();
     }
     const bool go = pressed[VK_SPACE] || pressed[VK_RETURN];
@@ -204,14 +220,20 @@ void App::drawAim() {
     art.rect({middle - kWide / 2, kTop}, {kWide, kTall}, MenuKit::dark(.9f));
     art.rect({middle - kWide / 2, kTop}, {4, kTall}, x->good() >= 1 ? MenuKit::green() : MenuKit::cream(.5f));
     line(kTop + 18, 13, x->card.title + "    level " + std::to_string(x->choices.level) + (all.empty() ? "" : "    " + std::to_string(aim.at + 1) + " of " + std::to_string(all.size())), MenuKit::cream(.7f));
-    if (!hides) {
+    if (ready.is) {
+        static constexpr const char* kSays[]{"YOUR NORMAL IS NOT KNOWN YET", "PLAY", "WARM UP MORE", "COME BACK LATER"};
+        line(kTop + 46, 34, kSays[ready.now.verdict], ready.now.verdict == Ready::Play ? MenuKit::green() : ready.now.verdict == Ready::Later ? MenuKit::red() : MenuKit::cream());
+        const auto& why = ready.now.why;
+        line(kTop + 104, 12, ready.now.verdict == Ready::Unknown ? "Check " + std::to_string(ready.now.before + 1) + " of the 5 that say what is normal for you" : why.empty() ? "You shoot as you usually do. It says nothing about winning." : why[0] + (why.size() > 1 ? ". " + why[1] : ""), MenuKit::cream(.8f));
+        if (ready.now.goodMinutes) line(kTop + 168, 12, "Your shots usually get worse after " + std::to_string(*ready.now.goodMinutes) + " minutes of training in one day", MenuKit::cream(.7f));
+    } else if (!hides) {
         line(kTop + 46, 34, whole(x->points()), MenuKit::cream());
         const bool best = aim.scores.runs > 1 && x->points() >= aim.scores.best && aim.scores.last.size() > 1;
         line(kTop + 104, 12, best ? "Your best so far" : aim.scores.last.size() > 1 ? "Best " + whole(aim.scores.best) + "    average " + whole(aim.scores.mean) : "The first run of this level", best ? MenuKit::green() : MenuKit::cream(.7f));
     } else line(kTop + 60, 14, "The score is hidden", MenuKit::cream(.5f));
     line(kTop + 136, 12, text, MenuKit::cream(.85f));
     const std::string advice = x->advice();
-    line(kTop + 168, 14, advice, MenuKit::cream());
+    if (!ready.is) line(kTop + 168, 14, advice, MenuKit::cream());
     const auto& again = settings.keys.t[ActRestart];
     std::string keys = all.empty() ? "SPACE: once more" : last ? "SPACE: the whole set again" : "SPACE: next";
     if (!aim.fixed.contains(x->scenario.id) && aim.next != x->choices.level) keys += ", at level " + std::to_string(aim.next);

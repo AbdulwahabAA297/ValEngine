@@ -11,7 +11,7 @@ namespace trainer {
 class RouteDrill : public Exercise {
 public:
     // levels: of each angle; fixed: the same one for all of them
-    RouteDrill(Route route, std::string source, const World& world, std::shared_ptr<const Ways> ways, std::map<std::string, Known> known, std::optional<Grade> fixed = {});
+    RouteDrill(Route route, std::string source, const World& world, std::shared_ptr<const Ways> ways, std::map<std::string, Known> known, std::optional<Grade> fixed = {}, std::string mode = "route");
     const Route& route() const { return route_; }
     const AngleWatch& angles() const { return watch_; }
     AngleWatch& angles() { return watch_; }

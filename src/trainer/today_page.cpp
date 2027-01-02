@@ -391,6 +391,7 @@ void App::todayPage() {
     if (press == 2) opens = Order{"ready", {}};
     if (press == 3) opens = Order{"weekly", {}};
 
+    if (test.on && d.plan.items.empty() && mineNow()) makeDay();
     if (!d.plan.items.empty()) {
         kit.section(("THE PLAN: " + std::to_string(d.plan.minutes()) + " MINUTES").c_str());
         int up = -1, gone = -1, swaps = -1;

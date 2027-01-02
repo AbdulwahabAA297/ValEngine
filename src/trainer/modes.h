@@ -26,7 +26,7 @@ public:
     // sidearm: my pistol, for the pistol round
     ModeDrill(const ModeInfo& mode, std::shared_ptr<const MapData> data, Team team, int sidearm, const World& world, std::shared_ptr<const Ways> ways);
     const ModeInfo& info() const { return *info_; }
-    bool helps() const override { return Exercise::helps(); }
+    bool helps() const override { return !weekly_ && Exercise::helps(); }
     std::string step() const override;
     std::string job() const override { return job_; }
     std::optional<bool> jobDone() const override { return job_.empty() ? std::nullopt : std::optional(jobDone_); }
@@ -34,7 +34,9 @@ public:
     std::optional<int> gun() const override;
     bool knives() const override { return is("blade-storm-round"); }
     static constexpr int kRounds = 5;  // of the one try of the day
-    bool over() const override { return PlanDrill::over() && !(once_ && round_ >= kRounds); }
+    static constexpr int kWeekly = 20;  // of the weekly test: the same fights every week
+    bool over() const override { return PlanDrill::over() && !(once_ && round_ >= kRounds) && !(weekly_ && round_ >= kWeekly); }
+    bool weekly() const { return weekly_; }
     bool once() const { return once_; }
     void smokes(const std::vector<SmokeCloud>& all) override;
     void hitSomebody(int who, int region, bool killed) override;
@@ -59,7 +61,7 @@ private:
     const ModeInfo* info_;
     std::shared_ptr<const MapData> data_;
     int sidearm_;
-    const bool ladder_, once_;
+    const bool ladder_, once_, weekly_;
     int rungs_ = 0;  // kills, each one with another gun
     bool mine_ = true, rushes_ = false;
     std::string job_;

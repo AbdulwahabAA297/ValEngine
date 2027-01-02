@@ -279,7 +279,8 @@ bool App::startSpots(const Order& o) {
     if (!loadSpots(all, t.file, error)) return notify("The spots cannot be read. " + error), false;
     std::vector<Spot> chosen;
     for (const Spot& s : all.all)
-        if (s.whole() && (t.item.empty() || s.id == t.item)) chosen.push_back(s);
+        if (s.whole() && (t.item.empty() || s.id == t.item) && (o.words.size() < 2 || o.words[1] != "updraft" || s.updraft)) chosen.push_back(s);
+    if (chosen.empty() && o.words.size() > 1 && o.words[1] == "updraft") return notify("There is no ledge among the spots of this map yet. JETT, in the TRAIN of this map, looks for them."), false;
     if (chosen.empty()) return notify("This spot has no place yet."), false;
     for (Spot& s : chosen)
         if (const auto feet = rest(level.world(), *s.stand, 45, 60)) s.stand = feet;

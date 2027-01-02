@@ -1343,6 +1343,21 @@ burst 2 0.3
 until 100
 par 40
 
+# Ready for ranked? Always the same two minutes, so that every one can be compared with the ones before.
+scenario ready
+title Ready for ranked?
+move strafe
+counts kills
+heads 1
+gun Vandal
+seconds 120
+enemies 1
+near 12 12
+far 26 26
+spread 45 45
+burst 3 0.3
+par 60
+
 # The sets: what comes after what.
 
 set set

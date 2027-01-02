@@ -65,6 +65,7 @@ public:
         int tooEarly = 0, tooLate = 0, scoping = 0, baits = 0, missed = 0;  // of holding; missed: he came and was not shot
         float onMs = 0, hurt = 0, extra = 0;  // extra: points that are not kills
         std::vector<float> reactions, edges, heights, waited;  // ms, cm from the edge, cm from the height of his head, and seconds waited before each
+        std::vector<float> firstHeights, firstSides;  // degrees from his head to the crosshair at each first bullet; below 0: too low
         int flicks = 0;  // the crosshair was moved to him instead of waiting for him
     } result;
     float points() const;

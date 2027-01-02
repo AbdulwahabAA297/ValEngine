@@ -5,8 +5,8 @@
 
 namespace trainer {
 
-RouteDrill::RouteDrill(Route route, std::string source, const World& world, std::shared_ptr<const Ways> ways, std::map<std::string, Known> known, std::optional<Grade> fixed)
-    : Exercise("route", std::move(source), cardFor(route.attack ? "attack-route" : "route", route.title, route.advice), world, std::move(ways)), route_(std::move(route)),
+RouteDrill::RouteDrill(Route route, std::string source, const World& world, std::shared_ptr<const Ways> ways, std::map<std::string, Known> known, std::optional<Grade> fixed, std::string mode)
+    : Exercise(mode, std::move(source), mode == "training" ? cardFor("think", "") : cardFor(route.attack ? "attack-route" : "route", route.title, route.advice), world, std::move(ways)), route_(std::move(route)),
       known_(std::move(known)), fixed_(fixed) {
     start_ = startOf();
     plan_ = draw(rng_);

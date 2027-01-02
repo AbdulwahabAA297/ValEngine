@@ -364,6 +364,7 @@ namespace {
         check(readWholeFile(CONTENT_FILE, own), "the texts of the program");
         loadContent(own, "nowhere");
         check(content().pool.size() == 7, "seven ranked maps");
+        check(content().guides.size() == 13 && std::all_of(content().guides.begin(), content().guides.end(), [](const MapGuide& g) { return g.attack.size() >= 3 && g.defense.size() >= 2; }), "Jett on each of the 13 maps");
         Content c = content();
         std::string e;
         check(readContent(c, "content 1\npool Ascent Triad\nguide Ascent\nattack Go fast\ndefense Hold\n", e) && c.pool == std::vector<std::string>{"Ascent", "Triad"}, "and one line changes them: " + e);

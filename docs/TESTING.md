@@ -130,3 +130,11 @@ Run the `skin_text` test for synthetic local names, missing or stale translation
 With a configured installation, use `VAL_SKIN_SEARCH` to check a substring of a local name, a variant colour,
 pinyin and initials. Allow time for the first background read. Clearing the query should restore the grid and
 an empty result should hide the equip action. Switching language should preserve the equipped item.
+
+### The trainings of this version
+
+- `VAL_OPEN` is an order, as from outside: `VAL_OPEN='training Ascent duels'`, `'aim micro'`, `'session test.session'`. [TRAINER.md](TRAINER.md) has them all.
+- `VAL_BARE=1` draws the walls of a place that has no textures, such as the made-up world.
+- `VAL_ACTION=walk` walks along the route by itself.
+- `VAL_TAB=0` with `VAL_SUBTAB` opens a page of PLAY: 0 maps, 1 modes, 2 matches, 3 my files, 4 lessons, 5 aim, 6 today, 7 what I need, 8 preaim, 9 progress and 10 Jett.
+- `tools/make_world.py <folder>` makes a small map of boxes with drills, holds and a route, with nothing of the game, and `tools/look_at_match.ps1 <folder>` opens the program in it and keeps a picture of each page.

@@ -26,6 +26,11 @@ it is distributed here.
 ValEngine is a free project made by fans. It is not affiliated with Riot Games nor endorsed by it. VALORANT and everything read from it belong to
 Riot Games.
 
+## What this version adds
+
+Made to train for VALORANT, and above all with Jett: a plan for each day, what one's own matches say that one needs, preaiming every way into every site with levels, 53 aim scenarios, training modes on every map, deathmatch and a
+full match against bots that fight like people, real matches to watch and to play again, lessons, and songs from Spotify in the rhythm mode. [All of it](docs/TRAINER.md), and [how to change it](docs/CHANGE_IT.md).
+
 ## Play
 
 You need 64-bit Windows 10 or 11 and VALORANT installed.

@@ -43,10 +43,14 @@ Write the answers to these before the first line of code:
 ## 2. Write it
 
 1. **Rules:** `src/game/abilities/<agent>.{h,cpp}`, a class derived from `AbilityKit`, without video or sound, added to `val_rules` in
-   `CMakeLists.txt` and to `kitOf`. `push` only asks for forces; `step` changes things and says what happened with the name of an event.
+   `CMakeLists.txt` and to `kKits`, in `ability_kit.cpp`. `push` only asks for forces; `step` changes things and says what happened with the
+   name of an event. The kit also says the damage and the range of its shots (`AbilityShot`), which events the bots hear (`loud`), which
+   ability the kills give back (`recharge.key`), and the words under the bar of time (`timer.text`). What changes the life, the weapons or
+   the bots is there too, and the application applies it: `mends` and `extra`, `untouchable`, `unseen`, `stim`, `glares`, and `notice` for
+   why a key did nothing (see `reyna.cpp`).
    Test it in `tests/abilities_tests.cpp`: distances, heights, times, charges and every pair of abilities.
-2. **What is seen and heard:** an `AbilitySet` in `tools/extractor/Weapons/Weapon.Abilities.cs`, with the same names of events, chosen in
-   `Weapon.Abilities`. `extractor abilities <name> build/data/<Agent>.abilities` writes the file the kit names in `file()`.
+2. **What is seen and heard:** an `AbilitySet` in `tools/extractor/Weapons/Weapon.Abilities.cs`, with the same names of events, and a line
+   in `AbilitySets`. `extractor abilities <name> build/data/<Agent>.abilities` writes the file the kit names in `file()`.
    A change of its format changes the four letters at its start, here and in `AbilityView::kVersion`.
 3. **Icons:** lines `ability:<name>:<0-3>` in `tools/extractor/Hud/Hud.cs`, from `Abilities/assets/ShippingIcons`: `NormalNew` has the old
    ones. Also `kill:<Agent>:<key>` for what kills, and `prompt:<name>:<key>:<0|1>` if the mouse buttons do something with it in the hand.

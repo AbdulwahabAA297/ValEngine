@@ -203,7 +203,8 @@ private:
     void pushAbilities(Command& c, float step) const;
     void stepAbilities(const Command& c);
     void playAbilities();
-    void throwKnives(const AbilityShot& shot);
+    void applyAbilities();
+    void abilityShot(const AbilityShot& shot);
     void hudAbilities();
 
     // map_parts.cpp: doors, glass and plates
@@ -951,7 +952,7 @@ private:
     Player shown;  // the player now, between two steps: what the camera follows
     float yaw = 0, pitch = 0;
     Camera camera;
-    float life = kFullLife;
+    float life = kFullLife, mended = 0;  // mended: what came back since it was last full
     bool alive = true;  // decided once per frame, before the bots shoot
     int deaths = 0;
     double diedAt = 0;

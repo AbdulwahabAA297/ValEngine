@@ -1,10 +1,19 @@
 #include "game/abilities/ability_kit.h"
 #include "game/abilities/jett.h"
+#include "game/abilities/reyna.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
     // Projectile_Wushu_4_SmokeZone: opens, stays and closes.
     constexpr float kRadius = 335, kLasts = 2.5f, kOpens = .6f, kCloses = .5f;
+
+    // Who has abilities, by the name of the files of the game. The extractor has the same agents (AbilitySets, in Weapon.Abilities.cs).
+    template<class Kit> std::unique_ptr<AbilityKit> make() { return std::make_unique<Kit>(); }
+    constexpr struct {
+        const char* agent;
+        std::unique_ptr<AbilityKit> (*make)();
+    } kKits[]{{"Wushu", make<Jett>}, {"Vampire", make<Reyna>}};
 }
 
 float curvePiece(float t, float t0, float v0, float s0, float t1, float v1, float s1) {
@@ -28,6 +37,26 @@ float SmokeCloud::left() const { return std::max(0.f, kLasts - age); }
 bool SmokeCloud::gone() const { return age >= kLasts + kCloses; }
 
 std::unique_ptr<AbilityKit> kitOf(const std::string& agent) {
-    if (agent == "Wushu") return std::make_unique<Jett>();
+    for (const auto& k : kKits)
+        if (agent == k.agent) return k.make();
     return nullptr;
+}
+
+std::vector<std::string> agentsWithKit() {
+    std::vector<std::string> r;
+    for (const auto& k : kKits) r.push_back(k.agent);
+    return r;
+}
+
+bool glaredFrom(const Vec3& from, float yaw, float pitch, const std::vector<Vec3>& glares, const World& m) {
+    constexpr float kRad = .0174532925f, kTurn = 6.2831853f, kAcross = 52 * kRad, kUp = 36 * kRad, kSide = 30;
+    for (const Vec3& at : glares) {
+        const Vec3 d = at - from;
+        const float flat = std::hypot(d.x, d.y);
+        if (std::fabs(std::remainder(std::atan2(d.y, d.x) - yaw, kTurn)) > kAcross || std::fabs(std::atan2(d.z, flat) - pitch) > kUp) continue;
+        const Vec3 side = flat > 1 ? Vec3{-d.y / flat, d.x / flat, 0} * kSide : Vec3{}, up{0, 0, kSide};
+        for (const Vec3& p : {at, at + side, at - side, at + up, at - up})
+            if (!m.raycast(from, p).found) return true;
+    }
+    return false;
 }

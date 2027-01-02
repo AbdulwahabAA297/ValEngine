@@ -49,6 +49,7 @@ std::vector<Kept> whatIsHere(const fs::path& data) {
     one("Bodies and their movements", App::isCurrent(data / "Bot.bot", BotRenderer::kVersion), {"bot", file("Bot.bot")});
     one("Spike", App::isCurrent(data / "Spike.spike", SpikeView::kVersion), {"spike", file("Spike.spike")});
     one("Jett's abilities", App::isCurrent(data / "Jett.abilities", AbilityView::kVersion), {"abilities", "Wushu", file("Jett.abilities")});
+    one("Reyna's abilities", App::isCurrent(data / "Reyna.abilities", AbilityView::kVersion), {"abilities", "Vampire", file("Reyna.abilities")});
     one("Bullet marks", App::isCurrent(data / "Impacts.fx", "TRIA"), {"impacts", file("Impacts.fx")});
     one("Steps and surfaces", SurfaceSounds::isCurrent(data / L"surfaces"), {"surfaces", textOf(data)});
     one("Kill banners", fs::exists(data / L"banners" / L"list.txt", e), {"kill-banners", textOf(data)});

@@ -1,4 +1,5 @@
 #include "game/bots/bots.h"
+#include "game/abilities/ability_kit.h"
 #include <algorithm>
 #include <cmath>
 #include <deque>
@@ -466,6 +467,9 @@ void Bots::breakIn(Bot& b, const MapUse::Did& did, float dt) {
     if (--b.magazine <= 0) reload(b);
 }
 
+// GameObject_Vampire_4_NearsightAOE_Source: on the screen of who looks, and with its middle or one of its sides in sight.
+bool Bots::glared(const Bot& b, const World& m) const { return glaredFrom(b.j.pos + Vec3{0, 0, head(b)}, b.yaw, b.motion.pitch, glares, m); }
+
 // Where the bot looks: always ahead, the way it appeared. Only one that shoots back turns to the player, after seeing, hearing or
 // being hit by them, and it stays that way when it loses them.
 void Bots::watch(Bot& b, const Vec3& eye, float dt) {
@@ -631,7 +635,12 @@ void Bots::step(const World& m, const Player& player, const MovementSettings& mo
             }
         }
         const bool looks = (step_ + n++) % 8 == 0;
-        if (looks) b.seesPlayer = m.sees(b.j.pos + Vec3{0, 0, head(b)}, eye);
+        b.dazed = std::max(0.f, b.dazed - dt);
+        if (looks) {
+            const Vec3 from = b.j.pos + Vec3{0, 0, head(b)};
+            if (glared(b, m)) b.dazed = kDazed;
+            b.seesPlayer = !unseen && (b.dazed <= 0 || norm(eye - from) < kDazedSees) && m.sees(from, eye);
+        }
         b.ant = b.j;
         b.before = b.motion;
         const bool led = pilot && pilot->leads(which);  // trainer

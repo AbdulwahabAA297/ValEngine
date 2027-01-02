@@ -42,6 +42,8 @@
 #include "trainer/guides.h"
 #include "trainer/hold_drill.h"
 #include "trainer/full_match.h"
+#include "trainer/aim_drill.h"
+#include "trainer/content.h"
 #include "trainer/modes.h"
 #include "trainer/route_drill.h"
 #include "trainer/walls.h"
@@ -56,6 +58,7 @@
 #include <fstream>
 #include <future>
 #include <map>
+#include <set>
 #include <memory>
 #include <string>
 #include <vector>
@@ -316,6 +319,49 @@ private:
     void drawFull();
     std::vector<std::string> fullReport(const trainer::FullMatch& match);
     void fullRows(const std::string& map, std::optional<trainer::Order>& opens);
+    // trainer/aim_page.cpp
+    struct Aim {
+        std::string set, open;  // the set being played; the row that shows more
+        size_t at = 0;  // which one of the set
+        trainer::Shelf<trainer::Scenario> mine;
+        std::shared_ptr<const trainer::Strafes> strafes;
+        std::filesystem::file_time_type strafesWhen;
+        std::string strafesError;
+        std::set<std::string> back;  // the ones in which they shoot
+        std::map<std::string, int> fixed;  // levels I chose
+        std::map<std::string, std::pair<size_t, trainer::AimScores>> known;
+        bool choicesRead = false, ended = false, keysUp = false, levels = false;
+        trainer::AimScores scores;  // of the run that ended
+        int next = 1;
+        float total = 0;
+        std::optional<trainer::Scenario> draft;
+        std::filesystem::path draftFile;
+    } aim;
+    trainer::AimDrill* aimDrill() const;
+    std::shared_ptr<const trainer::Strafes> strafesNow();
+    void readAimChoices();
+    void saveAimChoices();
+    std::optional<trainer::Scenario> aimNamed(const std::string& name, std::string* file);
+    std::string aimOf(const trainer::Order& order, size_t* at = nullptr) const;
+    std::string aimPlace(const trainer::Order& order) const;
+    bool startAim(const trainer::Order& order);
+    void pollAim();
+    void drawAim();
+    void aimPage();
+    void aimRows(std::optional<trainer::Order>& opens);
+    void scenarioRows(const trainer::Scenario& s, const std::string& key, const trainer::AimScores& now);
+    void makerRows(std::optional<trainer::Order>& opens);
+    // trainer/texts.cpp
+    struct Texts {
+        double next = 0;
+        bool read = false;
+        std::string state, notice;
+        std::vector<trainer::ContentFile> files;
+        std::future<std::filesystem::path> choice;
+    } texts;
+    void pollTexts();
+    void textRows();
+    struct Given { int gun = -1, round = -1; } given;  // the gun a training gave, and in which round
     // trainer/show_eyes.cpp
     std::string agentFileOf(const std::string& name) const;
     bool askFor(const std::string& weapon, bool mine);

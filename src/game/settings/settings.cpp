@@ -71,6 +71,9 @@ template <class F> static void fields(Settings& a, F f) {
     f("speed_grows", a.speedGrows, 0.f, 1.f);
     f("keep_rounds", a.keepRounds, 0.f, 1.f);
     f("real_bots", a.realBots, 0.f, 1.f);
+    f("aim_rank", a.aimRank, 0.f, 8.f);
+    f("aim_score", a.aimScore, 0.f, 2.f);
+    f("aim_guard", a.aimGuard, 0.f, 1.f);
     f("full_who", a.fullWho, 0.f, 2.f);
     f("full_enemies", a.fullEnemies, 1.f, 5.f);
     f("full_mates", a.fullMates, 0.f, 4.f);

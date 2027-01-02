@@ -152,6 +152,7 @@ int App::run(HINSTANCE instance) {
 
 bool App::openWindow(HINSTANCE instance) {
     timeBeginPeriod(1);
+    pollTexts();  // trainer
     const bool isFirst = !program.window;
     if (isFirst) {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

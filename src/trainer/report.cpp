@@ -39,6 +39,7 @@ bool App::stopAllows(bool wants) {
         t.own = e.shot;
         t.moving = e.movement;
     }
+    if (const Exercise* x = exercise(); x && !x->mayFire()) return false;
     const bool may = hand == 2 || t.stop.allows(stopMode(), wants, tooFast());
     if (std::exchange(t.stop.changed, false)) {
         settings.stopLevel = float(t.stop.level);
@@ -81,12 +82,13 @@ void App::recordStep() {
         t.recorder.start(std::move(places));
         t.context.round++;
         t.speed = int(std::lround(settings.gameSpeed));
-        startFilm();
+        if (!x || x->tellsRound()) startFilm();
     }
     if (!t.recorder.isGoing()) return;
     std::vector<Recorder::Enemy> them;
     them.reserve(bots.list.size());
-    for (const Bot& b : bots.list) them.push_back({b.j.pos, b.j.height, b.alive && !b.ally, int(b.gun)});
+    if (!x || x->tellsRound())
+        for (const Bot& b : bots.list) them.push_back({b.j.pos, b.j.height, b.alive && !b.ally, int(b.gun)});
     t.recorder.step(level.world(), me, them, kStep);
     stepFilm();
 }
@@ -113,7 +115,7 @@ void App::noteHit(const Hit& hit, int thing, bool wall) {
     training.recorder.hit(hit.who, hit.region, hit.killed, wall);
     guides.film.hit(Film::kMe, hit.who, thing, regionOf(hit.region), hit.damage, wall);
     if (hit.killed) guides.film.died(hit.who, Film::kMe, thing, hit.region == Head, wall);
-    if (Exercise* x = anyExercise()) x->hitSomebody(hit.who, hit.region, hit.killed);
+    if (Exercise* x = anyExercise()) x->damaged(hit.who, hit.region, hit.damage), x->hitSomebody(hit.who, hit.region, hit.killed);
 }
 
 void App::noteShotAtMe(const BotShot& shot) {
@@ -179,10 +181,11 @@ void App::pollRounds() {
         if (x) lines = x->lines(now, c);
         if (!x || x->tellsFights())
             for (const Fight& f : r.fights) lines.push_back(fightLine(now, c, f));
-        lines.push_back(roundLine(now, c, r, e));
+        if (!x || x->tellsRound()) lines.push_back(roundLine(now, c, r, e));
         writeResults(now, lines);
     }
     growSpeed(e.won && r.mistake() == NoMistake);
+    if (x && !x->tellsRound()) return;
     t.reports.push_back(r);
     t.ends.push_back(e);
     endFilm(e.won, e.ended == "died" ? "elimination" : e.ended);

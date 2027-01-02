@@ -292,18 +292,19 @@ void App::addMap(const std::wstring& map, ImVec2 at, ImVec2 size) {
 void App::playPage() {
     HudArt& art = kit.art;
     int& sub = subpage[MatchPage];
-    sub = std::clamp(sub, 0, 4);  // trainer: more of them
+    sub = std::clamp(sub, 0, 5);  // trainer: more of them
     if (kit.button(tr("QUIT GAME"), {kSide, 988}, {220, 52})) kit.ask("quit");
     updateButton(false);
     const std::string version = "ValEngine " + options.version;
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, version).x, 1010}, version, MenuKit::cream(.5f));
     const std::string modified = "Modified version of ValEngine, by koalabrezo";  // trainer
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, modified).x, 1028}, modified, MenuKit::cream(.5f));
-    kit.subtabs({tr("MAPS"), tr("MODES"), "MATCHES", "MY FILES", "LESSONS"}, sub);
+    kit.subtabs({tr("MAPS"), tr("MODES"), "MATCHES", "MY FILES", "LESSONS", "AIM"}, sub);
     if (sub == 0) mapsPage();
     else if (sub == 2) matchesPage();  // trainer
     else if (sub == 3) myFilesPage();
     else if (sub == 4) lessonsPage();
+    else if (sub == 5) aimPage();
     else {
         const float n = float(modes().size()), wide = (kit.width() - 2 * kSide - kGap * (n - 1)) / n;
         float x = kSide;

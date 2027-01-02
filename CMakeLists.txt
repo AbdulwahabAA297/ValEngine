@@ -217,6 +217,8 @@ add_executable(ValEngine WIN32
   src/trainer/no_window.cpp
   src/trainer/place_page.cpp
   src/trainer/full_page.cpp
+  src/trainer/aim_page.cpp
+  src/trainer/texts.cpp
   src/trainer/read_all.cpp
   src/trainer/report.cpp
   src/trainer/shapes.cpp
@@ -237,7 +239,7 @@ add_executable(ValEngine WIN32
   src/app/test_run.cpp
   src/app/updates.cpp
   src/app/window.cpp
-  src/app/app.rc)
+  src/app/app.rc src/trainer/texts.rc)
 target_link_libraries(ValEngine PRIVATE val_game val_update val_install imgui winmm)
 
 # What the player opens, next to the folder of the game.

@@ -98,6 +98,10 @@ Show 'report' 1 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_TAB = '0';
 foreach ($m in 'duels', 'blitz', 'post-plant', 'angle-trainer') { Show "mode_$m" 0 @{ VAL_OPEN = "training Ascent $m"; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '6' } $world }
 Show 'hold' 0 @{ VAL_OPEN = 'hold Ascent.holds#h1'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '6' } $world
 $room = "$($work.FullName)\world\data\Room.map"
+foreach ($a in 'micro', 'tight-or-wide', 'op-peek', 'bouncers', 'crowd') { Show "aim_$a" 0 @{ VAL_OPEN = "aim $a"; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '7' } $room }
+Show 'aim_end' 0 @{ VAL_OPEN = 'aim micro-sprint'; VAL_BOTS = '9'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '27' } $room
+Get-ChildItem "$($work.FullName)\aim_end\results" -Filter *.jsonl -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName "$Folder\aim.jsonl" }
+Show 'aim_page' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '5'; VAL_TIME = '4' } "$($work.FullName)\data\Menu.map"
 foreach ($l in 'slice', 'wide', 'repeek', 'jett-smoke-peek') { Show "lesson_$l" 0 @{ VAL_OPEN = "lesson $l demo"; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = $(if ($l -like 'jett*') { '3.9' } else { '5' }) } $room }
 Show 'lesson_dash' 0 @{ VAL_OPEN = 'lesson jett-dash-in practice'; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = '4' } $room
 Show 'lessons' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '4'; VAL_TIME = '2' } "$($work.FullName)\data\Menu.map"

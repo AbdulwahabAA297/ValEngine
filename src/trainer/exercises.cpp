@@ -79,6 +79,7 @@ bool App::startOrder(const Order& o) {
     if (o.kind == "situation") return startSituation(o);
     if (o.kind == "hold") return startHold(o);
     if (o.kind == "training") return startMode(o);
+    if (o.kind == "aim") return startAim(o);
     return tell(t.why.empty() ? "This cannot be opened yet." : t.why);
 }
 
@@ -89,6 +90,7 @@ void App::startExercise(std::unique_ptr<Exercise> e) {
     dropCast();
     if (!e->gun()) returnGun();
     drill = std::move(e);
+    given = {};
     Exercise& x = *exercise();
     changeMatch(&x.plan());
     drillTitle = x.card.title;
@@ -159,6 +161,7 @@ Recorder::Me App::meNow() const {
     me.alive = life > 0;
     me.reloading = hand != 2 && weapon.ready() && weapon.reloading();
     me.bullets = weapon.ready() ? weapon.bullets : 0;
+    me.scope = hand != 2 && weapon.ready() && weapon.hasScope() ? weapon.aiming() : 1;
     return me;
 }
 

@@ -47,6 +47,7 @@ void App::drawGuides() {
     if (settings.showPixels > 0 && !watch && !editor && level.hasMap && !level.isBackdrop) drawPixels();
     if (guides.draft) drawDraft();
     drawFull();
+    drawAim();
     drawStep();
     if (guides.card) drawCard();
 }

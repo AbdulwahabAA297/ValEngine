@@ -1,0 +1,2 @@
+// The texts and the numbers that can be changed without building: they are in the program, and a file in the folder "content" goes over them.
+TRAINER_TEXTS RCDATA "../../assets/content/trainer.content"

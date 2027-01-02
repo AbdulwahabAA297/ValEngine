@@ -69,9 +69,12 @@ void App::stepUtility() {
 void App::pollCrowd() {
     pollPlaces();
     pollFull();
+    pollAim();
     if (Exercise* x = exercise(); x && !watch) {
-        if (const auto g = x->gun()) lendGun(*g);
-        if (x->knives() && usesAbilities() && x->holds()) abilities->ultimate.now = abilities->ultimate.most;
+        // once in each round: then I may take out another one
+        if (const auto g = x->gun(); g && (given.gun != *g || given.round != x->round())) lendGun(*g), given = {*g, x->round()};
+        if (x->wantsDash() && usesAbilities()) abilities->slots[AbilityE].charges = abilities->slots[AbilityE].most;
+        if (x->knives() && usesAbilities() && (x->holds() || (aimDrill() && !abilities->ultimate.active))) abilities->ultimate.now = abilities->ultimate.most;
     }
     CrowdDrill* c = crowd();
     if (!c) {

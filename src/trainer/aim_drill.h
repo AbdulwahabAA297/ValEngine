@@ -102,7 +102,7 @@ protected:
     void watch(float dt) override;
     float shown() const override { return 1e9f; }
 private:
-    static constexpr size_t kSlots = 24;
+    static constexpr size_t kSlots = 16;
     using S = Scenario;
     float at(const Range& r) const { return r.at(choices.level); }
     bool resting() const { return scenario.burst && burst_ >= scenario.burst && played_ - lastShot_ < scenario.rests; }

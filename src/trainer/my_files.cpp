@@ -65,6 +65,7 @@ std::filesystem::path App::rootFolder() const { return dataFolder.parent_path();
 
 // Goes on also while playing.
 void App::pollMyFiles() {
+    pollTexts();
     if (!program.readAll) program.readAll = std::make_unique<ReadAll>(dataFolder);
     if (!program.fullCopy) program.fullCopy = std::make_shared<FullCopy>();
     if (time < filesPolled) return;
@@ -122,6 +123,7 @@ void App::myFilesPage() {
                 std::thread([c = program.fullCopy, from = rootFolder(), chosen, name = "ValEngine copy " + today()] { c->run(from, chosen, name); }).detach();
     }
 
+    textRows();
     kit.section("DRILLS THAT COME WITH THE PROGRAM");
     const auto pack = options.exe.parent_path() / L"packs" / L"drills";
     std::error_code e;
@@ -192,7 +194,7 @@ bool App::follow(const Order& order) {
     }
     if (editor) editor->save();
     // in the place that is open, with no loading
-    const std::string needs = order.kind == "lesson" ? "Room" : t.map;
+    const std::string needs = order.kind == "lesson" ? "Room" : order.kind == "aim" ? aimPlace(order) : t.map;
     if (order.kind != "match" && !level.isMenu && !watch && needs == textOf(level.name)) return startOrder(order);
     const auto number = [&](size_t i, double missing) { return i < t.more.size() ? std::atof(t.more[i].c_str()) : missing; };
     go(needs.empty() ? L"Menu" : std::wstring(pathOf(needs).wstring()));

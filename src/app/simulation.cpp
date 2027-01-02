@@ -339,7 +339,8 @@ void App::updateWeapons() {
         knife.update(dt, buttons, state(knife.speed()), camera.eye, yaw, pitch, world, sound);
     }
     weapon.infiniteReserve = mode->endlessReserve(settings);
-    if (mode->endlessMagazine(settings) && weapon.ready()) weapon.bullets = weapon.num().magazine;
+    if ((mode->endlessMagazine(settings) || (exercise() && exercise()->endlessMagazine())) && weapon.ready())  // exercise: trainer
+        weapon.bullets = weapon.num().magazine;
     if (hand != 2 && free)
         weapon.update(dt, buttons, state(weapon.ready() ? weapon.num().speed : settings.mov.weaponFactor), camera.eye, yaw, pitch,
             world, sound);

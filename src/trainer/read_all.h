@@ -46,6 +46,9 @@ private:
 // Copies the drills that come with the program to the ones of the person. None is ever replaced. How many were added, and how many were there already.
 std::pair<int, int> addDrillPack(const std::filesystem::path& pack, const std::filesystem::path& drills);
 
+// A file, for which rank or map, how many of what it needs are in it, and how many there should be.
+struct Need { std::string what, of; int has = 0, wants = 0; };
+
 // shared/trainer.txt: what the other program has to know of this one.
 struct Told {
     std::string version;

@@ -1,0 +1,144 @@
+// The drills in which several people fight (crowd_drill.h), for the program: their bodies and names, who kills whom, the abilities in the world, the gun one is
+// given, and the fights of a match to play again.
+#include "app/app.h"
+#include "trainer/plan_drill.h"
+#include "trainer/situation.h"
+#include <algorithm>
+
+using namespace trainer;
+
+CrowdDrill* App::crowd() const { return watch || editor ? nullptr : dynamic_cast<CrowdDrill*>(drill.get()); }
+
+// habits/enemies.habits, read once and again when it changes. Null: there is none, or it is wrong.
+std::shared_ptr<const Habits> App::habitsNow() {
+    const auto file = rootFolder() / L"habits" / L"enemies.habits";
+    std::error_code e;
+    const auto when = std::filesystem::last_write_time(file, e);
+    if (e) return habits.now = nullptr;
+    if (when == habits.when) return habits.now;
+    habits.when = when;
+    habits.now = nullptr;
+    std::string text;
+    auto h = std::make_shared<Habits>();
+    if (!readWholeFile(file, text)) habits.error = "it could not be opened";
+    else if (readHabits(*h, text, habits.error)) habits.now = h;
+    return habits.now;
+}
+
+// The same drill with enemies who play like real people of that rank. Null: there is no file of habits with enough of them, and the bots stay as they always were.
+std::unique_ptr<Drill> App::realDrill(const DrillPlan& plan, const std::filesystem::path& file) {
+    const int rank = int(settings.botsRank);
+    const auto people = settings.realBots > 0 ? habitsNow() : nullptr;
+    if (!people || !people->enough(rank)) return nullptr;
+    return std::make_unique<PlanDrill>(plan, PlanDrill::Team{people, rank, settings.botsArmor > 0, settings.botsShoot > 0}, "drill", textOf(file.filename()), Card{}, level.world(), waysNow());
+}
+
+// ---- the gun of a training, which is not one of the two I carry
+
+void App::lendGun(int thing) {
+    if (!isGun(thing) || !hasWeapons) return;
+    const std::string name = thingName(thing);
+    if (!lent) lent = Lent{wantedWeapon, loadout, hand};
+    if (wantedWeapon == name && hand != 2) return;
+    if (!isCurrent(weaponFile(name))) return notify("The " + name + " was never read from your VALORANT. READ EVERYTHING in the main menu reads it.");
+    use(name, std::string(skinInUse[name]), true);
+}
+
+void App::returnGun() {
+    if (!lent) return;
+    const Lent was = *lent;
+    lent.reset();
+    loadout = was.loadout;
+    use(was.wanted, std::string(skinInUse[was.wanted]), true);
+    hand = was.hand;
+}
+
+// ---- once per step
+
+// The smokes of the training hide as the ones of Jett.
+void App::stepUtility() {
+    const CrowdDrill* c = crowd();
+    if (!c) return;
+    if (!usesAbilities()) level.veils().clear();
+    for (const World::Veil& v : c->veils()) level.veils().push_back(v);
+}
+
+// ---- once per frame
+
+void App::pollCrowd() {
+    if (Exercise* x = exercise(); x && !watch) {
+        if (const auto g = x->gun()) lendGun(*g);
+    }
+    CrowdDrill* c = crowd();
+    if (!c) {
+        bots.fells.clear();
+        return;
+    }
+    for (const Bots::Fell& f : std::exchange(bots.fells, {})) {
+        GameHud::Kill k{crowdFighter(f.by), crowdFighter(f.who), thingName(f.gun), f.head, f.wall};
+        gameHud.killed(k, time);
+        if (records() && guides.film.isGoing()) guides.film.died(f.who, f.by, f.gun, f.head, f.wall);
+    }
+    if (life > 0) return;
+    if (const auto back = c->comesBack()) {
+        // another life in the same round
+        life = c->startLife();
+        level.start.pos = back->feet + Vec3{0, 0, 1};
+        level.startYaw = back->yaw;
+        player = previousPlayer = shown = level.start;
+        yaw = back->yaw;
+        pitch = 0;
+        bots.rise();
+        refillAbilities();
+        if (weapon.ready()) weapon.reset();
+    }
+}
+
+GameHud::Fighter App::crowdFighter(int which) const {
+    const CrowdDrill* c = crowd();
+    if (!c || which < 0 || size_t(which) >= c->crowd()->size()) return {"", ""};
+    const auto& m = c->crowd()->member(size_t(which));
+    const AgentBody* a = botRenderer.agents.at(m.agent);
+    GameHud::Fighter f{m.name.empty() ? (a ? nameOf(a->file) : tr("Bot")) : m.name, a ? a->file : ""};
+    f.ally = m.team == 0;
+    return f;
+}
+
+// The bodies of a match, each one in its place.
+void App::castFor(const std::vector<std::string>& names) {
+    std::vector<std::string> files;
+    for (const std::string& n : names) files.push_back(agentFileOf(n));
+    if (std::any_of(files.begin(), files.end(), [](const std::string& f) { return !f.empty(); })) botRenderer.agents.cast(files), castByDrill = true;
+}
+
+void App::dropCast() {
+    if (std::exchange(castByDrill, false)) botRenderer.agents.cast({});
+}
+
+// ---- the fights of a match
+
+bool App::startSituation(const Order& o) {
+    const auto tell = [&](const std::string& why) {
+        notify(why);
+        return false;
+    };
+    const Target t = targetOf(o, rootFolder());
+    auto match = std::make_shared<Match>();
+    std::string error;
+    if (!loadMatch(*match, t.file, error)) return tell("This match could not be opened. " + error);
+    Marks marks;
+    if (std::string text; readWholeFile(std::filesystem::path(t.file).replace_extension(L".marks"), text) && readMarks(marks, text, error)) addMarks(*match, marks);
+    for (size_t r = 0; r < match->rounds.size(); r++)
+        for (const Situation& q : match->rounds[r].situations) {
+            if (q.id != t.item) continue;
+            const auto people = habitsNow();
+            const std::string source = textOf(t.file.filename()) + "#" + q.id;
+            auto x = std::make_unique<SituationDrill>(match, int(r), q, source, level.world(), waysNow(), people, int(settings.botsRank));
+            std::vector<std::string> names;
+            for (const auto& f : match->fighters) names.push_back(f.agent);
+            startExercise(std::move(x));
+            castFor(names);
+            return true;
+        }
+    return tell("There is no fight called " + t.item + " in this match.");
+}

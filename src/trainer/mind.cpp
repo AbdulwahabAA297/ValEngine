@@ -21,7 +21,19 @@ void Mind::forget() {
     hurtAt_ = foughtAt_ = looked_ = -1e9;
     comes_.reset();
     comesOf_ = -1;
-    aimed_ = false;
+    aimed_ = out_ = went_ = false;
+    waits_ = -1;
+}
+
+// As often as this person does it, and not at once: then it goes for who did it.
+void Mind::avenge(int who, const Vec3& at, double when) {
+    told(who, at, 120, when);
+    if (target_ >= 0 || goal.stays || person_.trades.empty()) return;
+    const Person::Trade& t = pick(person_.trades);
+    if (!t.done) return;
+    after_ = Person::Next{Person::Pushes, std::clamp(t.wait * .35f, .1f, 1.2f)};
+    wait_ = after_->wait;
+    lost_ = who;
 }
 
 void Mind::told(int who, const Vec3& at, float off, double when) {
@@ -317,15 +329,40 @@ void Mind::wander(const Scene& s, int me, const Bot& b, float dt, Does& d) {
         }
     }
 
+    // behind its cover, and out of it every so often: never because somebody it does not know about is in sight of it
+    if (goal.opens && !after_ && !run_) {
+        if (waits_ < 0) waits_ = goal.hides * roll(.6f, 1.5f);
+        const bool near_ = known >= 0 && s.now - contacts_[size_t(known)].known < 2.5 && flatDistance(contacts_[size_t(known)].at, own.feet) < 1900;
+        waits_ -= dt * (near_ && !out_ ? 2.6f : 1.f);
+        if (waits_ <= 0) {
+            out_ = !out_;
+            waits_ = (out_ ? goal.shows : goal.hides) * roll(.6f, 1.5f);
+            const Vec3 to = out_ ? *goal.opens : goal.at;
+            SpikeRun run;
+            if (run.begin({to}, goal.yaw)) run_ = std::move(run);
+        }
+    }
+
     // on its way
     if (run_) {
         if (run_->there() || run_->stuck()) {
             run_.reset();
-            holds_ = person_.holds.empty() ? 1.5f : pick(person_.holds);
+            holds_ = goal.opens ? 1e9f : person_.holds.empty() ? 1.5f : pick(person_.holds);
         } else {
             d.moves = run_->move(b, dt);
             d.moves.walk = goal.walks && known < 0;
         }
+    } else if (goal.opens) {
+        d.moves.crouch = goal.crouched && !out_;
+    } else if (!after_ && goal.starts > 0) {
+        goal.starts -= dt;
+    } else if (!after_ && !went_ && !goal.path.empty()) {
+        went_ = true;
+        SpikeRun run;
+        if (run.begin(goal.path, goal.yaw)) run_ = std::move(run);
+    } else if (!after_ && goal.kind == Goal::Spike && flatDistance(own.feet, goal.at) < 95 && std::fabs(own.feet.z - goal.at.z) < 120) {
+        d.uses = true;
+        d.moves.crouch = true;
     } else if (!after_ && !goal.stays) {
         holds_ -= dt;
         const float home = flatDistance(own.feet, goal.at);

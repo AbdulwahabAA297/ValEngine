@@ -3,6 +3,7 @@
 #include "game/rhythm/beatmap.h"
 #include "trainer/match_check.h"
 #include "trainer/order.h"
+#include "trainer/sight.h"
 #include <fstream>
 
 namespace trainer {
@@ -42,6 +43,20 @@ int checkWithoutWindow(const std::filesystem::path& root, const std::string& nam
     if (!f) return NotOpened;
     std::filesystem::rename(fresh, file, e);
     return good && !e ? Opened : NotOpened;
+}
+
+int sightWithoutWindow(const std::filesystem::path& root, const std::string& name) {
+    const Target t = targetOf({"match", {name}}, root);
+    if (t.ended != Opened) return t.ended;
+    std::string error;
+    Match match;
+    if (!loadMatch(match, t.file, error)) return NotOpened;
+    Level level;
+    buildLevel(level, (root / L"data" / (pathOf(t.map).wstring() + L".map")).wstring());
+    if (!loadLevelFile(level, error)) return NotOpened;
+    const std::atomic<bool> stop{false};
+    const auto all = sightsOf(match, level.map.collision, stop);
+    return saveText(std::filesystem::path(t.file).replace_extension(L".sight"), sightText(match, all)) ? Opened : NotOpened;
 }
 
 }

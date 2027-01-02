@@ -30,7 +30,9 @@ public:
     // I died and the round goes on: where I come back, when it is time.
     struct Back { Vec3 feet; float yaw = 0; };
     virtual std::optional<Back> comesBack() { return {}; }
+    virtual bool usesHabits() const { return false; }  // they are real people, from the file of habits
     virtual float startLife() const { return 150; }
+    Spike* spike() override { return spike_ ? &*spike_ : nullptr; }
 protected:
     virtual void fill(Crowd& crowd) = 0;  // who is there, for the round that begins
     virtual void killed(int /*who*/, bool /*byMe*/) {}

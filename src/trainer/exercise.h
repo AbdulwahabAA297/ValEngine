@@ -46,6 +46,8 @@ public:
     virtual std::optional<bool> jobDone() const { return {}; }
     virtual bool tellsFights() const { return true; }
     virtual Puppet* shownBy() { return nullptr; }  // who plays instead, while it is being shown
+    virtual bool isDrill() const { return false; }  // one of the drills of always, with other bots: it shows and says what they do
+    virtual std::optional<int> gun() const { return {}; }  // the one it gives, as in BotGun; nothing: the ones I carry
     virtual std::string summary() const { return {}; }  // the first line between two rounds, in place of the usual one
 
     // what the program tells it

@@ -189,7 +189,7 @@ void App::hudTop() {
         top.theirs.score = deaths;
         if (botsActive())
             for (const Bot& b : bots.list)
-                if (const AgentBody* a = b.alive ? botRenderer.agents.at(b.agent) : nullptr) top.theirs.alive.push_back(a->file);
+                if (const AgentBody* a = b.alive ? botRenderer.agents.at(b.agent) : nullptr) (b.ally ? top.mine : top.theirs).alive.push_back(a->file);  // ally: trainer
     }
     if (drill) {
         if (const auto score = drill->score()) std::tie(top.mine.score, top.theirs.score) = *score;

@@ -677,17 +677,20 @@ void App::markFight() {
 void App::fightsPage() {
     Stage& s = *watch;
     Viewer& v = *s.viewer;
-    kit.note("Fights marked by Sightline, and the ones you mark with M while watching.");
+    kit.note("Fights marked by Sightline, and the ones you mark with M while watching. PLAY puts you in the middle of one: everybody does what they really did until you change it.");
     bool any = false;
     for (size_t k = 0; k < v.match.rounds.size(); k++)
         for (const Situation& q : situationsOf(int(k))) {
             any = true;
             ImGui::PushID((q.id + std::to_string(k)).c_str());
-            std::vector<const char*> does{"WATCH"};
+            std::vector<const char*> does{"PLAY", "WATCH"};
             if (q.mine) does.push_back("DELETE");
             const int press = kit.actions(q.title.empty() ? q.id : q.title, "round " + std::to_string(k + 1) + ", as " + v.match.fighters[size_t(q.who)].label + (q.mine ? ", mine" : ""), does);
             ImGui::PopID();
             if (press == 0) {
+                kit.endList();
+                return open({"situation", {textOf(options.match.filename()) + "#" + q.id}});
+            } else if (press == 1) {
                 v.moment.reset();
                 s.asking = -1;
                 v.open(int(k));
@@ -695,7 +698,7 @@ void App::fightsPage() {
                 v.look(q.who);
                 v.paused = false;
                 ui.menuOpen = false;
-            } else if (press == 1) {
+            } else if (press == 2) {
                 std::erase_if(s.marks.all, [&](const Marks::One& o) { return o.what.id == q.id; });
                 saveText(std::filesystem::path(options.match).replace_extension(L".marks"), marksText(s.marks));
                 return kit.endList();

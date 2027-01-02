@@ -9,6 +9,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
             MB_ICONINFORMATION);
         return 0;
     }
+    if (!options.sight.empty()) return trainer::sightWithoutWindow(options.exe.parent_path().parent_path(), options.sight);  // trainer
     if (!options.check.empty()) return trainer::checkWithoutWindow(options.exe.parent_path().parent_path(), options.check, options.version);  // trainer
     Program program;
     while (true) {

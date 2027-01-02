@@ -177,6 +177,8 @@ BotPilot::Led Crowd::lead(size_t which, Bots& bots, const Player& player, float 
     b.motion.pitch = d.pitch;
     b.zoomed = d.scopes && isSniper(b.gun);
     b.crouched = d.moves.crouch;
+    b.defuses = d.uses && uses && uses(which);
+    if (b.defuses) b.yaw = b.gaze = std::atan2(m.mind->goal.at.y - b.j.pos.y, m.mind->goal.at.x - b.j.pos.x);
     b.seesPlayer = m.mind->contacts().empty() ? false : m.mind->contacts()[0].seen;
     b.aware = m.mind->busy();
     if (d.reloads && b.wait <= 0 && b.magazine < gun.magazine) bots.reload(b);
@@ -189,6 +191,13 @@ BotPilot::Led Crowd::lead(size_t which, Bots& bots, const Player& player, float 
     Command c = d.moves;
     c.yaw = b.yaw;
     return {c, {}};
+}
+
+// Who was near tells itself from where it came, and goes for it when that is how this person is.
+void Crowd::fell(size_t which, int by) {
+    const Vec3 at = scene_.actors[which + 1].feet, from = scene_.actors[size_t(by)].feet;
+    for (size_t k = 0; k < members_.size(); k++)
+        if (k != which && members_[k].alive && members_[k].who.team == members_[which].who.team && !members_[k].scripted && flatDistance(scene_.actors[k + 1].feet, at) < 2000) members_[k].mind->avenge(by, from, scene_.now);
 }
 
 void Crowd::shows(size_t which, Bots& bots, const Vec3& from, const Vec3& dir) {
@@ -303,6 +312,7 @@ std::optional<Crowd::Shot> Crowd::fire(size_t which, Bots& bots, const Player& p
             s.killed = h.killed;
             members_[size_t(who) - 1].mind->hurtBy(int(which) + 1, b.j.pos, scene_.now);
             if (members_[size_t(who) - 1].scripted) wake(size_t(who) - 1);
+            if (h.killed) fell(size_t(who) - 1, int(which) + 1);
             if (h.killed) bots.fells.push_back({who - 1, int(which), int(b.gun), h.region == Head, through});
         }
         hits.push_back(s);

@@ -18,7 +18,7 @@ void App::changeMatch(const DrillPlan* plan) {
     stopRoundSounds();
     if (!drillHome) drillHome = {level.start, level.startYaw};
     if (plan) {
-        level.drill = exercise() ? exercise()->place() : plan->defense ? DefenseDrill::place(*plan) : AttackDrill::place(*plan);  // exercise: trainer
+        level.drill = anyExercise() ? anyExercise()->place() : plan->defense ? DefenseDrill::place(*plan) : AttackDrill::place(*plan);  // exercise: trainer
         level.start = {};
         level.start.pos = plan->start + Vec3{0, 0, 1};
         level.startYaw = plan->yaw;
@@ -48,6 +48,7 @@ void App::playDrill(const std::filesystem::path& file) {
     editor.reset();
     if (plan.defense) drill = std::make_unique<DefenseDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
     else drill = std::make_unique<AttackDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
+    if (auto real = realDrill(plan, file)) drill = std::move(real);  // trainer
     changeMatch(&plan);
     freshVisit();  // trainer
     chatDrill();
@@ -122,6 +123,7 @@ const DrillPlan* App::importDrill() {
 }
 
 void App::leaveDrill() {
+    returnGun(), dropCast();  // trainer
     bots.pilot = nullptr;
     editor.reset();
     drill.reset();

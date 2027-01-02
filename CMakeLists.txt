@@ -65,11 +65,13 @@ add_library(val_rules STATIC
   src/trainer/places.cpp
   src/trainer/spot_drill.cpp
   src/trainer/spot_finder.cpp
+  src/trainer/sight.cpp
   src/trainer/spots.cpp
   src/trainer/belongings.cpp
   src/trainer/cards.cpp
   src/trainer/crowd.cpp
   src/trainer/crowd_drill.cpp
+  src/trainer/plan_drill.cpp
   src/trainer/situation.cpp
   src/trainer/habits.cpp
   src/trainer/mind.cpp
@@ -196,6 +198,7 @@ add_executable(ValEngine WIN32
   src/app/ropes.cpp
   src/app/map_reads.cpp
   src/app/spike_play.cpp
+  src/trainer/crowds.cpp
   src/trainer/exercises.cpp
   src/trainer/jett_page.cpp
   src/trainer/show_guides.cpp
@@ -234,7 +237,7 @@ target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides trainer_jett)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides trainer_jett trainer_crowd)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")

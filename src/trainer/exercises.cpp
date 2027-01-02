@@ -13,7 +13,11 @@ namespace {
     constexpr size_t kFilms = 12;
 }
 
-Exercise* App::exercise() const { return dynamic_cast<Exercise*>(drill.get()); }
+Exercise* App::anyExercise() const { return dynamic_cast<Exercise*>(drill.get()); }
+trainer::Exercise* App::exercise() const {
+    Exercise* x = anyExercise();
+    return x && !x->isDrill() ? x : nullptr;
+}
 
 const History& App::past() {
     if (!program.history.valid())
@@ -70,6 +74,7 @@ bool App::startOrder(const Order& o) {
         return true;
     }
     if (o.kind == "spots") return startSpots(o);
+    if (o.kind == "situation") return startSituation(o);
     return tell(t.why.empty() ? "This cannot be opened yet." : t.why);
 }
 
@@ -77,6 +82,8 @@ void App::startExercise(std::unique_ptr<Exercise> e) {
     editor.reset();
     drillFile.clear();
     closeFilm();
+    dropCast();
+    if (!e->gun()) returnGun();
     drill = std::move(e);
     Exercise& x = *exercise();
     changeMatch(&x.plan());
@@ -96,6 +103,7 @@ void App::standAtStart() {
     level.start = {};
     level.start.pos = x->plan().start + Vec3{0, 0, 1};
     level.startYaw = x->plan().yaw;
+    if (crowd()) life = crowd()->startLife();
     player = previousPlayer = shown = level.start;
     yaw = level.startYaw;
     pitch = 0;
@@ -245,6 +253,7 @@ void App::stepFilm() {
         q.life = std::min(100.f, b.life);
         q.armour = std::max(0.f, b.life - 100);
         q.slot = b.agent;
+        q.ally = b.ally;
         if (b.alive)
             if (const AgentBody* a = botRenderer.agents.at(b.agent)) q.agent = a->file;
         them.push_back(std::move(q));

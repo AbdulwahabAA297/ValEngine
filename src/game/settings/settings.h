@@ -48,7 +48,7 @@ struct Settings {
     // trainer: see StopTrainer::Mode, and the level Automatic is at; the graph of the error: 0 hidden, 1 text, 2 graph, 3 both
     float stopTrainer = 0, stopLevel = 1, errorGraph = 0, roundSummary = 1;
     // trainer: the help: 0 learn, 1 play, 2 test; each guide, and whether they show outside the trainings; the level: 0 by itself, or 1 to 3; the speed of everything, in %
-    float help = 0, guideLine = 1, guideMarker = 1, guideDegrees = 1, guidesEverywhere = 0, trainLevel = 0, showCards = 1, showPixels = 1, gameSpeed = 100, speedGrows = 1, keepRounds = 1;
+    float help = 0, guideLine = 1, guideMarker = 1, guideDegrees = 1, guidesEverywhere = 0, trainLevel = 0, showCards = 1, showPixels = 1, gameSpeed = 100, speedGrows = 1, keepRounds = 1, realBots = 1;
     float dashGuide = 0, smokeGuide = 0;  // trainer: where the dash lands and where the smoke goes, also outside the spots
     // only for the tests: bots that appear around the player on an open map; see BotsMode
     float botsEnabled = 0, botsCount = 3, botsMode = 0;

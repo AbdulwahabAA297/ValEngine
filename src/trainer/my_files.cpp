@@ -159,11 +159,26 @@ void App::tellTrainer() {
     }
     for (const auto& [map, title] : gameMaps())
         if (std::filesystem::exists(dataFolder / (map + L".map"), e)) t.maps.push_back(textOf(map));
+    for (const auto& [gun, stats] : statsOf)
+        if (isGun(thingOf(gun)) && gun != "Ability") t.limits.push_back({gun, int(accurateSpeed(stats))});
+    for (const Need& n : needs())
+        if (n.has < n.wants) t.needs.push_back(n.what + (n.of.empty() ? "" : " " + n.of) + " " + std::to_string(n.has) + " " + std::to_string(n.wants));
     std::filesystem::create_directories(folder, e);
     std::ofstream f(fresh, std::ios::binary);
     f << tellOf(t);
     f.close();
     if (f) std::filesystem::rename(fresh, file, e);
+}
+
+// What the program still waits for from the other one: of which rank or map, how many there are and how many it needs.
+std::vector<Need> App::needs() {
+    std::vector<Need> r;
+    const auto people = habitsNow();
+    for (size_t k = 0; k < kRanks.size(); k++) {
+        const int fights = people ? people->ranks[k].fights : 0;
+        if (fights > 0 || int(k) == int(settings.botsRank) || std::string(kRanks[k].name) == "Immortal") r.push_back({"habits", kRanks[k].name, fights, Habits::kFights});
+    }
+    return r;
 }
 
 // ---- what was asked for from outside
@@ -178,11 +193,11 @@ bool App::follow(const Order& order) {
     if (editor) editor->save();
     // in the place that is open, with no loading
     const std::string needs = order.kind == "lesson" ? "Room" : t.map;
-    if (order.kind != "match" && order.kind != "situation" && !level.isMenu && !watch && needs == textOf(level.name)) return startOrder(order);
+    if (order.kind != "match" && !level.isMenu && !watch && needs == textOf(level.name)) return startOrder(order);
     const auto number = [&](size_t i, double missing) { return i < t.more.size() ? std::atof(t.more[i].c_str()) : missing; };
     go(needs.empty() ? L"Menu" : std::wstring(pathOf(needs).wstring()));
     if (order.kind == "drill") program.next->drill = t.file;
-    else if (order.kind == "match" || order.kind == "situation") {
+    else if (order.kind == "match") {
         program.next->match = t.file;
         program.next->matchAt = {number(0, 0), number(1, -1)};
         program.next->item = t.item;

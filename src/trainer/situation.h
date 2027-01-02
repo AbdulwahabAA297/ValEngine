@@ -16,10 +16,12 @@ public:
     std::vector<World::Veil> veils() const override;
     std::string summary() const override;
     std::string step() const override { return {}; }
+    bool usesHabits() const override { return habits_ && habits_->enough(rank_); }
     bool attacks() const override { return attacks_; }
     std::optional<float> clock() const override;
     float startLife() const override { return life_; }
     int thing() const { return thing_; }  // what I had in the hands
+    std::optional<int> gun() const override { return thing_; }
     const Match& match() const { return *match_; }
     double ms() const { return start_ + double(std::max(0.f, played_)) * 1000; }
     bool follows(int which) const { return crowd_ && crowd_->scripted(size_t(which)); }

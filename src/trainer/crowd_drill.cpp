@@ -21,6 +21,12 @@ void CrowdDrill::began() {
     there_ = true;
     stepped_ = false;
     crowd_ = std::make_unique<Crowd>(*world_, ways_, unsigned(rng_()));
+    crowd_->uses = [this](size_t which) {
+        // the ones it belongs to defuse it: mine the enemies, theirs my teammates
+        if (!spike_ || spike_->state() != Spike::Planted || (crowd_->member(which).team == 0) == spike_->ours()) return false;
+        spike_->hold(int(which));
+        return true;
+    };
     fill(*crowd_);
 }
 
@@ -36,6 +42,11 @@ void CrowdDrill::playerDied() {
 void CrowdDrill::tick(float dt) {
     stepped_ = false;
     Exercise::tick(dt);
+    if (wait_ > 0 || !spike_) return;
+    const int holder = spike_->holder();
+    spike_->step(dt);
+    // who begins to defuse is heard
+    if (spike_->holder() != holder && spike_->holder() != Spike::kNobody) crowd_->noise(Noise::Spike, spike_->pos(), spike_->holder() + 1, 2600);
 }
 
 BotPilot::Led CrowdDrill::lead(size_t which, Bots& bots, const World&, const Player& player, float dt) {
@@ -54,7 +65,8 @@ BotPilot::Led CrowdDrill::lead(size_t which, Bots& bots, const World&, const Pla
 
 void CrowdDrill::died(size_t which) {
     if (!crowd_) return;
-    const bool byMe = !crowd_->firing();
+    const bool byMe = !crowd_->firing() && !(spike_ && spike_->state() == Spike::Exploded);
+    if (byMe) crowd_->fell(which, 0);
     crowd_->died(which);
     if (byMe && crowd_->member(which).team != 0) kills_++;
     killed(int(which), byMe);

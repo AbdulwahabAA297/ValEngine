@@ -135,6 +135,7 @@ Options readOptions() {
         for (int k = 4; argc >= 5 && std::wstring(argv[3]) == L"--open" && k < argc; k++) o.order.push_back(textFrom(argv[k]));
     }
     if (argc == 3 && std::wstring(argv[1]) == L"--check") o.check = textFrom(argv[2]);  // trainer
+    if (argc == 3 && std::wstring(argv[1]) == L"--sight") o.sight = textFrom(argv[2]);  // trainer
     if (argc == 3 && std::wstring(argv[1]) == L"--sight") o.sight = textFrom(argv[2]);
     o.preview = (argc == 2 && std::wstring(argv[1]) == L"--preview") || (t.on && o.map == L"--preview");
     if (o.preview) o.map.clear();  // use the same built-in room as a test without a map

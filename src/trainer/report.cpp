@@ -66,7 +66,7 @@ void App::recordStep() {
     me.accurate = t.accurate;
     me.fov = camera.fovH;
     Exercise* x = exercise();
-    if (x) x->see(me);
+    if (anyExercise()) anyExercise()->see(me);
     if (t.starts) {
         t.starts = false;
         std::vector<Vec3> places;
@@ -86,7 +86,7 @@ void App::recordStep() {
     if (!t.recorder.isGoing()) return;
     std::vector<Recorder::Enemy> them;
     them.reserve(bots.list.size());
-    for (const Bot& b : bots.list) them.push_back({b.j.pos, b.j.height, b.alive, int(b.gun)});
+    for (const Bot& b : bots.list) them.push_back({b.j.pos, b.j.height, b.alive && !b.ally, int(b.gun)});
     t.recorder.step(level.world(), me, them, kStep);
     stepFilm();
 }
@@ -113,7 +113,7 @@ void App::noteHit(const Hit& hit, int thing, bool wall) {
     training.recorder.hit(hit.who, hit.region, hit.killed, wall);
     guides.film.hit(Film::kMe, hit.who, thing, regionOf(hit.region), hit.damage, wall);
     if (hit.killed) guides.film.died(hit.who, Film::kMe, thing, hit.region == Head, wall);
-    if (Exercise* x = exercise()) x->hitSomebody(hit.who, hit.region, hit.killed);
+    if (Exercise* x = anyExercise()) x->hitSomebody(hit.who, hit.region, hit.killed);
 }
 
 void App::noteShotAtMe(const BotShot& shot) {
@@ -133,6 +133,7 @@ void App::noteHurt(const BotShot& shot) {
 void App::pollRounds() {
     Training& t = training;
     pollGhost();
+    pollCrowd();
     while (!t.graph.empty() && time - t.graph.front().at > kGraphSeconds) t.graph.pop_front();
     while (!t.marks.empty() && time - t.marks.front().at > 4) t.marks.pop_front();
     if (!records() || t.ended) return;
@@ -151,6 +152,7 @@ void App::pollRounds() {
         e.jobDone = x->jobDone();
     }
     if (const auto* attack = dynamic_cast<const AttackDrill*>(drill.get())) e.bots = int(attack->drawn().size());
+    else if (crowd()) e.bots = int(crowd()->crowd() ? std::count_if(bots.list.begin(), bots.list.end(), [](const Bot& b) { return !b.ally; }) : 0);
     else if (x) e.bots = int(x->plan().spots.size());
     else e.bots = int(bots.list.size());
     const RoundReport r = t.recorder.finish();
@@ -161,6 +163,7 @@ void App::pollRounds() {
     if (!level.hasMap) c.map.clear();
     c.retry = std::exchange(t.retry, false);
     c.rank = kRanks[size_t(settings.botsRank)].name;
+    c.habits = crowd() && crowd()->usesHabits();
     c.weapon = hand == 2 ? "Knife" : weapon.name();
     c.ammo = settings.drillAmmo == 0 ? "magazine" : settings.drillAmmo == 1 ? "reserve" : "match";
     c.abilities = !usesAbilities() ? "off" : settings.endlessAbilities > 0 ? "unlimited" : "match";
@@ -378,5 +381,10 @@ void App::trainerRows() {
         training.stop = {};
         training.stop.level = int(settings.stopLevel);
     }
+    kit.onOff("Enemies Like Real People", settings.realBots, "Each enemy plays as one real person of the rank you chose, from your file of habits. They only know what they see and hear. Without enough of that rank, the bots stay as they always were.");
+    const auto people = habitsNow();
+    const int rank = int(settings.botsRank);
+    if (!people) kit.note(habits.error.empty() ? "There is no file of habits yet. Sightline writes it from your replays." : "The file of habits is not right: " + habits.error);
+    else if (!people->enough(rank)) kit.note(std::string(kRanks[size_t(rank)].name) + " has " + std::to_string(people->ranks[size_t(rank)].fights) + " of " + std::to_string(Habits::kFights) + " fights and " + std::to_string(people->ranks[size_t(rank)].persons.size()) + " of " + std::to_string(Habits::kPersons) + " people.");
     kit.onOff("Summary After Each Round", settings.roundSummary, "Two lines between one round and the next. The whole report is in REPORT.");
 }

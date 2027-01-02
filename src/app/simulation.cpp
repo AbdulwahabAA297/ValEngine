@@ -121,7 +121,7 @@ void App::simulate() {
     Command c = hands ? handsCommand() : testCommand();
     const bool isShown = puppetPlays(c);  // trainer
     bots.rules = mode->botRules(settings, alive);
-    if (exercise()) exercise()->adjust(bots.rules);  // trainer
+    if (anyExercise()) anyExercise()->adjust(bots.rules);  // trainer
     if (test.on && !isShown) rhythm ? testRhythm() : testHunt();
     c.yaw = yaw;
     c.pitch = pitch;
@@ -151,6 +151,7 @@ void App::simulate() {
         pushAbilities(pushed, kStep);
         stepMovement(player, pushed, mov, world, kStep, &others);
         stepAbilities(pushed);
+        stepUtility();  // trainer
         followJett();  // trainer
         if (drill) drill->confine(player);
         playSteps(mov);

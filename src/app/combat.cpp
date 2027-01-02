@@ -279,9 +279,11 @@ void App::suffer(const Vec3& eye) {
             parts.damage(b.part, b.damage);
             continue;
         }
-        measures.shotsAgainst++;
-        noteShotAtMe(b);  // trainer
-        if (!botRenderer.isSilenced(b.gun)) gameHud.danger(b.who, b.from, time);
+        if (b.at < 0) {  // trainer: not at another bot
+            measures.shotsAgainst++;
+            noteShotAtMe(b);
+            if (!botRenderer.isSilenced(b.gun)) gameHud.danger(b.who, b.from, time);
+        }
         // who shoots without seeing leaves its marks on the wall: they say where the shots come through
         if (b.blind && bots.crosses)
             for (const Touch& touch : bots.crosses(level.world(), b.from, b.dir, b.dist + 600, b.gun).touches) {

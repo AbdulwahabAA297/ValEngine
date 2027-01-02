@@ -70,6 +70,7 @@ template <class F> static void fields(Settings& a, F f) {
     f("game_speed", a.gameSpeed, 50.f, 100.f);
     f("speed_grows", a.speedGrows, 0.f, 1.f);
     f("keep_rounds", a.keepRounds, 0.f, 1.f);
+    f("real_bots", a.realBots, 0.f, 1.f);
     f("dash_guide", a.dashGuide, 0.f, 1.f);
     f("smoke_guide", a.smokeGuide, 0.f, 1.f);
 }

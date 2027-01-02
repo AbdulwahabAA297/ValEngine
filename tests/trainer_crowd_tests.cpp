@@ -1,5 +1,8 @@
 // Bots with a mind of their own: what they can know, how fast and how well they shoot by the person they are, and that they fight each other.
 #include "trainer/crowd.h"
+#include "trainer/plan_drill.h"
+#include "trainer/sight.h"
+#include "trainer/situation.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -258,7 +261,210 @@ namespace {
     }
 }
 
+namespace {
+    // In the walled place: I stand behind the wall, one enemy walks through the way at the top and killed me there; another one kills my teammate far from us.
+    std::string aMatch() {
+        std::string t = "match 1\nid fight\nmap Range\nmode other\ndate 2027-01-02\n";
+        for (int k = 1; k <= 10; k++) t += "player " + std::to_string(k) + (k < 6 ? " 1 " : " 2 ") + "Jett " + (k == 1 ? "1" : "0") + " Jett " + std::to_string(k) + "\n";
+        t += "round 1 2 30000\nscore 0 0\n";
+        int samples = 0;
+        const auto track = [&](int who, auto at, float yaw, int until) {
+            t += "track " + std::to_string(who) + "\n";
+            for (int ms = -1000; ms <= until; ms += 32, samples++) {
+                const Vec3 p = at(ms);
+                char b[120];
+                std::snprintf(b, sizeof b, "%d %.1f %.1f %.1f %.1f 0 0\n", ms, double(p.x), double(p.y), 100.3, double(yaw));
+                t += b;
+            }
+            t += "weapon -1000 " + std::to_string(who) + " Vandal\nlife -1000 " + std::to_string(who) + " 100 50\n";
+        };
+        track(1, [](int) { return Vec3{-1000, 1500, 0}; }, 0, 12000);  // looks to +x, at the way through
+        track(2, [](int) { return Vec3{-2500, -1500, 0}; }, 0, 9000);  // my teammate
+        track(6, [](int ms) { return Vec3{2000, -1900 + std::clamp((ms - 5000) * .32f, 0.f, 3000.f), 0}; }, 180, 30000);  // comes into view of me at the end
+        track(7, [](int) { return Vec3{-1000, -1500, 0}; }, 180, 30000);  // kills him
+        t += "shot 9000 7 Vandal 180 0\nhit 9000 7 2 Vandal head 160 0\nkill 9000 7 2 Vandal 1 0\nshot 12000 6 Vandal 180 0\nhit 12000 6 1 Vandal head 160 0\nkill 12000 6 1 Vandal 1 0\n";
+        t += "object 1 7000 20000 6 smoke 300 -500 1500 100 Smoke\nsituation S1 11000 12000 1 sightline Killed by Jett 6\nwon 2 elimination\n";
+        return t + "end " + std::to_string(samples) + "\n";
+    }
+
+    struct Played {
+        SituationDrill drill;
+        Bots bots;
+        Player player;
+        bool alive = true;
+        float life = 150;
+        const World& world;
+        Played(const std::shared_ptr<const Match>& m, const World& w, std::shared_ptr<const Ways> ways) : drill(m, 0, m->rounds[0].situations[0], "fight.match#S1", w, std::move(ways), nullptr, 7), world(w) {
+            bots.pilot = &drill;
+            static const auto stats = weapons();
+            bots.arm(stats);
+            bots.reset(1);
+            drill.reset(3);
+            player.pos = drill.plan().start;
+            player.onGround = true;
+        }
+        void run(float seconds, const std::function<void()>& each = {}) {
+            const MovementSettings mov;
+            for (int k = 0; k < int(seconds * 128); k++) {
+                Recorder::Me me;
+                me.feet = player.pos;
+                drill.see(me);
+                drill.adjust(bots.rules);
+                bots.step(world, player, mov);
+                if (each) each();
+                for (const BotShot& s : bots.shots)
+                    if (s.at == -1 && alive && (life -= s.damage) <= 0) alive = false, drill.playerDied();
+                bots.shots.clear();
+            }
+        }
+    };
+
+    void again() {
+        const World w = arena();
+        const auto ways = waysOf(w);
+        auto m = std::make_shared<Match>();
+        std::string e;
+        check(readMatch(*m, aMatch(), e), e);
+        {
+            World seen = arena();
+            const std::atomic<bool> stop{false};
+            const auto all = sightsOf(*m, seen, stop);
+            // the smoke of the match is between them: he comes into view when it is gone, or never in it
+            const auto him = std::find_if(all.begin(), all.end(), [](const See& s) { return s.who == 5 && s.whom == 0; });
+            check((him == all.end() || him->from > 10000) && std::any_of(all.begin(), all.end(), [](const See& s) { return s.who == 6 && s.whom == 1 && s.from == 0 && s.until > 8900 && s.until < 9100; }), "who could see whom, and for how long");
+            check(sightText(*m, all).starts_with("sight 1\nmatch fight\nsee 1 ") && seen.veils.empty(), "as a file");
+        }
+        Played p(m, w, ways);
+        check(flatDistance(p.drill.plan().start, {-1000, 1500, 0}) < 5 && std::fabs(p.drill.plan().yaw) < .01f && p.drill.startLife() == 150 && p.drill.thing() == 13 && p.drill.crowd()->size() == 3, "my place, my life and my gun");
+        p.run(3.05f);
+        check(p.drill.ms() > 7000 - 20 && p.drill.ms() < 7100 && p.bots.list.size() == 3, "it begins four seconds before, after the countdown");
+        check(p.drill.follows(0) && p.drill.follows(1) && p.drill.follows(2), "everybody does what they did");
+        const Vec3 at = p.bots.list[1].j.pos;
+        p.run(.5f);
+        check(std::fabs(p.bots.list[1].j.pos.y - at.y - 160) < 20, "and walks where he walked");
+        check(p.drill.veils().size() == 1 && p.drill.props().size() >= 1, "with the smokes of the match");
+        p.run(2);
+        check(!p.bots.list[0].alive && p.bots.fells.size() == 1 && p.bots.fells[0].by == 2, "my teammate dies when he died");
+        int woke = -1;
+        p.run(4, [&] { if (woke < 0 && !p.drill.follows(1)) woke = int(p.drill.ms()); });
+        check(woke > 8500 && !p.alive, "who sees me plays by himself, and here he kills me: " + std::to_string(woke));
+        check(p.drill.ended() && !p.drill.ended()->won && p.drill.summary().find("Jett 6 killed you") != std::string::npos, p.drill.summary());
+
+        // the one who killed him dies first: he lives
+        Played q(m, w, ways);
+        q.run(3.5f);
+        q.drill.died(2);  // by me
+        q.bots.list[2].alive = false;
+        q.player.pos = {-2800, 1900, 0};  // out of everything
+        q.run(3);
+        check(q.bots.list[0].alive && !q.drill.follows(0), "whoever was going to be killed by him goes on by himself");
+    }
+}
+
+namespace {
+    // A drill played by nobody: I stand where it starts, or walk towards them with my eyes open.
+    struct Round {
+        PlanDrill drill;
+        Bots bots;
+        Player player;
+        bool alive = true;
+        float life = 150;
+        int shotsAtMe = 0;
+        const World& world;
+        Round(DrillPlan plan, const World& w, std::shared_ptr<const Ways> ways, int rank = 5) : drill(std::move(plan), {nullptr, rank}, "drill", "a.drill", {}, w, std::move(ways)), world(w) {
+            bots.pilot = &drill;
+            static const auto stats = weapons();
+            bots.arm(stats);
+            bots.reset(1);
+            drill.reset(3);
+            player.pos = drill.plan().start;
+            player.onGround = true;
+        }
+        void run(float seconds, const std::function<void()>& each = {}) {
+            const MovementSettings mov;
+            for (int k = 0; k < int(seconds * 128); k++) {
+                Recorder::Me me;
+                me.feet = player.pos;
+                drill.see(me);
+                drill.adjust(bots.rules);
+                bots.step(world, player, mov);
+                if (each) each();
+                for (const BotShot& s : bots.shots) {
+                    shotsAtMe += s.at == -1;
+                    if (s.at == -1 && alive && (life -= s.damage) <= 0) alive = false, drill.playerDied();
+                }
+                bots.shots.clear();
+            }
+        }
+    };
+
+    void drills() {
+        const World w = arena();
+        const auto ways = waysOf(w);
+        DrillPlan p;
+        p.start = {-2500, 1500, 0};
+        p.seconds = 40;
+        p.few = p.many = 100;
+        DrillSpot hides;
+        hides.pos = {300, 300, 0};
+        hides.opens = Vec3{300, 1500, 0};  // comes out into my sight
+        hides.yaw = 3.14159f;
+        DrillSpot waits;
+        waits.pos = {2500, -1500, 0};
+        waits.yaw = 1.57f;
+        p.spots = {hides, waits};
+        Round a(p, w, ways);
+        check(a.drill.remaining() == 2 && a.drill.isDrill() && !a.drill.helps() && a.drill.place().bots.living == 2, "the bots of an attack drill");
+        // nobody knows of me: he comes out by himself, when he feels like it
+        double out = -1, now = 0;
+        a.player.pos = {-100, -600, 0};  // against the wall, where nobody sees me
+        a.run(20, [&] { now += kStep; for (const Bot& q : a.bots.list) if (out < 0 && q.j.pos.y > 1300) out = now; });
+        check(out > 4 && a.alive && a.shotsAtMe == 0, "who hides comes out without knowing where I am: " + std::to_string(out));
+        a.run(30);
+        check(a.drill.ended() && a.drill.news().text == std::string("TIME OUT"), "and the time ends");
+
+        // in the open in front of one of them
+        Round b(p, w, ways, 7);
+        b.player.pos = {-1000, 1500, 0};
+        b.run(25);
+        check(b.shotsAtMe > 0, "and shoots when he sees me");
+
+        // a defense: they keep coming by their ways
+        DrillPlan d;
+        d.defense = true;
+        d.start = {-2500, 1500, 0};
+        d.atOnce = 2;
+        d.gap = 1;
+        for (const float y : {1500.f, 1300.f}) {
+            DrillSpot s;
+            s.pos = {2500, y, 0};
+            s.path = {{500, y, 0}, {-500, 1500, 0}};
+            s.yaw = 3.14159f;
+            d.spots.push_back(s);
+        }
+        Round c(d, w, ways, 3);
+        c.player.pos = {-2500, -1800, 0};
+        float nearest = 1e9f;
+        c.run(15, [&] { for (const Bot& q : c.bots.list) if (q.alive) nearest = std::min(nearest, flatDistance(q.j.pos, {-500, 1500, 0})); });
+        check(c.drill.crowd()->living(1) == 2 && nearest < 120, "they come by the way they were told: " + std::to_string(nearest));
+        for (size_t k = 0; k < c.bots.list.size(); k++)
+            if (c.bots.list[k].alive) c.drill.died(k), c.bots.list[k].alive = false, c.bots.list[k].tDeath = 0;
+        c.run(8);
+        check(c.drill.crowd()->living(1) == 2, "and others come when they die");
+
+        // the spike is mine: they come to defuse it
+        DrillPlan s = p;
+        s.spike = SpikeSpot{{1000, -1200, 0}, 0, 40};
+        Round r(s, w, ways);
+        r.player.pos = {-100, -600, 0};
+        r.run(38);
+        check(r.drill.ended() && r.drill.ended()->how == "defused" && !r.drill.ended()->won, "with a spike they go and defuse it: " + std::string(r.drill.ended() ? r.drill.ended()->how : "nothing"));
+    }
+}
+
 int main() {
+    drills();
+    again();
     habits();
     knowing();
     shooting();

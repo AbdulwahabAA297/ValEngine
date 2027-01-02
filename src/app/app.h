@@ -38,6 +38,7 @@
 #include "game/weapons/impacts.h"
 #include "game/weapons/skins.h"
 #include "game/weapons/weapon.h"
+#include "trainer/crowd_drill.h"
 #include "trainer/guides.h"
 #include "trainer/jett_room.h"
 #include "trainer/order.h"
@@ -251,6 +252,22 @@ private:
     void markFight();
     void fightsPage();
     std::vector<trainer::Situation> situationsOf(int round) const;
+    // trainer/crowds.cpp
+    trainer::CrowdDrill* crowd() const;
+    std::shared_ptr<const trainer::Habits> habitsNow();
+    struct { std::filesystem::file_time_type when; std::shared_ptr<const trainer::Habits> now; std::string error; } habits;
+    void lendGun(int thing);
+    void returnGun();
+    struct Lent { std::string wanted; std::array<std::string, 2> loadout; int hand = 0; };
+    std::optional<Lent> lent;  // what I carry, while a training gives me another gun
+    void stepUtility();
+    void pollCrowd();
+    GameHud::Fighter crowdFighter(int which) const;
+    void castFor(const std::vector<std::string>& agents);
+    void dropCast();
+    bool castByDrill = false;
+    bool startSituation(const trainer::Order& order);
+    std::unique_ptr<Drill> realDrill(const DrillPlan& plan, const std::filesystem::path& file);
     // trainer/show_eyes.cpp
     std::string agentFileOf(const std::string& name) const;
     bool askFor(const std::string& weapon, bool mine);
@@ -288,6 +305,7 @@ private:
     void noteHurt(const BotShot& shot);
     // trainer/exercises.cpp
     trainer::Exercise* exercise() const;
+    trainer::Exercise* anyExercise() const;  // also a drill of always with other bots
     const trainer::History& past();
     std::shared_ptr<const Ways> waysNow() const;
     std::optional<trainer::Grade> fixedLevel() const;
@@ -354,6 +372,7 @@ private:
     void pollMyFiles();
     void myFilesPage();
     void tellTrainer();
+    std::vector<trainer::Need> needs();
     bool follow(const trainer::Order& order);
     std::future<std::filesystem::path> packageChoice, folderChoice;
     std::string packNotice;

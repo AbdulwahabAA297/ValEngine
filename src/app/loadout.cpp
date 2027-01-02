@@ -48,7 +48,7 @@ const Skin* App::findSkin(const std::string& n, const std::string& color) {
 }
 
 void App::saveLoadout() {
-    if (test.on) return;
+    if (test.on || lent) return;  // lent: trainer
     const std::filesystem::path fresh = dataFolder / L"loadout.txt.tmp";
     std::ofstream f(fresh);
     f << "weapon\t" << wantedWeapon << "\nother\t" << loadout[size_t(1 - slotOf(wantedWeapon))] << '\n';

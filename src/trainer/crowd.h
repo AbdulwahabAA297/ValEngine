@@ -43,6 +43,7 @@ public:
     void noise(Noise::Kind kind, const Vec3& at, int actor, float reach);  // actor: 0 is the player, and the bots from 1
     void playerShot(const Vec3& from) { noise(Noise::Shot, from, 0, 4500); }
     void died(size_t which);  // it is dead; Bots already knows
+    void fell(size_t which, int by);  // the actor who killed it: its team takes notice
     void back(size_t which, const Vec3& feet, float yaw);  // another life, the next time Bots asks for one
     std::optional<Vec3> appear(size_t which) const { return members_[which].comes ? std::optional(members_[which].who.feet) : std::nullopt; }
     void blind(size_t which, float seconds) { members_[which].mind->blind = std::max(members_[which].mind->blind, seconds); }
@@ -51,6 +52,7 @@ public:
     std::vector<Shot> hits;  // since whoever reads them emptied the list
     // Somebody who does not decide yet: where it is now, and nothing else happens. Empty: its own mind.
     std::function<std::optional<Seen>(size_t which)> script;
+    std::function<bool(size_t which)> uses;  // it has its hands on the spike in this step; false: it cannot
     std::function<void(size_t which)> wakes;  // it stops following the script, by itself
     bool scripted(size_t which) const { return members_[which].scripted; }
     void wake(size_t which);

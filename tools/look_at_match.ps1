@@ -78,6 +78,9 @@ Show 'abilities_mine' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3.4 1 0'; VAL_T
 Show 'in_smoke' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 19 1 0'; VAL_TIME = '3' } $world
 Show 'abilities_air' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 4 4 0'; VAL_TIME = '5'; VAL_KEYS = '70 1 1.2 69 1.4 2.4' } $world
 Show 'fights' 1 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 5 1 0'; VAL_TAB = '0'; VAL_SUBTAB = '3'; VAL_TIME = '4' } $world
+New-Item -ItemType Directory -Force "$($work.FullName)\world\matches" | Out-Null
+Copy-Item $match "$($work.FullName)\world\matches"
+Show 'situation' 0 @{ VAL_OPEN = 'situation demo.match#S1'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $world
 Show 'drill' 0 @{ VAL_DRILL = 'test'; VAL_BOTS = '6'; VAL_BOTS_MODE = 'a'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '25' } $world
 $lines = Get-ChildItem "$($work.FullName)\drill\results" -Filter *.jsonl -ErrorAction SilentlyContinue
 if ($lines) { Copy-Item $lines.FullName "$Folder\drill.jsonl" } else { 'FAIL the drill wrote no results' | Add-Content "$Folder\look.txt" }

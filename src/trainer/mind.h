@@ -46,13 +46,17 @@ struct Scene {
 
 // What it is there for, when nothing happens.
 struct Goal {
-    enum Kind { Hold, Go, Hunt } kind = Hold;  // Hunt: goes around looking for somebody
+    enum Kind { Hold, Go, Hunt, Spike } kind = Hold;  // Hunt: goes around looking for somebody; Spike: goes there to plant it or to defuse it
     Vec3 at;
     float yaw = 0;  // where it looks when it is there
     std::vector<Vec3> watch;  // heads of who could come: it looks from one to the other
     bool crouched = false, walks = false;
     float leash = 1400;  // cm it goes away from there for somebody, in Hold and Go
     bool stays = false;  // it never leaves its place
+    std::vector<Vec3> path;  // the way to go there; empty: the shortest one
+    float starts = 0;  // seconds until it goes
+    std::optional<Vec3> opens;  // it hides at its place, and comes out to here every so often, or when it heard somebody near
+    float hides = 4, shows = 1.4f;  // seconds, more or less
 };
 
 class Mind {
@@ -75,6 +79,7 @@ public:
         Command moves;
         float yaw = 0, pitch = 0;
         bool shoots = false, scopes = false, reloads = false;
+        bool uses = false;  // it is at the spike, with its hands on it
         Vec3 dir;  // of the bullet, when it shoots
         int at = -1;
     };
@@ -83,7 +88,9 @@ public:
 
     void told(int who, const Vec3& at, float off, double when);  // by its team
     void hurtBy(int who, const Vec3& from, double when);  // it turns to where it came from
+    void avenge(int who, const Vec3& at, double when);  // a teammate near it was killed from there
     void forget();  // another life
+    void become(Person person, Goal what, bool withSniper) { person_ = std::move(person), goal = std::move(what), sniper = withSniper; }
     const std::vector<Contact>& contacts() const { return contacts_; }
     std::optional<int> target() const { return target_ < 0 ? std::nullopt : std::optional(target_); }
     std::optional<int> spots() const;  // who it has seen for long enough to say it
@@ -135,6 +142,8 @@ private:
     double cameFrom_ = -1e9;
     int comesOf_ = -1;
     bool aimed_ = false;  // aim_ was set from the body
+    bool out_ = false, went_ = false;  // came out of its cover; took the way it was told
+    float waits_ = -1;
 };
 
 }

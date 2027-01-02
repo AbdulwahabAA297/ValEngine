@@ -31,7 +31,7 @@ bool App::guidesOn() const {
 }
 
 void App::drawGuides() {
-    if (!gameHud.art.ready()) return;
+    if (!gameHud.art.ready() && !test.on) return;
     cameraMatrix(viewCamera(), renderer.aspect(), guideView);
     const Exercise* x = exercise();
     if (guidesOn() && life > 0) {

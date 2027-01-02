@@ -201,7 +201,7 @@ void App::hudOfWatched(const Seen& who) {
     const Belongings::Guns guns = e.has.guns(v.ms);
     std::array<GameHud::Item, 3> items;
     for (size_t k = 0; k < items.size(); k++) {
-        const int thing = k == 0 ? guns.big : guns.small;
+        const int thing = k == 0 ? guns.rifle : guns.pistol;
         const std::string name = k == 2 ? std::string(kKnife) : isGun(thing) ? thingName(thing) : "";
         const auto& keys = settings.keys.t[size_t(ActPrimary) + k];
         const Skin* skin = f.me && skinInUse.contains(name) && !skinInUse[name].empty() ? findSkin(name, skinInUse[name]) : nullptr;

@@ -21,7 +21,7 @@ public:
     bool isOf(int round, int seat) const { return round_ == round && seat_ == seat; }
     Ammo ammo(double ms) const;
     // The two guns and which of the three things is in the hands: 0 the big one, 1 the pistol, 2 the knife. kNothing: it has none.
-    struct Guns { int big = kNothing, small = kNothing, inHand = 2; };
+    struct Guns { int rifle = kNothing, pistol = kNothing, inHand = 2; };
     Guns guns(double ms) const;
 private:
     struct Step { int ms = 0, thing = 0, bullets = 0, size = 0; bool reloads = false; };  // reloads: one begins

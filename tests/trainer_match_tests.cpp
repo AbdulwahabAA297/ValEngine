@@ -513,7 +513,7 @@ namespace {
         check(b.isOf(0, 0) && b.ammo(5500).bullets == 25 && b.ammo(5500).size == 25, "full at the start");
         check(b.ammo(8100).bullets == 23 && b.ammo(8100).reloading < 0, "two shots less");
         check(b.ammo(14450).bullets == 3 && b.ammo(15500).reloading > 0 && b.ammo(18400).bullets == 25 && b.ammo(19300).bullets == 17, "a reload where there was time for one");
-        check(b.guns(5500).big == 13 && b.guns(5500).inHand == 0 && b.guns(2000).inHand == 2 && b.guns(5500).small == 0, "the guns it has");
+        check(b.guns(5500).rifle == 13 && b.guns(5500).inHand == 0 && b.guns(2000).inHand == 2 && b.guns(5500).pistol == 0, "the guns it has");
         Match used;
         check(readMatch(used, demo(), e), e.c_str());
         Playback p(used);

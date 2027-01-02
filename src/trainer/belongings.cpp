@@ -97,7 +97,7 @@ Belongings::Guns Belongings::guns(double ms) const {
     // the last one of each kind until now, or the first one later
     const auto note = [&](int thing, bool already) {
         if (!isGun(thing)) return;
-        int& place = isPistol(thing) ? g.small : g.big;
+        int& place = isPistol(thing) ? g.pistol : g.rifle;
         if (already || place == kNothing) place = thing;
     };
     int now = kNothing;
@@ -105,7 +105,7 @@ Belongings::Guns Belongings::guns(double ms) const {
         if (h.ms <= ms) now = h.thing;
         note(h.thing, h.ms <= ms);
     }
-    if (g.small == kNothing) g.small = thingOf("Classic");
+    if (g.pistol == kNothing) g.pistol = thingOf("Classic");
     g.inHand = isGun(now) ? isPistol(now) ? 1 : 0 : 2;
     return g;
 }

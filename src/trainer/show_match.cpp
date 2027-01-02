@@ -476,7 +476,7 @@ void App::drawWatchHud() {
     if (s.asking < 0) return;
     // the moment to look at, and its question
     const Moment& q = s.moments[size_t(s.asking)];
-    constexpr float kAsk = 196, kTall = 118;
+    constexpr float kAsk = 92, kTall = 106;
     const float wide = std::max(760.f, art.measure(HudArt::Medium, 15, q.question).x + 60), from = center - wide / 2;
     art.rect({from, kAsk}, {wide, kTall}, MenuKit::dark(.75f));
     art.rect({from, kAsk}, {wide, 3}, v.seen ? MenuKit::green() : MenuKit::cream(.5f));
@@ -485,7 +485,7 @@ void App::drawWatchHud() {
     };
     middle(HudArt::Medium, 11, kAsk + 12, "MOMENT " + std::to_string(s.asking + 1) + " OF " + std::to_string(s.moments.size()) + "   " + q.title, MenuKit::cream(.7f));
     middle(HudArt::Medium, 15, kAsk + 38, q.question, MenuKit::cream());
-    middle(HudArt::Medium, 13, kAsk + 78, v.seen ? "Y  yes          N  no          R  see it again" : "Wait, it stops by itself", v.seen ? MenuKit::green() : MenuKit::cream(.6f));
+    middle(HudArt::Medium, 13, kAsk + 72, v.seen ? "Y  yes          N  no          R  see it again" : "Wait, it stops by itself", v.seen ? MenuKit::green() : MenuKit::cream(.6f));
 }
 
 // The names over the heads, and simple shapes while the bodies have not been read yet.

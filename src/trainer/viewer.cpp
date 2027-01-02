@@ -75,7 +75,7 @@ void Viewer::show(const Moment& m, const World& world) {
     // from where it will be when it stops, from one side and a little over it
     const Seen s = play.at(m.seat, m.ms);
     const Vec3 feet = s.there ? s.feet : play.round().planted ? play.round().plant.at : Vec3{};
-    const Lookout l = lookout(world, feet + Vec3{0, 0, 70}, 330, s.yaw + 2.2f);
+    const Lookout l = lookout(world, feet + Vec3{0, 0, 80}, 430, s.yaw + 2.2f);
     fly(l.eye, l.yaw, l.pitch);
 }
 

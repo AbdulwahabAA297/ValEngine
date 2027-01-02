@@ -99,13 +99,9 @@ GameHud::Fighter App::fighter(int agent) const {
 }
 
 std::pair<float, float> App::lifeAndArmor() const {
-    if (const auto* c = crowd(); c && c->startLife() != 150) {  // trainer: with another shield, or none
-        const float armor = std::max(0.f, c->startLife() - 100), lost = c->startLife() - std::max(life, 0.f), held = std::min(armor, lost * .66f);
-        return {std::min(100.f, c->startLife()) - (lost - held), armor - held};
-    }
-    // armor absorbs 66% of the damage until its 50 points run out
-    const float suffered = kFullLife - std::max(life, 0.f), absorbed = std::min(50.f, suffered * .66f);
-    return {100 - (suffered - absorbed), 50 - absorbed};
+    const auto* c = crowd();  // trainer: with another shield, or none
+    const Vitals v = vitalsOf(life, mended, c ? c->startLife() : kFullLife);
+    return {v.health, v.armor};
 }
 
 // Where nobody is hurt, the life stays full.
@@ -119,7 +115,7 @@ void App::hudGame() {
     if (weaponInHand() && alive && !mode->endlessMagazine(settings))
         gameHud.drawAmmo(weapon.name(), weapon.bullets, weapon.num().magazine, weapon.reserve, weapon.reloading());
     if (alive) hudAbilities();
-    if (alive && abilityInHand() && abilities->ammo >= 0) gameHud.drawAmmo("Jett:X", abilities->ammo, abilities->magazine, -1, false);
+    if (alive && abilityInHand() && abilities->ammo >= 0) gameHud.drawAmmo(abilities->killer(abilities->counts), abilities->ammo, abilities->magazine, -1, false);
     std::array<GameHud::Item, 3> items;
     const auto capitals = [](std::string t) {
         for (char& c : t) c = char(std::toupper(static_cast<unsigned char>(c)));

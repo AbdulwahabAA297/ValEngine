@@ -10,6 +10,10 @@ class CrowdDrill : public Exercise {
 public:
     using Exercise::Exercise;
     const Crowd* crowd() const { return crowd_.get(); }
+    // What an ability of mine does to their eyes: who looks at one of these sees only what is near, and nobody sees me.
+    void hides(const std::vector<Vec3>& glares, bool unseen) {
+        if (crowd_) crowd_->glares = glares, crowd_->unseen = unseen;
+    }
     DrillPlace place() const override;
     bool leads(size_t which) const override { return crowd_ && which < crowd_->size(); }
     Led lead(size_t which, Bots& bots, const World& world, const Player& player, float dt) override;

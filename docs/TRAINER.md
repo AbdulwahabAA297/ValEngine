@@ -30,6 +30,8 @@ On each map:
 In all of them: the fight report, the stop trainer and the graph of the shooting error, a burst limit, slow to full speed, one's own rounds to see again, one switch for every guide, and enemies who play like real people when
 there is a file of habits. Without one, the bots of the original stay exactly as they were.
 
+**Reyna** has her abilities, when she is chosen in the Collection. The program starts as Jett, and everything about her stays as it was.
+
 In the rhythm mode, **songs from Spotify**: it hears what the PC plays, finds the beat, and knows the whole song the next time. Only the times of the hits are kept.
 
 Nobody is named: players are "Jett 1", "Sova 2". Match files are never part of the repository or of a release, and updates never touch anything of the person. The program is never open at the same time as VALORANT, and
@@ -69,7 +71,7 @@ Another program, such as Sightline, can write files for this one and read what i
 - The engine, the bots, the drills, the editor and everything that is not in `src/trainer`: koalabrezo and the people of ValEngine.
 - From pull requests of the original: the drills for the 13 maps, how often a place has somebody, ropes, teleporters, bots that stand still and faster collision by clayprod; opening a drill from outside and the
   fall zones by mxziino; practice sessions by luucabg.
-- Keeping a place and a point with one key comes from the ValEngine of yank-machado.
+- Reyna, with her rules, her tests and how she is read from the game, and keeping a place and a point with one key, come from the ValEngine of yank-machado.
 - The aim scenarios were made for this program after the ideas of scenarios for KovaaK's by boON, quetucirujano, StarkLN, zip and others. None of their files is in here.
 - The training modes are inspired by the ones of refrag.gg.
 - What Jett does on each map is told in our own words after guides of Mobalytics, Dignitas, Sportskeeda, Dot Esports, Hotspawn, Red Bull, THESPIKE.GG and others; `src/trainer/ideas.cpp` has the address of each one.

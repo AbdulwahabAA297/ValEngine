@@ -37,6 +37,8 @@ public:
 
     bool friendly = true;  // teams do not hurt themselves
     bool shootsPlayer = true;
+    std::vector<Vec3> glares;  // who looks at one of these sees only what is near
+    bool unseen = false;  // nobody sees the player
     float calls = 1;  // seconds until a team knows what one of them sees; below 0: they say nothing
 
     // Once per step, before the bots. player: where the player is, and whether it is there at all
@@ -73,7 +75,7 @@ private:
         Member who;
         std::unique_ptr<Mind> mind;
         bool alive = false, comes = true, scripted = false, born = false;
-        float steps = 0, reload = 0;
+        float steps = 0, reload = 0, dazed = 0;
         int shots = 0;
     };
     struct Call { int team, who, by; Vec3 at; double due, when; float off; };

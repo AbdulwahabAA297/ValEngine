@@ -1,4 +1,5 @@
 #include "trainer/crowd.h"
+#include "game/abilities/ability_kit.h"
 #include <algorithm>
 #include <cmath>
 
@@ -70,6 +71,8 @@ void Crowd::look() {
         if (!a.alive || !b.alive || a.team == b.team) continue;
         const Vec3 eyes = a.eyes(), d = b.feet - a.feet;
         if (dot(d, d) > kSeesMost * kSeesMost) continue;
+        if (pair_ % n == 0 && unseen) continue;
+        if (pair_ / n > 0 && members_[pair_ / n - 1].dazed > 0 && dot(d, d) > kDazedSees * kDazedSees) continue;
         if (world_->sees(eyes, b.head())) c |= 1;
         if (world_->sees(eyes, b.chest())) c |= 2;
     }
@@ -89,6 +92,12 @@ void Crowd::step(const Player& player, float yaw, float pitch, int thing, bool a
     walks(me, playerSteps_, 0, player.onGround);
     for (size_t k = 0; k < members_.size(); k++) walks(scene_.actors[k + 1], members_[k].steps, int(k) + 1, true);
     scene_.noises = std::exchange(next_, {});
+    for (size_t k = 0; k < members_.size(); k++) {
+        Inside& m = members_[k];
+        m.dazed = std::max(0.f, m.dazed - dt);
+        const Actor& a = scene_.actors[k + 1];
+        if (!glares.empty() && a.alive && m.who.team != 0 && glaredFrom(a.eyes(), a.yaw, a.pitch, glares, *world_)) m.dazed = kDazed;
+    }
     look();
 
     // what a team says: who sees somebody tells the others, a moment later

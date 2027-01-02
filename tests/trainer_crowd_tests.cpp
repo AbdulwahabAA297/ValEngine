@@ -170,6 +170,22 @@ namespace {
         double told = -1;
         t.run(4, [&] { if (told < 0 && t.crowd.mind(1).knows(t.crowd.scene().now, 1)) told = t.now; });
         check(told > 1 && told < 3, "a teammate says it a moment later: " + std::to_string(told));
+
+        // what Reyna does to their eyes: standing in front of one who looks at me, hidden, and then behind her eye
+        for (const int how : {0, 1, 2, 3}) {
+            Stage u(w, ways, 3);
+            auto m = member(6, 1, {500, 1500, 0}, 3.14159f, rng);
+            m.goal.stays = true;
+            u.crowd.add(m);
+            u.player.pos = {-1000, 1500, 0};
+            u.playerThere = true;
+            u.crowd.unseen = how == 1;
+            if (how == 2) u.crowd.glares = {{-200, 1500, 200}};
+            if (how == 3) u.crowd.glares = {{900, 1500, 200}};  // behind it
+            u.run(1.5f);
+            const bool knows = u.crowd.mind(0).knows(u.crowd.scene().now, 100);
+            check(knows == (how == 0 || how == 3), std::string("sees me ") + (how == 1 ? "hidden" : how == 2 ? "behind the eye" : how == 3 ? "with the eye behind it" : "as always"));
+        }
     }
 
     // Each rank against a player who appears in front of it: how long until the first bullet, and how many hit.

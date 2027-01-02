@@ -3,7 +3,7 @@
 This is a modified version of [ValEngine](https://github.com/koalabrezo/ValEngine) by koalabrezo, under the same license (GPL-3.0). Nothing of the original was taken out. What is new lives in `src/trainer`;
 in the other files, the lines it needs say `trainer`. To change something, read [CHANGE_IT.md](CHANGE_IT.md).
 
-## 2.00 (January 2027)
+## 2.01 (January 2027)
 
 Under PLAY, in the main menu:
 

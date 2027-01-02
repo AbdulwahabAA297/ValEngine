@@ -36,4 +36,4 @@ git merge original/main
 
 ## A release
 
-`VERSION` gets a new number. A tag such as `v2.01.00` on `main` builds the .zip, and leaves a draft to be read and published by hand. The update button reads only these releases.
+`VERSION` gets a new number and `docs/NEWS.md` says what is new, in a few lines. A tag such as `v2.01.00` on `main` builds the .zip, tests it and makes the release. The update button reads only these releases.

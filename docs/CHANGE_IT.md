@@ -107,7 +107,7 @@ To see one page or one training without a hand: `VAL_TAB`, `VAL_SUBTAB` and `VAL
 ### A release
 
 1. Everything above is right in `trainer-results`, and the pictures look right.
-2. `VERSION` gets the next number, `docs/TRAINER.md` says what is new, and `trainer` goes into `main`.
+2. `VERSION` gets the next number, `docs/NEWS.md` says what is new in a few lines, `docs/TRAINER.md` stays right, and `trainer` goes into `main`.
 3. A tag such as `v2.01.00` on `main` makes the release. The Update button of the program brings it to him.
 
 [MY_VERSION.md](MY_VERSION.md) says how the changes of the original come in.

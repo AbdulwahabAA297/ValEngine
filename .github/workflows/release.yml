@@ -1,4 +1,5 @@
-# A tag such as v1.12.01 builds the .zip here, from the code of the tag, and leaves the release as a draft to be reviewed and published by hand.
+# A tag such as v2.01.00 builds the .zip here, from the code of the tag, and makes the release, which the update button offers. Put it only on what the
+# test build of the branch "trainer" already showed to be right.
 # Started by hand, it only builds the .zip, to try it.
 name: Release
 on:
@@ -52,11 +53,12 @@ jobs:
           subject-path: |
             build/package/*.zip
             build/package/*.update
-      - name: Draft of the release
+      - name: The release
         if: github.ref_type == 'tag'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo 'Download the `.zip`, extract it and follow "Play" in the README.'; echo; echo 'Who already has the game updates with its button, and does not need to download anything here.'; echo; echo 'SHA-256:'; echo '```'; cat build/package/SHA256SUMS.txt; echo '```'; } > notes.md
-          gh release create "$GITHUB_REF_NAME" build/package/*.zip build/package/*.update build/package/update.txt build/package/SHA256SUMS.txt --draft --title "ValEngine ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
+          { cat docs/NEWS.md; echo; echo 'Download the `.zip`, extract it and follow "Play" in the README. Who already has the program updates with its button, and does not need to download anything here.'; echo; echo 'SHA-256:'; echo '```'; cat build/package/SHA256SUMS.txt; echo '```'; } > notes.md
+          gh release create "$GITHUB_REF_NAME" build/package/*.zip build/package/*.update build/package/update.txt build/package/SHA256SUMS.txt --latest --title "ValEngine ${GITHUB_REF_NAME#v}, modified version" --notes-file notes.md
+          gh release delete test-build --yes --cleanup-tag 2>/dev/null || true

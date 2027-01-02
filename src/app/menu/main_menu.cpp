@@ -186,8 +186,8 @@ void App::mapDrills(const std::wstring& map, const std::string& title) {
     constexpr float kTab = 220, kTabTall = 52;
     for (const bool defense : {false, true}) {
         const ImVec2 p{x, y}, s{kTab, kTabTall};
-        const bool open = program.defense == defense;
-        if (kit.zone(defense ? "defense" : "attack", p, s, nullptr, HudArt::SubtabHover, HudArt::MenuClick)) program.defense = defense;
+        const bool open = program.defense == defense && !program.trains;  // trains: trainer
+        if (kit.zone(defense ? "defense" : "attack", p, s, nullptr, HudArt::SubtabHover, HudArt::MenuClick)) program.defense = defense, program.trains = false;
         const float lit = open ? 1.f : .5f + .3f * kit.warm();
         art.rect(p, s, MenuKit::cream(open ? .16f : .05f + .05f * kit.warm()));
         art.rect({p.x, p.y + s.y - 3}, {s.x, 3}, open ? MenuKit::green() : MenuKit::cream(.2f));
@@ -196,6 +196,21 @@ void App::mapDrills(const std::wstring& map, const std::string& title) {
         const std::string many = std::to_string(sides[defense].size());
         art.text(HudArt::Medium, 12, {p.x + s.x - 14 - art.measure(HudArt::Medium, 12, many).x, p.y + 14}, many, MenuKit::cream(.7f * lit));
         x += kTab + 6;
+    }
+    {  // trainer: what this version trains on this map
+        const ImVec2 p{x, y}, s{kTab, kTabTall};
+        if (kit.zone("trainings", p, s, nullptr, HudArt::SubtabHover, HudArt::MenuClick)) program.trains = true;
+        const float lit = program.trains ? 1.f : .5f + .3f * kit.warm();
+        art.rect(p, s, MenuKit::cream(program.trains ? .16f : .05f + .05f * kit.warm()));
+        art.rect({p.x, p.y + s.y - 3}, {s.x, 3}, program.trains ? MenuKit::green() : MenuKit::cream(.2f));
+        art.text(HudArt::Title, 22, {p.x + 20, p.y + 6}, "TRAIN", MenuKit::cream(lit));
+        x += kTab + 6;
+        if (program.trains) {
+            kit.beginPanel("trainings", {kStageX, y + kTabTall + 16}, {wide, kBottom - y - kTabTall - 16});
+            trainRows(textOf(map));
+            kit.endList();
+            return ImGui::PopID();
+        }
     }
     constexpr float kImport = 240;
     const float importX = kStageX + wide - kImport;
@@ -277,17 +292,18 @@ void App::addMap(const std::wstring& map, ImVec2 at, ImVec2 size) {
 void App::playPage() {
     HudArt& art = kit.art;
     int& sub = subpage[MatchPage];
-    sub = std::clamp(sub, 0, 3);
+    sub = std::clamp(sub, 0, 4);  // trainer: more of them
     if (kit.button(tr("QUIT GAME"), {kSide, 988}, {220, 52})) kit.ask("quit");
     updateButton(false);
     const std::string version = "ValEngine " + options.version;
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, version).x, 1010}, version, MenuKit::cream(.5f));
     const std::string modified = "Modified version of ValEngine, by koalabrezo";  // trainer
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, modified).x, 1028}, modified, MenuKit::cream(.5f));
-    kit.subtabs({tr("MAPS"), tr("MODES"), "MATCHES", "MY FILES"}, sub);
+    kit.subtabs({tr("MAPS"), tr("MODES"), "MATCHES", "MY FILES", "LESSONS"}, sub);
     if (sub == 0) mapsPage();
     else if (sub == 2) matchesPage();  // trainer
     else if (sub == 3) myFilesPage();
+    else if (sub == 4) lessonsPage();
     else {
         const float n = float(modes().size()), wide = (kit.width() - 2 * kSide - kGap * (n - 1)) / n;
         float x = kSide;

@@ -1,7 +1,7 @@
 // A whole real match, as it happened: where everybody was, what they aimed at, every shot, hit and kill, and the spike. It comes from a text
 // file made from a replay of the game by another program (docs/TRAINER.md says how it is written). Only data: no video, sound or window.
 #pragma once
-#include "engine/physics/collision.h"
+#include "trainer/words.h"
 #include <array>
 #include <filesystem>
 #include <string>
@@ -79,7 +79,9 @@ struct Match {
 bool loadMatch(Match& match, const std::filesystem::path& file, std::string& error);
 // every: all that is wrong, up to some hundreds, and not only the first thing.
 bool readMatch(Match& match, std::string_view text, std::string& error, std::vector<std::string>* every = nullptr);
-bool readWholeFile(const std::filesystem::path& file, std::string& text);
+
+// The same as a file. What was read and is written again says the same.
+std::string matchText(const Match& match);
 
 // What a list shows of a match, without keeping all of it.
 struct MatchHead {

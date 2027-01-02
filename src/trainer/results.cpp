@@ -78,6 +78,16 @@ std::string roundLine(const std::string& time, const Context& c, const RoundRepo
     return l.text("job", e.job).yes("job_done", e.jobDone).text("mistake", mistakeName(r.mistake())).done();
 }
 
+std::string angleLine(const std::string& time, const Context& c, const AnglePlace& p, const AngleTry& t, const char* level, const std::optional<float>& seenBeforeShot,
+        const std::optional<bool>& stopped, const std::optional<bool>& backToCover) {
+    JsonLine l = lineFor("angle", time, c);
+    l.text("angle", p.id).text("level", level).number("enemy_x", double(p.feet.x), 1).number("enemy_y", double(p.feet.y), 1).number("enemy_z", double(p.feet.z), 1).text("callout", p.callout);
+    if (t.opened) l.number("distance_m", double(t.distance), 1).number("height_deg", double(t.height), 1).number("side_deg", double(t.side), 1).number("height_cm", double(t.heightCm), 1);
+    else l.null("distance_m").null("height_deg").null("side_deg").null("height_cm");
+    l.text("aimed", kAimedNames[size_t(t.aimed)]).number("ms_late", t.late).yes("bot_there", p.bot).yes("good", t.good).text("peek", peekName(t.peek)).number("angles_open", double(t.together));
+    return l.number("seen_before_shot_ms", seenBeforeShot).yes("stopped", stopped).yes("back_to_cover", backToCover).done();
+}
+
 std::string timeNow() {
     const std::time_t now = std::time(nullptr);
     std::tm here{}, there{};

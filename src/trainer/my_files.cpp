@@ -176,13 +176,16 @@ bool App::follow(const Order& order) {
         return false;
     }
     if (editor) editor->save();
+    // in the place that is open, with no loading
+    const std::string needs = order.kind == "lesson" ? "Room" : t.map;
+    if (order.kind != "match" && order.kind != "situation" && !level.isMenu && !watch && needs == textOf(level.name)) return startOrder(order);
     const auto number = [&](size_t i, double missing) { return i < t.more.size() ? std::atof(t.more[i].c_str()) : missing; };
-    go(t.map.empty() ? L"Menu" : std::wstring(pathOf(t.map).wstring()));
+    go(needs.empty() ? L"Menu" : std::wstring(pathOf(needs).wstring()));
     if (order.kind == "drill") program.next->drill = t.file;
     else if (order.kind == "match" || order.kind == "situation") {
         program.next->match = t.file;
         program.next->matchAt = {number(0, 0), number(1, -1)};
         program.next->item = t.item;
-    }
+    } else if (!needs.empty()) program.next->order = order.text();
     return true;
 }

@@ -1,5 +1,6 @@
 // Real matches: reading the file, seeing any of its moments and checking it on a map. The match here is made up.
 #include "game/bots/bots.h"
+#include "trainer/film.h"
 #include "trainer/viewer.h"
 #include <algorithm>
 #include <cmath>
@@ -385,6 +386,54 @@ namespace {
     }
 }
 
+// Written and read again, it is the same match.
+static void writing() {
+    Match a, b;
+    std::string error;
+    check(readMatch(a, demo(), error), "the match to write");
+    check(readMatch(b, matchText(a), error), "what was written can be read");
+    if (!error.empty()) std::printf("  %s\n", error.c_str());
+    check(matchText(b) == matchText(a) && a.samples == b.samples, "and says the same");
+    float worst = 0;
+    for (size_t k = 0; k < a.rounds[0].tracks[0].size(); k++) {
+        const Sample &p = a.rounds[0].tracks[0][k], &q = b.rounds[0].tracks[0][k];
+        worst = std::max({worst, std::fabs(p.feet.x - q.feet.x), std::fabs(p.feet.z - q.feet.z), std::fabs(p.yaw - q.yaw)});
+    }
+    check(worst < .11f, "to the millimetre");
+
+    Film f;
+    f.start("Ascent", "Jett");
+    Film::Body me, one, two;
+    me.thing = 13;
+    one.thing = two.thing = 12;
+    one.agent = "Sova";
+    one.feet = {500, 0, 0};
+    two.feet = {900, 0, 0};
+    for (int k = 0; k < 128 * 4; k++) {
+        me.feet.x = float(k) * .5f;
+        me.yaw = float(k) * .001f;
+        me.height = k > 300 ? 156.f : 196.f;
+        if (k == 200) f.shot(Film::kMe, 13, me.yaw, 0), f.hit(Film::kMe, 0, 13, 1, 160, false), f.died(0, Film::kMe, 13, true, false), one.alive = false;
+        if (k == 260) one.alive = true, one.feet = {700, 0, 0};  // another one, in the same place of the list
+        if (k == 400) f.shot(0, 12, 3, 0), f.hit(0, Film::kMe, 12, 1, 156, false), f.died(Film::kMe, 0, 12, true, false), me.alive = false;
+        f.step(me, {one, two}, 1.f / 128);
+    }
+    const auto m = f.finish(false, "died");
+    check(m && m->rounds.size() == 1 && m->me() == 0, "a film of a round");
+    if (!m) return;
+    const Round& r = m->rounds[0];
+    check(r.deaths.size() == 2 && r.deaths[0].killer == 0 && r.deaths[1].victim == 0 && r.deaths[1].killer > 0 && r.deaths[0].victim != r.deaths[1].killer, "with who killed whom, and who came back as somebody else");
+    check(r.blows.size() == 2 && r.shots.size() == 2, "and every shot");
+    check(Film::seatOf(f.whos, 0, 1000) == r.deaths[0].victim && Film::seatOf(f.whos, 0, 2800) == r.deaths[1].killer && Film::seatOf(f.whos, 1, 1000) > 0, "one finds who was who");
+    Playback play(*m);
+    play.open(0);
+    const Seen s = play.at(0, 1500);
+    check(s.there && near(s.feet.x, 96, 2) && s.thing == 13, "played again, everybody is where they were");
+    check(!play.at(0, 3500).there && play.alive(Film::seatOf(f.whos, 1, 1000), 3500), "and the dead are dead");
+    check(readMatch(b, matchText(*m), error), "and it can be kept in a file");
+    if (!error.empty()) std::printf("  %s\n", error.c_str());
+}
+
 int main(int count, char** words) {
     if (count == 3 && std::string(words[1]) == "--write") {
         std::ofstream f(words[2], std::ios::binary);
@@ -398,6 +447,7 @@ int main(int count, char** words) {
     refusing();
     seeing();
     checking();
+    writing();
     std::printf(failures ? "%d failures\n" : "All good\n", failures);
     return failures;
 }

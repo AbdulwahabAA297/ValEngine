@@ -54,6 +54,7 @@ void App::restartBots() {
     resetParts();
     bots.reset(test.on ? 7u : std::random_device{}());
     if (drill) drill->reset(test.on ? 7u : std::random_device{}());
+    standAtStart();  // trainer
 }
 
 // Its own key: everything from the start, with the 3, 2, 1.
@@ -107,6 +108,7 @@ void App::respawn() {
     bots.shots.clear();
     bots.steps.clear();
     if (drill) drill->playerBack();
+    standAtStart();  // trainer
     if (weapon.ready()) weapon.reset();
 }
 
@@ -181,7 +183,7 @@ void App::playerShot(std::vector<Bullet>& bullets, const Damage& damage, bool is
         b.hitAt = c.dist;
         if (!c.found) continue;
         hitEffect(c, b.from + b.dir * c.dist, b.dir, damage.falloff(c.dist) * b.path.left(c.dist));
-        if (records()) training.recorder.hit(c.who, c.region, c.killed, b.path.left(c.dist) < 1);  // trainer
+        noteHit(c, int(gunInHand()), b.path.left(c.dist) < 1);  // trainer
         (c.region == Head ? head : body) = true;
         dead += c.killed;
         if (!c.killed) continue;
@@ -214,7 +216,7 @@ void App::knifeSwing(const KnifeSwing& g, int which) {
     }
     knife.struck();
     scoreboard.kill(c);
-    if (records()) training.recorder.hit(c.who, c.region, c.killed, false);  // trainer
+    noteHit(c, trainer::kKnifeThing, false);  // trainer
     hitEffect(c, where, knifeDir, 1);
     sound.play(botRenderer.sounds[0]);
     if (c.killed) {
@@ -278,7 +280,7 @@ void App::suffer(const Vec3& eye) {
             continue;
         }
         measures.shotsAgainst++;
-        if (records()) training.recorder.shotAtMe(b.who);  // trainer
+        noteShotAtMe(b);  // trainer
         if (!botRenderer.isSilenced(b.gun)) gameHud.danger(b.who, b.from, time);
         // who shoots without seeing leaves its marks on the wall: they say where the shots come through
         if (b.blind && bots.crosses)
@@ -289,7 +291,7 @@ void App::suffer(const Vec3& eye) {
             }
         if (b.damage <= 0 || life <= 0) continue;
         life -= b.damage;
-        if (records()) training.recorder.hurt(b.who, b.from, b.dir, b.region, life <= 0);  // trainer
+        noteHurt(b);  // trainer
         player.tag(b.wall ? Tag::ThroughWall : Tag::Bullet);
         measures.damageTaken += b.damage;
         gameHud.hurt(b.from, time);

@@ -119,8 +119,10 @@ Command App::testCommand() {
 
 void App::simulate() {
     Command c = hands ? handsCommand() : testCommand();
+    const bool isShown = puppetPlays(c);  // trainer
     bots.rules = mode->botRules(settings, alive);
-    if (test.on) rhythm ? testRhythm() : testHunt();
+    if (exercise()) exercise()->adjust(bots.rules);  // trainer
+    if (test.on && !isShown) rhythm ? testRhythm() : testHunt();
     c.yaw = yaw;
     c.pitch = pitch;
     if (drill) c = drill->steer(c);
@@ -303,7 +305,7 @@ WeaponButtons App::handsButtons(bool fire) const {
 void App::updateWeapons() {
     changeHand();
     const World& world = level.world();
-    const bool pulls = !(drill && drill->holds()) && (test.on ? testFires() : !ui.shopOpen && valid[ActFire]);
+    const bool pulls = !(drill && drill->holds()) && (test.on && !isShown() ? testFires() : !ui.shopOpen && valid[ActFire]);  // isShown: trainer
     const bool fire = stopAllows(pulls) && pulls;  // trainer
     if (botsActive()) {
         hearSteps(camera.eye);
@@ -312,7 +314,7 @@ void App::updateWeapons() {
         if (stood && bots.fallen) placeCamera();  // in this same image the eyes are already out of the head
     }
     if (!pulls) triggerReleased = true;
-    const WeaponButtons buttons = test.on && test.keys.empty() ? testButtons(fire) : handsButtons(fire);
+    const WeaponButtons buttons = test.on && test.keys.empty() && !isShown() ? testButtons(fire) : handsButtons(fire);
     const auto state = [&](float weaponSpeed) {
         const float speed = player.rope ? std::sqrt(dot(player.vel, player.vel)) : horizontalSpeed(player);
         return ShotState{.speed = speed / (settings.mov.maxSpeed * weaponSpeed), .onGround = player.onGround,

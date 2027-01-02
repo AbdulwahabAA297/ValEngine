@@ -28,6 +28,10 @@ struct Stage {
     bool saved = false;  // the measures are in the file
     std::atomic<bool> stop{false};
     std::future<Measures> measuring;
+    // one's own round, seen again in the same place, and back to the training
+    bool film = false;
+    std::array<int, kSeats> slots{};  // the body of each seat, as in Bot::agent
+    Stage() { for (int k = 0; k < kSeats; k++) slots[size_t(k)] = k; }
 };
 
 // The .match files of a folder, each one read only once.

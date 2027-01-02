@@ -2,6 +2,7 @@
 // a file of its own.
 #include "app/app.h"
 #include "game/ui/language.h"
+#include "trainer/room.h"
 #include <algorithm>
 #include <cctype>
 #include <iterator>
@@ -134,17 +135,23 @@ void App::matchPage() {
     if (watch) return watchPage();  // trainer
     matchSide();
     if (!hasWeapons) return;
+    if (exercise() || level.name == trainer::kRoomName) return exercisePage();  // trainer
     const char* own = rhythm ? tr("SONGS") : editor ? tr("DRILL") : takesDrills() ? tr("ATTACK") : level.isSkinsRange ? tr("BOTS") : nullptr;
     std::vector<const char*> names;
     if (own) names.push_back(own);
     const bool hasOptions = takesDrills() && !editor;
-    if (hasOptions) names.insert(names.end(), {tr("DEFENSE"), tr("OPTIONS"), "REPORT"});  // trainer: the report
+    if (hasOptions) names.insert(names.end(), {tr("DEFENSE"), tr("OPTIONS"), "REPORT", "TRAIN"});  // trainer: the last two
     names.push_back(tr("SKIN TEST"));
     int& sub = subpage[MatchPage];
     sub = std::clamp(sub, 0, int(names.size()) - 1);
     kit.subtabs(names, sub);
     if (sub == int(names.size()) - 1) return skinTestRows();
     if (hasOptions && sub == 3) return reportPage();  // trainer
+    if (hasOptions && sub == 4) {
+        kit.beginList("train", MenuKit::kUnderSubtabs);
+        trainRows(textOf(level.name));
+        return kit.endList();
+    }
     if (sub == 2) {
         kit.beginList("options", MenuKit::kUnderSubtabs);
         kit.section(tr("DRILLS"));

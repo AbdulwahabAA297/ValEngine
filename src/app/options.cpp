@@ -2,6 +2,7 @@
 #include "engine/assets/data_names.h"
 #include "game/settings/keys.h"
 #include <windows.h>
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -123,6 +124,8 @@ Options readOptions() {
         }
         readEnvironment(t);
         o.match = env("VAL_WATCH");  // trainer
+        o.start = env("VAL_OPEN");
+        std::replace(o.start.begin(), o.start.end(), ' ', '\n');
         sscanf_s(env("VAL_WATCH_AT").c_str(), "%f %f %f %f", &t.watchAt[0], &t.watchAt[1], &t.watchAt[2], &t.watchAt[3]);
     } else if (argc >= 3 && std::wstring(argv[1]) == L"--map") {
         o.map = argv[2];

@@ -59,6 +59,17 @@ template <class F> static void fields(Settings& a, F f) {
     f("stop_level", a.stopLevel, 1.f, 3.f);
     f("error_graph", a.errorGraph, 0.f, 3.f);
     f("round_summary", a.roundSummary, 0.f, 1.f);
+    f("help", a.help, 0.f, 2.f);
+    f("guide_line", a.guideLine, 0.f, 1.f);
+    f("guide_marker", a.guideMarker, 0.f, 1.f);
+    f("guide_degrees", a.guideDegrees, 0.f, 1.f);
+    f("guides_everywhere", a.guidesEverywhere, 0.f, 1.f);
+    f("train_level", a.trainLevel, 0.f, 3.f);
+    f("show_cards", a.showCards, 0.f, 1.f);
+    f("show_pixels", a.showPixels, 0.f, 1.f);
+    f("game_speed", a.gameSpeed, 50.f, 100.f);
+    f("speed_grows", a.speedGrows, 0.f, 1.f);
+    f("keep_rounds", a.keepRounds, 0.f, 1.f);
 }
 
 bool loadSettings(Settings& a, const std::filesystem::path& file) {

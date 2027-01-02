@@ -38,6 +38,7 @@
 #include "game/weapons/impacts.h"
 #include "game/weapons/skins.h"
 #include "game/weapons/weapon.h"
+#include "trainer/guides.h"
 #include "trainer/order.h"
 #include "trainer/stage.h"
 #include "trainer/training.h"
@@ -85,7 +86,7 @@ private:
     void advanceClock();
     void close();
     void message(const std::string& text, const char* title, UINT icon) const;
-    bool playing() const { return !ui.menuOpen && (ui.focused || test.on); }
+    bool playing() const { return !ui.menuOpen && !guides.card && (ui.focused || test.on); }  // the card: trainer
     const Camera& viewCamera() const { return test.hasCamera ? test.camera : camera; }
     double elapsed() const { return time - startTime; }  // seconds since the match opened
 
@@ -260,6 +261,61 @@ private:
     void reportPage();
     void trainerRows();
     trainer::Training training;
+    void writeResults(const std::string& now, const std::vector<std::string>& lines);
+    void growSpeed(bool clean);
+    void noteHit(const Hit& hit, int thing, bool wall);
+    void noteShotAtMe(const BotShot& shot);
+    void noteHurt(const BotShot& shot);
+    // trainer/exercises.cpp
+    trainer::Exercise* exercise() const;
+    const trainer::History& past();
+    std::shared_ptr<const Ways> waysNow() const;
+    std::optional<trainer::Grade> fixedLevel() const;
+    const std::map<std::string, trainer::Known>& levelsFor(const std::string& kind, const std::string& source, const std::string& key);
+    bool isShown() const;
+    bool walksByItself(Command& c);
+    bool startOrder(const trainer::Order& order);
+    void startExercise(std::unique_ptr<trainer::Exercise> e);
+    void standAtStart();
+    void showCard();
+    void cardKeys();
+    trainer::Recorder::Me meNow() const;
+    bool puppetPlays(Command& c);
+    int thingInHand() const;
+    void startFilm();
+    void stepFilm();
+    void endFilm(bool won, const std::string& how);
+    void openFilm(std::shared_ptr<const trainer::Match> match, const std::array<int, trainer::kSeats>* slots, int round, double ms, int seat, const std::string& name);
+    void closeFilm();
+    void seeFight(size_t report, const trainer::Fight& fight, bool his);
+    void loadPixels();
+    void savePixels();
+    void keepPixel();
+    void notify(const std::string& notice);
+    void newRoute();
+    void markAngle();
+    void saveDraft();
+    std::string calloutAt(const Vec3& feet) const;
+    void routeFromDrill();
+    // trainer/show_guides.cpp
+    bool project(const Vec3& p, ImVec2& at, float* depth = nullptr) const;
+    bool guidesOn() const;
+    void drawGuides();
+    void drawHeadLine();
+    void drawNextAngle();
+    void drawHint(const trainer::Hint& h);
+    void drawPixels();
+    void drawDraft();
+    void drawStep();
+    void drawCard();
+    float guideView[16]{};
+    trainer::Guides guides;
+    // trainer/train_page.cpp
+    void open(const trainer::Order& order);
+    void trainRows(const std::string& map);
+    void guideRows();
+    void exercisePage();
+    void lessonsPage();
     // trainer/my_files.cpp
     std::filesystem::path rootFolder() const;
     void pollMyFiles();

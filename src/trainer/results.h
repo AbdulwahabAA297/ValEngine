@@ -1,5 +1,6 @@
 // The results, as lines of JSON that are only ever added: results/2027-01.jsonl. Flat objects, and null for what did not apply or could not be measured.
 #pragma once
+#include "trainer/angles.h"
 #include "trainer/recorder.h"
 #include <filesystem>
 #include <optional>
@@ -49,6 +50,9 @@ private:
 JsonLine lineFor(const char* kind, const std::string& time, const Context& c);  // with the keys that every line has
 std::string fightLine(const std::string& time, const Context& c, const Fight& f);
 std::string roundLine(const std::string& time, const Context& c, const RoundReport& r, const RoundEnd& e);
+
+std::string angleLine(const std::string& time, const Context& c, const AnglePlace& p, const AngleTry& t, const char* level, const std::optional<float>& seenBeforeShot = {},
+    const std::optional<bool>& stopped = {}, const std::optional<bool>& backToCover = {});
 
 std::string timeNow();   // 2027-01-02T21:14:05+02:00
 std::string newRun();    // the id of a visit

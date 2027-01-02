@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 
 namespace trainer {
@@ -11,9 +12,9 @@ namespace {
         "Guardian", "Phantom", "Vandal", "Warden", "Marshal", "Outlaw", "Operator", "Ares", "Odin", "Knife", "Ability", "Spike", "Fall", "-"};
 
     // The words of a line, one after the other.
-    class Words {
+    class MatchWords {
     public:
-        explicit Words(std::string_view line) : left_(line) {}
+        explicit MatchWords(std::string_view line) : left_(line) {}
         std::string_view next() {
             while (!left_.empty() && left_.front() == ' ') left_.remove_prefix(1);
             const size_t end = std::min(left_.find(' '), left_.size());
@@ -36,7 +37,7 @@ namespace {
         }
         // "-" is what the replay does not say
         float orElse(float otherwise, bool* known = nullptr) {
-            Words ahead = *this;
+            MatchWords ahead = *this;
             if (ahead.next() == "-") {
                 *this = ahead;
                 if (known) *known = false;
@@ -136,7 +137,7 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
         }
         if (l.empty() || l.front() == '#') return true;
         if (ended >= 0) return fail(n, "there is something after the end");
-        Words w(l);
+        MatchWords w(l);
         if (l.front() == '-' || (l.front() >= '0' && l.front() <= '9')) {
             if (!track) return fail(n, "a position that belongs to nobody");
             Sample s;
@@ -265,7 +266,7 @@ MatchHead headOf(std::string_view text) {
         }
         // almost all of the file is positions
         if (l.empty() || l.front() == '-' || (l.front() >= '0' && l.front() <= '9')) return true;
-        Words w(l);
+        MatchWords w(l);
         const std::string_view what = w.next();
         if (what == "id") h.id = w.next();
         else if (what == "map") h.map = w.next();
@@ -287,6 +288,52 @@ MatchHead headOf(std::string_view text) {
         h.map.clear();
     }
     return h;
+}
+
+std::string matchText(const Match& m) {
+    std::string t = "match 1\nid " + m.id + "\nmap " + m.map + "\nmode " + m.mode + "\ndate " + m.date + '\n';
+    char b[160];
+    const auto add = [&](const char* how, auto... v) {
+        std::snprintf(b, sizeof b, how, v...);
+        t += b;
+    };
+    for (size_t k = 0; k < m.fighters.size(); k++) {
+        const Fighter& f = m.fighters[k];
+        t += "player " + std::to_string(k + 1) + ' ' + std::to_string(f.team) + ' ' + f.agent + (f.me ? " 1 " : " 0 ") + f.label + '\n';
+    }
+    size_t samples = 0;
+    for (const Round& r : m.rounds) {
+        add("round %d %d %d\nscore %d %d\n", r.number, r.attackers, r.length, r.before[0], r.before[1]);
+        for (const Held& h : r.held) add("weapon %d %d %s\n", h.ms, h.who + 1, thingName(h.thing));
+        for (const Health& h : r.health) add("life %d %d %.0f %.0f\n", h.ms, h.who + 1, double(h.health), double(h.armour));
+        for (size_t k = 0; k < r.tracks.size(); k++) {
+            if (r.tracks[k].empty()) continue;
+            add("track %d\n", int(k) + 1);
+            // whoever reads it works out the height of the body from the flags, and takes the feet from there
+            std::vector<Sample> as = r.tracks[k];
+            for (Sample& s : as) s.feet.z = 0;
+            stand(as);
+            for (size_t i = 0; i < as.size(); i++, samples++) {
+                const Sample& s = r.tracks[k][i];
+                add("%d %.1f %.1f %.1f %.2f %.2f %d\n", s.ms, double(s.feet.x), double(s.feet.y), double(s.feet.z - as[i].feet.z), double(s.yaw), double(s.pitch), int(s.flags));
+            }
+        }
+        for (const Shot& s : r.shots) {
+            if (s.known) add("shot %d %d %s %.2f %.2f\n", s.ms, s.who + 1, thingName(s.thing), double(s.yaw), double(s.pitch));
+            else add("shot %d %d %s - -\n", s.ms, s.who + 1, thingName(s.thing));
+        }
+        static constexpr const char* kWhere[]{"body", "head", "leg"};
+        for (const Blow& h : r.blows) add("hit %d %d %d %s %s %.0f %d\n", h.ms, h.from + 1, h.to + 1, thingName(h.thing), kWhere[std::clamp(h.region, 0, 2)], double(h.damage), int(h.wall));
+        for (const Death& d : r.deaths) add("kill %d %d %d %s %d %d\n", d.ms, d.killer + 1, d.victim + 1, thingName(d.thing), int(d.head), int(d.wall));
+        for (const trainer::Mark& k : r.revives) add("revive %d %d\n", k.ms, k.who + 1);
+        for (const trainer::Mark& k : r.carries) add("carry %d %d\n", k.ms, k.who + 1);
+        for (const trainer::Mark& k : r.plantings) add("plantstart %d %d\n", k.ms, k.who + 1);
+        if (r.planted) add("plant %d %d %.1f %.1f %.1f %.2f %s\n", r.plant.ms, r.plant.who + 1, double(r.plant.at.x), double(r.plant.at.y), double(r.plant.at.z), double(r.plant.yaw), r.plant.site.c_str());
+        for (const Defuse& d : r.defuses) add("%s %d %d\n", d.what == Defuse::Starts ? "defusestart" : d.what == Defuse::Stops ? "defusestop" : "defused", d.ms, d.who + 1);
+        if (r.exploded >= 0) add("exploded %d\n", r.exploded);
+        if (r.winner) t += "won " + std::to_string(r.winner) + ' ' + (r.how.empty() ? "elimination" : r.how) + '\n';
+    }
+    return t + "end " + std::to_string(samples) + '\n';
 }
 
 MatchHead matchHead(const std::filesystem::path& file) {

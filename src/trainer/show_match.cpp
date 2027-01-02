@@ -95,7 +95,7 @@ bool App::seatIsMine(int seat) const {
 GameHud::Fighter App::matchFighter(int seat) const {
     if (seat == kNobody) return {"", ""};
     const Fighter& f = watch->viewer->match.fighters[size_t(seat)];
-    const AgentBody* a = botRenderer.agents.at(seat);
+    const AgentBody* a = botRenderer.agents.at(watch->slots[size_t(seat)]);
     std::string face = a ? a->file : "";
     if (face.empty())
         for (const Agent& k : agents)
@@ -217,7 +217,7 @@ void App::jumpToMoment() {
     if (bots.list.size() != size_t(kSeats)) bots.list.assign(size_t(kSeats), Bot{});
     for (int k = 0; k < kSeats; k++) {
         bots.list[size_t(k)] = Bot{};
-        bots.list[size_t(k)].agent = k;
+        bots.list[size_t(k)].agent = s.slots[size_t(k)];
     }
     gameHud.clear();
     impacts.clear();
@@ -234,7 +234,7 @@ void App::stepMatch(bool quiet) {
     const double before = s.at;
     s.at += kStepMs;
     for (int k = 0; k < kSeats; k++) {
-        const AgentBody* a = botRenderer.agents.at(k);
+        const AgentBody* a = botRenderer.agents.at(s.slots[size_t(k)]);
         bots.list[size_t(k)].body = a ? a->body : 0;
         placeSeat(k, s.at, quiet);
     }
@@ -274,7 +274,7 @@ void App::watchFrame(bool isPlaying) {
     const bool yes = press('Y'), no = press('N');
     if (press('H')) s.clean = !s.clean;
     if (press('R')) v.again(level.world());
-    if (press('C')) askMoment(nextMoment());
+    if (press('C') && !s.moments.empty()) askMoment(nextMoment());
     if (s.asking >= 0 && (yes || no)) v.seen ? answerMoment(yes ? Yes : No) : void();
     else if (no) s.names = !s.names;
     if (isPlaying) v.update(in, level.world());
@@ -300,7 +300,7 @@ void App::watchFrame(bool isPlaying) {
 void App::castAgents() {
     Stage& s = *watch;
     AgentPool& pool = botRenderer.agents;
-    if (!botRenderer.isReady() || pool.known() == s.agentsKnown) return;
+    if (!botRenderer.isReady() || s.film || pool.known() == s.agentsKnown) return;
     s.agentsKnown = pool.known();
     std::vector<std::string> files(size_t(kSeats), "");
     for (const Agent& a : loadAgents(dataFolder / L"agents"))
@@ -476,6 +476,10 @@ void App::drawWatchHud() {
     const std::string keys = v.flies ? "SPACE stop     LEFT RIGHT 5 seconds     UP DOWN speed     WASD E Q fly     SHIFT faster     F back to the player     C check     ESC menu"
                                      : "SPACE stop     LEFT RIGHT 5 seconds     UP DOWN speed     1 to 0 or click: whose eyes     F fly     , . round     N names     C check     ESC menu";
     art.text(HudArt::Regular, 9, {center - art.measure(HudArt::Regular, 9, keys).x / 2, kPanel + 99}, keys, MenuKit::cream(.75f));
+    if (s.film) {
+        const std::string back = "ENTER  back to the training";
+        art.text(HudArt::Medium, 13, {center - art.measure(HudArt::Medium, 13, back).x / 2, kPanel - 34}, back, MenuKit::green(), {0, 0, 0, .7f});
+    }
 
     if (s.asking < 0) return;
     // the moment to look at, and its question
@@ -544,14 +548,22 @@ void App::drawPeople() {
 void App::watchPage() {
     Stage& s = *watch;
     Viewer& v = *s.viewer;
-    kit.sideTitle("WATCHING", mapTitle(level.name));
-    if (kit.side("OTHER MATCHES")) go(L"Menu");
+    kit.sideTitle("WATCHING", s.film ? "YOUR ROUND" : mapTitle(level.name));
+    if (s.film && kit.side("BACK TO THE TRAINING")) {
+        closeFilm();
+        ui.menuOpen = false;
+        return;
+    }
+    if (kit.side(s.film ? "MAIN MENU" : "OTHER MATCHES")) go(L"Menu");
     if (kit.side("QUIT GAME")) kit.ask("quit");
     kit.sideGap(18);
     if (kit.confirm("quit", "QUIT GAME", "Close ValEngine? Your settings and your answers are saved.", "QUIT")) ui.quit = true;
     int& sub = subpage[MatchPage];
     sub = std::clamp(sub, 0, 2);
-    kit.subtabs({"ROUNDS", "CHECK", "KEYS"}, sub);
+    if (s.film) {
+        sub = 2;
+        kit.subtabs({"KEYS"}, 0);
+    } else kit.subtabs({"ROUNDS", "CHECK", "KEYS"}, sub);
     kit.beginList(sub == 0 ? "rounds" : sub == 1 ? "check" : "keys", MenuKit::kUnderSubtabs);
     if (sub == 0) {
         const int me = v.match.me(), mine = me == kNobody ? 1 : v.match.fighters[size_t(me)].team;

@@ -39,7 +39,7 @@ public:
     };
     virtual News news() const = 0;  // how the round ended
     float wait() const { return wait_; }  // seconds until it starts
-    Spike* spike() { return spike_ ? &*spike_ : nullptr; }  // null in those without one
+    virtual Spike* spike() { return spike_ ? &*spike_ : nullptr; }  // null in those without one; virtual: trainer
 protected:
     std::optional<Spike> spike_;  // of this round
     float wait_ = kCountdown;

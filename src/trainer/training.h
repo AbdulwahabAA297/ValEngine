@@ -15,6 +15,7 @@ struct Training {
     bool starts = true;  // another round begins as soon as the countdown ends
     bool ended = false;  // and this one was already told
     bool retry = false;
+    int speed = 100;  // when the round began, in % of the real one
     double endedAt = -99;
     float accurate = 148;  // accurateSpeed of the weapon in the hands
     std::string accurateOf;

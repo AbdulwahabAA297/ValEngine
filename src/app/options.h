@@ -85,6 +85,7 @@ struct Options {
     std::array<double, 2> matchAt{0, -1};  // trainer: as in Program::Next
     std::string item;  // the same
     std::vector<std::string> order;  // trainer: what comes after --open (trainer/order.h)
+    std::string start;  // trainer: the same, once the place it needs is open
     std::string check, sight;  // trainer: a match to look at without a window, --check and --sight
     std::filesystem::path exe;
     std::string version;  // of this delivery: tools/dev.ps1 leaves it in version.txt, next to the application

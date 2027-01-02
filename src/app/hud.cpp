@@ -40,6 +40,7 @@ void App::drawHud() {
         if (!rhythm) hudGame();
         hudTop();
         drawTraining();  // trainer
+        drawGuides();
         gameHud.drawVersion(options.version);
         hudChat();
         if (valid[ActScoreboard]) hudBoard();

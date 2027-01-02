@@ -69,7 +69,7 @@ def make_map():
     triangles = b''.join(f(*p) for t in solid for p in t)
     for only in range(4):
         out += i(len(solid) if only in (0, 3) else 0) + (triangles + bytes([5]) * len(solid) if only in (0, 3) else b'')
-    return out + i(0) + i(0) + i(0) + i(0)  # fall zones, parts, ropes and portals
+    return out + i(0) + i(0, 0) + i(0, 0, 0) + i(0, 0)  # fall zones; parts and their sounds; ropes, winds and sounds; portals and sounds
 
 
 IDENTITY = (0, 0, 0, 1, 0, 0, 0, 1, 1, 1)
@@ -171,6 +171,12 @@ def main():
     spots = [(2000, 0, 0), (2500, 900, 0), (1500, -800, 1), (3300, 0, 0), (2400, -900, 0), (3300, 2700, 0)]
     (drills / 'test.drill').write_text(f'drill 1\ntitle Test\nmap {name}\nsite \nseconds 60\nfill 100 100\nstart -1200 0 1 0\n'
                                        + ''.join(f'spot {x} {y} {160 if y > 2000 else 0} 3.14159 13 {c} 0\n' for x, y, c in spots))
+    routes = data.parent / 'routes'
+    routes.mkdir(exist_ok=True)
+    angles = [((-900, -700, 0), (1500, -560, 0), 'Crates', 100), ((-500, -760, 0), (2000, 200, 0), 'Middle', 0), ((-60, -700, 0), (900, -1900, 0), 'Behind the wall', 100)]
+    (routes / 'test.route').write_text(f'route 1\ntitle Through the gap\nmap {name}\nside attack\nsource editor\ngoal Get your crosshair on each angle before it opens\n'
+                                       + ''.join(f'angle a{n + 1}\nstand {s[0]} {s[1]} {s[2]}\nenemy {e[0]} {e[1]} {e[2]} 0\nchance {c}\nweapon 13\ncallout {t}\nwhy Made up\n' for n, (s, e, t, c) in enumerate(angles))
+                                       + f'end {len(angles)}\n')
     (data / 'WeaponStats.txt').write_text('TRN1\n' + (ROOT / 'tests' / 'weapon_stats.txt').read_text())
 
 

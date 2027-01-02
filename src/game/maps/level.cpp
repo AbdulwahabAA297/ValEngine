@@ -1,4 +1,5 @@
 #include "game/maps/level.h"
+#include "trainer/room.h"
 #include <cmath>
 #include <filesystem>
 #include <iterator>
@@ -92,7 +93,7 @@ namespace {
         void (*build)(Level&);
     };
 
-    constexpr BuiltIn kBuiltIns[] = {{L"Menu", menuSky}, {L"Skins", skinsRange}, {L"Rhythm", rhythmRoom}};
+    constexpr BuiltIn kBuiltIns[] = {{L"Menu", menuSky}, {L"Skins", skinsRange}, {L"Rhythm", rhythmRoom}, {trainer::kRoomName, trainer::room}};  // the last one: trainer
 }
 
 void buildLevel(Level& level, const std::wstring& request) {

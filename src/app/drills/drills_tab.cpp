@@ -18,7 +18,7 @@ void App::changeMatch(const DrillPlan* plan) {
     stopRoundSounds();
     if (!drillHome) drillHome = {level.start, level.startYaw};
     if (plan) {
-        level.drill = plan->defense ? DefenseDrill::place(*plan) : AttackDrill::place(*plan);
+        level.drill = exercise() ? exercise()->place() : plan->defense ? DefenseDrill::place(*plan) : AttackDrill::place(*plan);  // exercise: trainer
         level.start = {};
         level.start.pos = plan->start + Vec3{0, 0, 1};
         level.startYaw = plan->yaw;
@@ -44,6 +44,7 @@ void App::playDrill(const std::filesystem::path& file) {
     DrillPlan plan;
     if (!loadPlan(plan, file)) return;
     drillFile = file;
+    closeFilm();  // trainer
     editor.reset();
     if (plan.defense) drill = std::make_unique<DefenseDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
     else drill = std::make_unique<AttackDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
@@ -262,6 +263,7 @@ void App::drillsPage() {
     if (drill) {
         if (kit.side(tr("EDIT THIS DRILL"))) return editDrill(drillFile);
         if (kit.side(tr("COPY DRILL CODE"))) shareDrill(drillFile);
+        if (kit.side("AS A ROUTE")) return routeFromDrill();  // trainer
         if (kit.side(tr("LEAVE THE DRILL"))) {
             leaveDrill();
             ui.menuOpen = false;

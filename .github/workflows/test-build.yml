@@ -52,8 +52,12 @@ jobs:
           Expand-Archive build/package/ValEngine/play/source/code.zip $copy
           Expand-Archive build/package/ValEngine/play/source/libraries.zip $copy
           Set-Content "$copy\nuget.config" '<configuration><packageSources><clear /></packageSources></configuration>'
-          powershell -File "$copy\tools\dev.ps1" build 2>&1 | Select-Object -Last 3 | Tee-Object results/from_copy.txt
-          powershell -File "$copy\tools\dev.ps1" package 2>&1 | Select-Object -Last 8 | Tee-Object -Append results/from_copy.txt
+          # what goes to the error stream is not always an error
+          $ErrorActionPreference = 'Continue'
+          powershell -File "$copy\tools\dev.ps1" build 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 3 | Tee-Object results/from_copy.txt
+          if ($LASTEXITCODE) { exit 1 }
+          powershell -File "$copy\tools\dev.ps1" package 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 8 | Tee-Object -Append results/from_copy.txt
+          if ($LASTEXITCODE) { exit 1 }
       - name: The results
         if: always()
         shell: bash

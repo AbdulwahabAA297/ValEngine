@@ -75,3 +75,12 @@ Show 'bodies_plant' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 0 1 3'; VAL_TIME 
 Show 'drill' 0 @{ VAL_DRILL = 'test'; VAL_BOTS = '6'; VAL_BOTS_MODE = 'a'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '25' } $world
 $lines = Get-ChildItem "$($work.FullName)\drill\results" -Filter *.jsonl -ErrorAction SilentlyContinue
 if ($lines) { Copy-Item $lines.FullName "$Folder\drill.jsonl" } else { 'FAIL the drill wrote no results' | Add-Content "$Folder\look.txt" }
+
+# the trainings of this version
+foreach ($t in '3', '9', '22') { Show "route$t" 0 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_ACTION = 'walk'; VAL_WEAPON = 'Vandal'; VAL_TIME = $t } $world }
+Show 'card' 0 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_WEAPON = 'Vandal'; VAL_TIME = '.9' } $world
+Show 'train' 1 @{ VAL_TAB = '0'; VAL_SUBTAB = '4'; VAL_TIME = '4' } $world
+Show 'report' 1 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_TAB = '0'; VAL_SUBTAB = '0'; VAL_TIME = '4' } $world
+$room = "$($work.FullName)\world\data\Room.map"
+foreach ($l in 'slice', 'wide', 'repeek') { Show "lesson_$l" 0 @{ VAL_OPEN = "lesson $l demo"; VAL_BOTS = '3'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $room }
+Get-ChildItem "$($work.FullName)\route22\results" -Filter *.jsonl -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName "$Folder\route.jsonl" }

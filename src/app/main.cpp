@@ -21,6 +21,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         options.match = program.next->match;  // trainer
         options.matchAt = program.next->matchAt;
         options.item = program.next->item;
+        options.start = program.next->order;
         options.order.clear();
         options.test.clicks.clear();
     }

@@ -56,7 +56,21 @@ add_library(val_rules STATIC
   src/game/ui/language.cpp
   src/game/ui/crosshair.cpp
   src/game/weapons/penetration.cpp
+  src/trainer/angles.cpp
+  src/trainer/cards.cpp
+  src/trainer/exercise.cpp
+  src/trainer/head_line.cpp
+  src/trainer/history.cpp
+  src/trainer/rest.cpp
+  src/trainer/route.cpp
+  src/trainer/route_drill.cpp
+  src/trainer/words.cpp
+  src/trainer/film.cpp
   src/trainer/full_copy.cpp
+  src/trainer/lesson.cpp
+  src/trainer/pixels.cpp
+  src/trainer/puppet.cpp
+  src/trainer/room.cpp
   src/trainer/match_check.cpp
   src/trainer/match_file.cpp
   src/trainer/match_play.cpp
@@ -101,6 +115,7 @@ add_library(val_game STATIC
   src/game/bots/bot_renderer.cpp
   src/game/spike/spike_view.cpp
   src/game/maps/level.cpp
+  src/trainer/room_level.cpp
   src/game/modes/game_mode.cpp
   src/game/ui/countdown.cpp
   src/game/ui/kill_banner.cpp
@@ -164,6 +179,9 @@ add_executable(ValEngine WIN32
   src/app/ropes.cpp
   src/app/map_reads.cpp
   src/app/spike_play.cpp
+  src/trainer/exercises.cpp
+  src/trainer/show_guides.cpp
+  src/trainer/train_page.cpp
   src/trainer/match_list.cpp
   src/trainer/my_files.cpp
   src/trainer/no_window.cpp
@@ -196,7 +214,7 @@ target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")

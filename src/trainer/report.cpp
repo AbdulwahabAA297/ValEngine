@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <tuple>
 
 using namespace trainer;
 
@@ -58,10 +59,19 @@ void App::recordStep() {
     Training& t = training;
     if (!records()) return;
     if (drill->wait() > 0) return;
+    Recorder::Me me = meNow();
+    me.dashing = horizontalSpeed(player) > kDashes;
+    me.updrafting = player.vel.z > kFlies;
+    if (usesAbilities()) me.dashReady = abilities->slots[AbilityE].charges > 0;
+    me.accurate = t.accurate;
+    me.fov = camera.fovH;
+    Exercise* x = exercise();
+    if (x) x->see(me);
     if (t.starts) {
         t.starts = false;
         std::vector<Vec3> places;
-        if (const auto* attack = dynamic_cast<const AttackDrill*>(drill.get()))
+        if (x) places = x->places();
+        else if (const auto* attack = dynamic_cast<const AttackDrill*>(drill.get()))
             for (const DrillSpot& s : attack->plan().spots) places.push_back(s.pos);
         Bot b;
         b.j.height = 196;
@@ -70,28 +80,15 @@ void App::recordStep() {
         t.recorder.heads.crouched = bots.head(b);
         t.recorder.start(std::move(places));
         t.context.round++;
+        t.speed = int(std::lround(settings.gameSpeed));
+        startFilm();
     }
     if (!t.recorder.isGoing()) return;
-    Recorder::Me me;
-    me.feet = player.pos;
-    me.vel = player.vel;
-    me.eye = player.eye;
-    me.height = player.height;
-    me.yaw = yaw;
-    me.pitch = pitch;
-    me.onGround = player.onGround;
-    me.alive = life > 0;
-    me.reloading = hand != 2 && weapon.ready() && weapon.reloading();
-    me.bullets = weapon.ready() ? weapon.bullets : 0;
-    me.dashing = horizontalSpeed(player) > kDashes;
-    me.updrafting = player.vel.z > kFlies;
-    if (usesAbilities()) me.dashReady = abilities->slots[AbilityE].charges > 0;
-    me.accurate = t.accurate;
-    me.fov = camera.fovH;
     std::vector<Recorder::Enemy> them;
     them.reserve(bots.list.size());
     for (const Bot& b : bots.list) them.push_back({b.j.pos, b.j.height, b.alive, int(b.gun)});
     t.recorder.step(level.world(), me, them, kStep);
+    stepFilm();
 }
 
 // One pull of the trigger. False: its bullets do no damage.
@@ -99,8 +96,37 @@ bool App::recordShot() {
     Training& t = training;
     const bool fast = tooFast(), first = time - std::exchange(t.lastBullet, time) > .2;
     t.graph.push_back({time, t.moving, t.own, fast});
-    if (records()) t.recorder.shot(t.own, t.moving);
+    if (records()) {
+        t.recorder.shot(t.own, t.moving);
+        guides.film.shot(Film::kMe, thingInHand(), yaw, pitch);
+        if (Exercise* x = exercise()) x->fired(first, fast);
+    }
     return t.stop.bullet(stopMode(), first, fast);
+}
+
+namespace {
+    int regionOf(int region) { return region == Head ? 1 : region == Leg ? 2 : 0; }
+}
+
+void App::noteHit(const Hit& hit, int thing, bool wall) {
+    if (!records()) return;
+    training.recorder.hit(hit.who, hit.region, hit.killed, wall);
+    guides.film.hit(Film::kMe, hit.who, thing, regionOf(hit.region), hit.damage, wall);
+    if (hit.killed) guides.film.died(hit.who, Film::kMe, thing, hit.region == Head, wall);
+    if (Exercise* x = exercise()) x->hitSomebody(hit.who, hit.region, hit.killed);
+}
+
+void App::noteShotAtMe(const BotShot& shot) {
+    if (!records()) return;
+    training.recorder.shotAtMe(shot.who);
+    guides.film.shot(shot.who, int(shot.gun), std::atan2(shot.dir.y, shot.dir.x), std::asin(std::clamp(shot.dir.z, -1.f, 1.f)));
+}
+
+void App::noteHurt(const BotShot& shot) {
+    if (!records()) return;
+    training.recorder.hurt(shot.who, shot.from, shot.dir, shot.region, life <= 0);
+    guides.film.hit(shot.who, Film::kMe, int(shot.gun), regionOf(shot.region), shot.damage, shot.wall);
+    if (life <= 0) guides.film.died(Film::kMe, shot.who, int(shot.gun), shot.region == Head, shot.wall);
 }
 
 // Once per frame: a round that ended is told and written.
@@ -113,17 +139,25 @@ void App::pollRounds() {
     if (news.text.empty() || t.starts) return;
     t.ended = true;
     t.endedAt = time;
+    Exercise* x = exercise();
     RoundEnd e;
     e.won = news.good;
     const Spike* s = drill->spike();
     e.ended = life <= 0 || news.text == "YOU DIED" ? "died" : s && s->state() == Spike::Defused ? "defused" : s && s->state() == Spike::Exploded ? "exploded" : news.good ? "cleared" : "time";
+    if (x && x->ended()) {
+        e.ended = x->ended()->how;
+        e.job = x->job();
+        e.jobDone = x->jobDone();
+    }
     if (const auto* attack = dynamic_cast<const AttackDrill*>(drill.get())) e.bots = int(attack->drawn().size());
+    else if (x) e.bots = int(x->plan().spots.size());
     else e.bots = int(bots.list.size());
     const RoundReport r = t.recorder.finish();
     Context& c = t.context;
     c.map = textOf(level.name);
-    c.mode = "drill";
-    c.source = textOf(drillFile.filename());
+    c.mode = x ? x->mode : "drill";
+    c.source = x ? x->source : textOf(drillFile.filename());
+    if (!level.hasMap) c.map.clear();
     c.retry = std::exchange(t.retry, false);
     c.rank = kRanks[size_t(settings.botsRank)].name;
     c.weapon = hand == 2 ? "Knife" : weapon.name();
@@ -132,17 +166,41 @@ void App::pollRounds() {
     static constexpr const char* kModes[]{"", "lock", "show", "test"};
     c.stopTrainer = kModes[size_t(t.stop.now(stopMode()))];
     c.agent = agentName();
+    c.help = guidesOn() ? "learn" : settings.help == 2 ? "test" : "play";
+    c.gameSpeed = t.speed;
     if (c.run.empty()) c.run = newRun();
     const std::string now = timeNow();
-    std::vector<std::string> lines;
-    for (const Fight& f : r.fights) lines.push_back(fightLine(now, c, f));
-    lines.push_back(roundLine(now, c, r, e));
-    if (!test.on && !addResults(rootFolder() / L"results", now, lines)) chat.say(ChatLog::Channel::Warning, "The results could not be written in the folder \"results\"", time);
-    if (test.on) addResults(test.folder / L"results", now, lines);
+    if (!x || x->counts) {
+        std::vector<std::string> lines;
+        if (x) lines = x->lines(now, c);
+        if (!x || x->tellsFights())
+            for (const Fight& f : r.fights) lines.push_back(fightLine(now, c, f));
+        lines.push_back(roundLine(now, c, r, e));
+        writeResults(now, lines);
+    }
+    growSpeed(e.won && r.mistake() == NoMistake);
     t.reports.push_back(r);
     t.ends.push_back(e);
+    endFilm(e.won, e.ended == "died" ? "elimination" : e.ended);
     if (t.reports.size() > 60) t.reports.erase(t.reports.begin()), t.ends.erase(t.ends.begin());
     t.shown = 0;
+}
+
+// In the file, and for what is worked out from it while the program is open.
+void App::writeResults(const std::string& now, const std::vector<std::string>& lines) {
+    if (lines.empty()) return;
+    const auto folder = test.on ? test.folder / L"results" : rootFolder() / L"results";
+    if (!addResults(folder, now, lines)) chat.say(ChatLog::Channel::Warning, "The results could not be written in the folder \"results\"", time);
+    past();
+    for (const std::string& l : lines) program.history.get()->add(l);
+}
+
+// Slow to full speed: every clean round brings it closer to the real one.
+void App::growSpeed(bool clean) {
+    if (settings.gameSpeed >= 100 || settings.speedGrows <= 0) return;
+    const float before = settings.gameSpeed;
+    settings.gameSpeed = std::clamp(settings.gameSpeed + (clean ? 10.f : -5.f), 50.f, 100.f);
+    if (settings.gameSpeed != before) notify(clean ? "Clean. Now at " + std::to_string(int(settings.gameSpeed)) + "% of the real speed." : "Back to " + std::to_string(int(settings.gameSpeed)) + "%. Clean first, then fast.");
 }
 
 // Another drill, or the same one from the start: another visit.
@@ -221,13 +279,16 @@ void App::drawErrorGraph() {
 void App::drawSummary() {
     const Training& t = training;
     const RoundReport& r = t.reports.back();
-    if (r.fights.empty()) return;
+    const Exercise* now = exercise();
+    const std::string own = now ? now->summary() : std::string();
+    if (r.fights.empty() && own.empty()) return;
     HudArt& art = gameHud.art;
     const int won = int(std::count_if(r.fights.begin(), r.fights.end(), [](const Fight& f) { return f.result == FightEnd::Won; }));
     std::string first = std::to_string(won) + " of " + std::to_string(r.fights.size()) + (r.fights.size() == 1 ? " fight won." : " fights won.");
     if (r.bursts) first += "  " + std::to_string(r.bursts - r.burstsMoving) + " of " + std::to_string(r.bursts) + " first bullets shot standing.";
+    if (!own.empty()) first = own;
     const Mistake m = r.mistake();
-    const std::string second = m == NoMistake ? "Nothing to correct." : mistakeText(m);
+    const std::string second = m != NoMistake ? mistakeText(m) : own.empty() ? "Nothing to correct." : "";
     const float wide = std::max(art.measure(HudArt::Medium, 13, first).x, art.measure(HudArt::Medium, 13, second).x) + 44, x = art.width() / 2 - wide / 2;
     constexpr float kTop = 786;
     art.rect({x, kTop}, {wide, 76}, MenuKit::dark(.62f));
@@ -262,7 +323,13 @@ void App::reportPage() {
         const std::string how = f.result == FightEnd::Won ? "won" : f.result == FightEnd::Lost ? "lost" : "broke off";
         std::snprintf(b, sizeof b, "Fight %d: %s    %s at %.0f m", f.number, how.c_str(), *gunOf(f.enemyGun) ? gunOf(f.enemyGun) : "enemy", double(f.distance));
         ImGui::PushID(f.number);
-        kit.actions(b, peekName(f.peek) == std::string("none") ? "" : peekName(f.peek), {});
+        const bool isFilmed = t.reports.size() - which <= guides.films.size();
+        const int see = kit.actions(b, peekName(f.peek) == std::string("none") ? "" : peekName(f.peek), {"MY EYES", "HIS EYES"}, isFilmed ? 0 : 3);
+        if (see >= 0) {
+            ImGui::PopID();
+            kit.endList();
+            return seeFight(which, f, see == 1);
+        }
         kit.note(fightText(f));
         ImGui::PopID();
     }

@@ -125,6 +125,7 @@ int App::run(HINSTANCE instance) {
     }
     tellTrainer();  // trainer
     if (!options.order.empty()) follow(trainer::orderFrom(options.order));
+    if (!options.start.empty()) startOrder(trainer::orderFrom(options.start));
     measures.openingMs = (now() - asked) * 1000;
     bool chineseInput = inChinese();
     while (!ui.quit) {
@@ -298,6 +299,7 @@ void App::advanceClock() {
     time = test.fixedStep > 0 ? previousTime + test.fixedStep : now();
     frameGap = time - previousTime;
     dt = float(std::min(frameGap, 0.1));
+    if (drill && settings.gameSpeed < 100 && !test.on) dt *= settings.gameSpeed / 100;  // trainer: slow to full speed
     previousTime = time;
     measures.frames++;
     durations.push_back(dt);
@@ -370,6 +372,7 @@ bool App::frame() {
     // The menus change what is open during the frame; the decisions of this frame use what was open at its start.
     const bool isPlaying = playing();
     readKeys();
+    cardKeys();  // trainer
     drillKeys();
     if (rhythm) {
         rhythm->update(dt, isPlaying && !ui.shopOpen, test.on ? test.volume : settings.musicVolume, settings);

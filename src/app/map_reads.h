@@ -23,6 +23,7 @@ public:
     ~MapReads();
     enum class State { None, Waiting, Reading, Failed };
     void want(const std::wstring& map);  // not one that is here and of this version
+    void again(const std::wstring& map);  // also one that is: the old one stays until the new one is whole
     void renew();  // once: the maps read by a version before this one
     void hurry(const std::wstring& map);  // of the ones in line, this goes first
     // Every map of the game goes, with what comes with it, and what was being read stops. The one being played goes when the player leaves it.

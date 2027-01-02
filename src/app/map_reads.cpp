@@ -68,6 +68,13 @@ void MapReads::want(const std::wstring& map) {
     std::error_code e;
     const bool here = std::filesystem::exists(data_ / (map + L".map"), e);
     if (here && !DataVersions::current().isOld(data_, textOf(map) + ".map")) return;
+    again(map);
+}
+
+void MapReads::again(const std::wstring& map) {
+    if (std::find(queue_.begin(), queue_.end(), map) != queue_.end()) return;
+    std::error_code e;
+    const bool here = std::filesystem::exists(data_ / (map + L".map"), e);
     std::erase(again_, map);
     if (here) again_.push_back(map);
     failures_.erase(map);

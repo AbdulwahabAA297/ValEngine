@@ -18,19 +18,38 @@ sealed partial class Weapon {
     // Where the logic of the effects names each particle, by the name of its file.
     string? ParticleOf(string fxc, string name) => Uses(fxc).FirstOrDefault(u => Brief(u).Equals(name, StringComparison.OrdinalIgnoreCase));
 
-    // Where the spike may be planted on each map this app has: the volumes of the game mode, a box from their corner.
+    // Where the spike may be planted on each map: the volumes of the game mode, a box from their corner. One of the other maps that cannot be read
+    // says so and does not stop the rest, and its drills go on without a spike.
     void WriteSites(BinaryWriter w) {
         var sites = new List<(string Map, string Name, FVector From, FVector To)>();
-        foreach (var map in new[] { "Ascent" }) {
-            var parts = game.LoadPackage($"/Game/Maps/{map}/{map}_Mode_BombMode").GetExports().ToArray();
-            foreach (var volume in parts.Where(e => e.ExportType == "BP_BombDestinationVolume_C" && !e.Name.StartsWith("Default__"))) {
-                var root = parts.First(e => e.Name == "TheScene" && e.Outer?.Name == volume.Name);
-                var trigger = parts.First(e => e.Name == "TriggerBox" && e.Outer?.Name == volume.Name);
-                if (root.GetOrDefault("RelativeRotation", new FRotator(0, 0, 0)) is var turn && Math.Abs(turn.Pitch) + Math.Abs(turn.Yaw) + Math.Abs(turn.Roll) > .01) throw new InvalidDataException("bomb site that is turned");
-                var at = root.GetOrDefault("RelativeLocation", FVector.ZeroVector) + trigger.GetOrDefault("RelativeLocation", FVector.ZeroVector);
-                var side = root.GetOrDefault("RelativeScale3D", FVector.OneVector) * trigger.GetOrDefault("RelativeScale3D", FVector.OneVector) * 100;
-                sites.Add((map, volume.Name[(volume.Name.LastIndexOf('_') + 1)..], at, at + side));
+        foreach (var map in new[] { "Ascent", "Bonsai", "Triad", "Duality", "Port", "Foxtrot", "Canyon", "Pitt", "Jam", "Juliett", "Infinity", "Rook", "Plummet" }) {
+            var found = new List<(string Map, string Name, FVector From, FVector To)>();
+            try {
+                var levels = map == "Ascent" ? ["/Game/Maps/Ascent/Ascent_Mode_BombMode"]
+                    : game.Files.Keys.Where(k => k.Contains($"/Maps/{map}/", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".umap", StringComparison.OrdinalIgnoreCase)
+                        && k.Contains("Bomb", StringComparison.OrdinalIgnoreCase)).Order().Select(k => k[..k.LastIndexOf('.')]).ToList();
+                foreach (var level in levels) {
+                    var parts = game.LoadPackage(level).GetExports().ToArray();
+                    foreach (var volume in parts.Where(e => e.ExportType == "BP_BombDestinationVolume_C" && !e.Name.StartsWith("Default__"))) {
+                        var root = parts.First(e => e.Name == "TheScene" && e.Outer?.Name == volume.Name);
+                        var trigger = parts.First(e => e.Name == "TriggerBox" && e.Outer?.Name == volume.Name);
+                        var turn = root.GetOrDefault("RelativeRotation", new FRotator(0, 0, 0));
+                        var corner = root.GetOrDefault("RelativeLocation", FVector.ZeroVector);
+                        var off = trigger.GetOrDefault("RelativeLocation", FVector.ZeroVector);
+                        var side = root.GetOrDefault("RelativeScale3D", FVector.OneVector) * trigger.GetOrDefault("RelativeScale3D", FVector.OneVector) * 100;
+                        var name = volume.Name[(volume.Name.LastIndexOf('_') + 1)..];
+                        if (name is not ("A" or "B" or "C") || volume.Name == volume.ExportType) name = ((char)('A' + found.Select(f => f.Name).Distinct().Count())).ToString();
+                        if (Math.Abs(turn.Pitch) + Math.Abs(turn.Yaw) + Math.Abs(turn.Roll) <= .01) found.Add((map, name, corner + off, corner + off + side));
+                        else foreach (var (from, to) in Turned(corner, off, side, turn.Yaw)) found.Add((map, name, from, to));
+                    }
+                    if (found.Count > 0) break;
+                }
+                if (found.Count == 0) throw new InvalidDataException("no bomb sites");
+            } catch (Exception e) when (map != "Ascent") {
+                Log.Step("Notice", $"bomb sites of {map}: {e.Message}");
+                continue;
             }
+            sites.AddRange(found);
         }
         if (sites.Count == 0) throw new InvalidDataException("no bomb sites");
         w.Write(sites.Count);
@@ -39,6 +58,29 @@ sealed partial class Weapon {
             Text(w, name);
             foreach (var f in new[] { from.X, from.Y, from.Z, to.X, to.Y, to.Z }) w.Write((float)f);
             Log.Step("Bomb site", $"{map} {name}: {from} to {to}");
+        }
+    }
+
+    // A turned site, as boxes that are not: a row after the other, each as wide as the site is there.
+    static IEnumerable<(FVector From, FVector To)> Turned(FVector corner, FVector off, FVector side, double yaw) {
+        const int rows = 16;
+        double c = Math.Cos(yaw * Math.PI / 180), s = Math.Sin(yaw * Math.PI / 180);
+        (double X, double Y) At(double u, double v) {
+            double x = off.X + u * side.X, y = off.Y + v * side.Y;
+            return (corner.X + x * c - y * s, corner.Y + x * s + y * c);
+        }
+        var ends = new[] { At(0, 0), At(1, 0), At(1, 1), At(0, 1) };
+        double low = ends.Min(p => p.Y), high = ends.Max(p => p.Y), z = corner.Z + off.Z, step = (high - low) / rows;
+        for (var k = 0; k < rows; k++) {
+            var y = low + (k + .5) * step;
+            double left = double.MaxValue, right = double.MinValue;
+            for (var i = 0; i < 4; i++) {
+                var (p, q) = (ends[i], ends[(i + 1) % 4]);
+                if ((p.Y > y) == (q.Y > y)) continue;
+                var x = p.X + (q.X - p.X) * (y - p.Y) / (q.Y - p.Y);
+                (left, right) = (Math.Min(left, x), Math.Max(right, x));
+            }
+            if (left < right) yield return (new FVector(left, low + k * step, Math.Min(z, z + side.Z)), new FVector(right, low + (k + 1) * step, Math.Max(z, z + side.Z)));
         }
     }
 

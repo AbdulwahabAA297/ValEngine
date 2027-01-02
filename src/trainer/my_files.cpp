@@ -95,6 +95,20 @@ void App::myFilesPage() {
             kit.actions(k.name, k.name == "Skins" ? std::to_string(k.here) + " of " + std::to_string(k.all) + ", read in COLLECTION" : k.whole() ? "here" : std::to_string(k.here) + " of " + std::to_string(k.all), {});
     }
 
+    bool& opens = program.folds["read a map again"];
+    kit.fold("READ A MAP AGAIN", opens);
+    if (opens) {
+        kit.note("When a map looks wrong, or the game changed it. Yours stays until the new one is whole.");
+        for (const auto& [map, title] : gameMaps()) {
+            std::error_code e;
+            if (!std::filesystem::exists(dataFolder / (map + L".map"), e)) continue;
+            const MapReads::State s = mapReads.of(map);
+            const bool goes = s == MapReads::State::Reading || s == MapReads::State::Waiting;
+            if (goes) kit.actions(title, s == MapReads::State::Reading ? mapReads.doing() : "in line", {});
+            else if (kit.actions(title, s == MapReads::State::Failed ? "Not read. " + mapReads.failure(map) : "", {"READ AGAIN"}) == 0) mapReads.again(map);
+        }
+    }
+
     kit.section("UPDATE FROM A FILE");
     const auto view = program.updater ? program.updater->view() : update::Updater::View{};
     using Stage = update::Updater::Stage;

@@ -111,9 +111,9 @@ private:
     std::optional<Ended> ended_;
 };
 
-// The levels of something, from the results: source and the id inside it ("" for the whole of it). key: the word that says which ("angle"), or nothing.
 // How well each thing of a mode is known, from how its rounds ended: by source and map, "duels@Ascent". In the places to hold, by their job.
 std::map<std::string, Known> roundLevels(const History& all, std::string_view mode);
+// The levels of something, from the results: source and the id inside it ("" for the whole of it). key: the word that says which ("angle"), or nothing.
 std::map<std::string, Known> levelsOf(const History& all, std::string_view kind, std::string_view source, std::string_view key);
 
 }

@@ -4,6 +4,7 @@
 #include "trainer/modes.h"
 #include "trainer/plan_drill.h"
 #include "trainer/sight.h"
+#include "trainer/full_match.h"
 #include "trainer/situation.h"
 #include "trainer/walls.h"
 #include <algorithm>
@@ -613,6 +614,197 @@ const std::string id = m.id;
     }
 }
 
+namespace {
+    // A whole match in the arena: one team goes to A or to B and plants, and the other one stands around. Nobody is hurt: what happens then is for the minds.
+    std::shared_ptr<const Match> aWholeMatch(const char* id, bool mine, bool fights = false) {
+        auto m = std::make_shared<Match>();
+        m->id = id;
+        m->map = "Ascent";
+        m->date = "2027-01-02T20:00:00+02:00";
+        for (int s = 0; s < kSeats; s++) m->fighters[size_t(s)] = {s < 5 ? 1 : 2, s % 5 == 0 ? "Jett" : "Omen", (s % 5 == 0 ? "Jett " : "Omen ") + std::to_string(s % 5 == 0 ? 1 + s / 5 : s), mine && s == 0};
+        for (int n = 1; n <= 16; n++) {
+            trainer::Round r;
+            r.number = n;
+            r.attackers = n <= 12 ? 1 : 2;
+            r.length = 70000;
+            const bool b = n % 3 == 0;
+            r.winner = r.attackers;
+            r.how = "detonate";
+            for (int s = 0; s < kSeats; s++) {
+                const bool attacks = (s < 5 ? 1 : 2) == r.attackers;
+                const float lane = float(s % 5) * 90;
+                // over the wall in the middle by one of its two ways
+                const std::vector<Vec3> way = !attacks ? std::vector<Vec3>{{s % 2 ? 2400.f : 2000.f, s % 2 ? -1500 + lane : 1300 + lane, 0}}
+                    : b ? std::vector<Vec3>{{-2700, -600 + lane, 0}, {-300, -1900 + lane, 0}, {300, -1900 + lane, 0}, {2000, -1700 + lane, 0}}
+                        : std::vector<Vec3>{{-2700, -600 + lane, 0}, {-300, 1200 + lane, 0}, {200, 1200 + lane, 0}, {2000, 1300 + lane, 0}};
+                size_t leg = 0;
+                Vec3 at = way[0];
+                for (int ms = -1000; ms <= r.length; ms += 50) {
+                    Sample q;
+                    q.ms = ms;
+                    if (ms > 2000 && leg + 1 < way.size()) {
+                        const Vec3 d = way[leg + 1] - at;
+                        const float left = std::hypot(d.x, d.y), step = 200 * .05f;
+                        at = left <= step ? way[++leg] : at + d * (step / left);
+                    }
+                    q.feet = at;
+                    q.yaw = attacks ? 0.f : 180.f;
+                    r.tracks[size_t(s)].push_back(q);
+                }
+                r.held.push_back({-900, s, n == 1 || n == 13 ? 3 : 13});
+                r.health.push_back({-900, s, 100, n == 1 || n == 13 ? 0.f : 50.f});
+            }
+            const int planter = (r.attackers == 1 ? 0 : 5) + 1;
+            r.carries.push_back({-900, planter});
+            r.planted = true;
+            r.plant = {40000, planter, b ? Vec3{2000, -1610, 0} : Vec3{2000, 1390, 0}, 0, b ? "B" : "A"};
+            if (fights) r.blows.push_back({20000, 0, 5, 13, 0, 40, false}), r.deaths.push_back({21000, 5, 0, 13, true, false});
+            m->rounds.push_back(std::move(r));
+        }
+        return m;
+    }
+
+    void fullMatch() {
+        const World w = arena();
+        const auto ways = waysOf(w);
+        check(priceOf(13) == 2900 && priceOf(0) == 0 && priceOf(kKnifeThing) == 0, "the prices of the game: " + std::to_string(priceOf(13)));
+        {
+            Purse p;
+            p.best(true);
+            check(p.pistol == 3 && p.credits == 100 && p.smokes == 1, "the first round: a Ghost and a smoke, " + std::to_string(p.credits));
+            check(p.buy(5) == false && p.buy(0) && p.credits == 600, "and the gun goes back before it begins");
+            p.opens();
+            p.ends(false, false, 1, false);
+            check(p.credits == 600 + 200 + 1900 && p.pistol == 0 && p.lost == 1, "what losing pays: " + std::to_string(p.credits));
+            p.best(false);
+            check(p.rifle == kNothing && p.credits >= 3900 - 2400 - 800, "and it saves for the next one: " + std::to_string(p.credits));
+            Purse rich;
+            rich.credits = 9000;
+            rich.best(false);
+            check(rich.rifle == 13 && rich.armor == 50 && rich.smokes == 2 && rich.updrafts == 1 && rich.credits == 9000 - 2900 - 1000 - 550, "a full buy: " + std::to_string(rich.credits));
+            check(rich.shield(25) && rich.credits == 9000 - 2900 - 400 - 550 && rich.buy(17) && rich.credits == 9000 - 4700 - 400 - 550, "changing it");
+            rich.opens();
+            rich.ends(true, true, 0, true);
+            check(rich.rifle == 17 && rich.armor == 25, "who lives keeps it");
+        }
+        auto rounds = std::make_shared<RealRounds>();
+        rounds->add(aWholeMatch("one", true));
+        rounds->add(aWholeMatch("two", false));
+        check(rounds->matches() == 2 && rounds->count(true) == 32 && rounds->count(false) == 32 && rounds->plants().size() == 32, "two teams in each round");
+        {
+            RealRounds met(RealRounds::Met), strangers(RealRounds::Strangers);
+            for (auto* r : {&met, &strangers}) r->add(aWholeMatch("one", true)), r->add(aWholeMatch("two", false));
+            check(met.all().size() == 16 && met.all()[0].met && strangers.matches() == 1 && strangers.all().size() == 32, "only who I met, or only who I did not");
+            std::mt19937 rng(1);
+            const RealTeam* cheap = rounds->draw(true, true, 800, rng);
+            const RealTeam* full = rounds->draw(true, false, 3900, rng);
+            check(cheap && cheap->pistol && cheap->worth == 500 && full && !full->pistol && full->worth == 3900, "with about that money");
+        }
+
+        // I defend, and nobody gets in their way: it goes like the real one
+        FullMatch::Setup s;
+        s.rank = 5;
+        FullMatch game(rounds, s, w, ways);
+        game.reset(4);
+        Trying t(game, w);
+        check(!game.attacks() && game.buys() && game.roundNumber() == 1 && game.crowd()->size() == 5 && game.placesToStart() == 5, "the first round, and time to buy");
+        const Vec3 first = game.plan().start;
+        game.startsAt(1);
+        check(flatDistance(first, game.plan().start) > 50, "another place to start");
+        check(game.startLife() == 100 && game.purse.pistol == 3, "with what can be bought");
+        game.ready();
+        t.run(3.1f);
+        check(!game.buys(), "and it begins when I say so");
+        t.player.pos = {-2800, 1900, 0};
+        float worst = 0;
+        const auto compare = [&] {
+            Playback real(*game.real()->match);
+            real.open(game.real()->round);
+            for (size_t k = 0; k < t.bots.list.size(); k++)
+                if (t.bots.list[k].alive) worst = std::max(worst, flatDistance(t.bots.list[k].j.pos, real.at(game.seatOf(k), game.ms()).feet));
+        };
+        // far from all of them and behind them, as if I was not there
+        t.player.pos = {2900, -1900, -3000};
+        t.run(38, compare);
+        check(worst < 15 && !game.spike() && !game.ended(), "nobody gets in their way: they are where they were, " + std::to_string(worst));
+        t.run(3);
+        check(game.spike() && !game.spike()->ours() && std::fabs(game.ms() - 41000) < 200 && game.spike()->left() > 43, "and plant when they planted");
+        check(game.news().text.empty(), "and it goes on");
+        t.run(45);
+        check(game.ended() && !game.ended()->won && game.ended()->how == "exploded" && *game.score() == std::pair(0, 1) && game.job().find('#') != std::string::npos, "until it explodes");
+        const int poor = game.purse.credits;
+        t.run(6);
+        check(game.roundNumber() == 2 && game.buys() && game.purse.credits <= poor, "the next round");
+
+        // I am in their way
+        game.ready();
+        t.run(3.1f);
+        t.player.pos = {700, 1400, 0};
+        int woke = 0;
+        t.run(40, [&] { int n = 0; for (size_t k = 0; k < 5; k++) n += game.crowd()->alive(k) && !game.crowd()->scripted(k); woke = std::max(woke, n); });
+        check(woke > 0 || game.ended(), "who sees me plays by himself");
+
+        // the whole of it, with all of them dying one after the other: thirteen rounds and the sides
+        FullMatch all(rounds, s, w, ways);
+        all.reset(9);
+        Trying q(all, w);
+        bool attacked = false, smoked = false;
+        for (int guard = 0; guard < 40 && !all.matchOver(); guard++) {
+            all.ready();
+            q.run(3.2f);
+            attacked |= all.attacks();
+            const bool wins = guard % 2 == 0 || guard > 22;
+            q.player.pos = wins ? Vec3{2900, -1900, -3000} : q.player.pos;
+            if (wins)
+                for (size_t k = 0; k < q.bots.list.size(); k++) q.run(.2f), all.died(k), q.bots.list[k].alive = false;
+            else q.alive = false, all.playerDied();
+            q.run(.1f, [&] { smoked |= !all.veils().empty(); });
+            check(all.ended().has_value(), "the round is over");
+            q.run(5.2f);
+        }
+        check(all.matchOver() && all.matchWon() && all.score()->first == 13 && attacked && all.story().size() >= 22, "first to thirteen: " + std::to_string(all.score()->first) + " - " + std::to_string(all.score()->second));
+
+        // I attack: the spike is mine, and they come for it
+        FullMatch::Setup on = s;
+        on.attacksFirst = true;
+        on.enemies = 3;
+        on.shoots = false;
+        FullMatch mine(rounds, on, w, ways);
+        mine.reset(3);
+        Trying p(mine, w);
+        mine.ready();
+        p.run(3.1f);
+        check(mine.attacks() && mine.carries() && mine.crowd()->size() == 3 && !mine.canPlant({0, 0, 0}) && mine.canPlant({2000, 1500, 0}), "where I can plant");
+        p.player.pos = {2000, 1500, 0};
+        p.run(4.2f, [&] { mine.plants(true); });
+        check(mine.spike() && mine.spike()->ours(), "planted");
+        p.player.pos = {-2900, -1900, 0};
+        for (int k = 0; k < 44 && !mine.ended(); k++) p.run(1);
+        check(mine.ended() && mine.ended()->how == "defused", "and they defuse it when nobody is there: " + std::string(mine.ended() ? mine.ended()->how : "nothing"));
+
+        // with four teammates and everybody of the match, and I do nothing: it is the match
+        auto fought = std::make_shared<RealRounds>();
+        const auto real = aWholeMatch("real", true, true);
+        fought->add(real);
+        FullMatch::Setup again = s;
+        again.again = real;
+        again.mates = 4;
+        FullMatch same(fought, again, w, ways);
+        same.reset(1);
+        Trying r(same, w);
+        check(same.attacks() && same.crowd()->size() == 9 && same.real()->match == real && same.real()->round == 0 && same.carries(), "my place in the same match");
+        same.ready();
+        r.run(3.1f);
+        r.run(20);
+        check(same.crowd()->living(0) == 4 && same.crowd()->living(1) == 5, "everybody is there");
+        r.alive = false;
+        same.playerDied();
+        check(!same.ended() && same.canSkip(), "my team goes on without me");
+        same.skips();
+        check(same.ended().has_value(), "and I do not have to wait");
+    }
+}
+
 int main() {
     playing();
     drills();
@@ -621,6 +813,7 @@ int main() {
     knowing();
     shooting();
     fighting();
+    fullMatch();
     std::printf(failures ? "%d failures\n" : "All good\n", failures);
     return failures;
 }

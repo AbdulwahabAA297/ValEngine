@@ -86,6 +86,8 @@ add_library(val_rules STATIC
   src/trainer/route.cpp
   src/trainer/route_drill.cpp
   src/trainer/walls.cpp
+  src/trainer/real_rounds.cpp
+  src/trainer/full_match.cpp
   src/trainer/words.cpp
   src/trainer/film.cpp
   src/trainer/full_copy.cpp
@@ -211,6 +213,7 @@ add_executable(ValEngine WIN32
   src/trainer/my_files.cpp
   src/trainer/no_window.cpp
   src/trainer/place_page.cpp
+  src/trainer/full_page.cpp
   src/trainer/read_all.cpp
   src/trainer/report.cpp
   src/trainer/shapes.cpp

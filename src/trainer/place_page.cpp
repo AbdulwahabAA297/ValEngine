@@ -108,6 +108,7 @@ bool App::startHold(const Order& o) {
 bool App::startMode(const Order& o) {
     const std::string id = o.words.size() > 1 ? o.words[1] : o.words.empty() ? "" : o.words[0];
     const auto tell = [&](const std::string& why) { return notify(why), false; };
+    if (id == "full-match") return startFull(o.words.size() > 2 ? o.words[2] : "");
     const auto data = mapNow(true);
     if (!data) return tell("This is trained on a map.");
     if (id == "angle-trainer") {

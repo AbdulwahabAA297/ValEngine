@@ -41,6 +41,7 @@
 #include "trainer/crowd_drill.h"
 #include "trainer/guides.h"
 #include "trainer/hold_drill.h"
+#include "trainer/full_match.h"
 #include "trainer/modes.h"
 #include "trainer/route_drill.h"
 #include "trainer/walls.h"
@@ -296,6 +297,25 @@ private:
     void holdRows(const std::string& map, std::optional<trainer::Order>& opens);
     void attackRows(const std::string& map, std::optional<trainer::Order>& opens);
     void wallRows(const std::string& map, std::optional<trainer::Order>& opens);
+    // trainer/full_page.cpp
+    struct Full {
+        std::string waits, again, map;  // waits: until the list of the matches is there
+        std::future<std::shared_ptr<trainer::RealRounds>> reading;
+        std::shared_ptr<const trainer::Match> cast;  // whose bodies there are now
+        std::vector<BombSite> sites;
+        std::vector<std::string> report;
+        int rifle = -1, pistol = -1, told = -1;
+    } full;
+    trainer::FullMatch* fullMatch() const;
+    bool startFull(const std::string& again);
+    void pollFull();
+    bool mayBuy(const std::string& name);
+    void drawPurse();
+    bool holdPlant(Command& c);
+    bool hudPlant();
+    void drawFull();
+    std::vector<std::string> fullReport(const trainer::FullMatch& match);
+    void fullRows(const std::string& map, std::optional<trainer::Order>& opens);
     // trainer/show_eyes.cpp
     std::string agentFileOf(const std::string& name) const;
     bool askFor(const std::string& weapon, bool mine);

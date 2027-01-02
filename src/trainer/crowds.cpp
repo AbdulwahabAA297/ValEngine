@@ -68,6 +68,7 @@ void App::stepUtility() {
 
 void App::pollCrowd() {
     pollPlaces();
+    pollFull();
     if (Exercise* x = exercise(); x && !watch) {
         if (const auto g = x->gun()) lendGun(*g);
         if (x->knives() && usesAbilities() && x->holds()) abilities->ultimate.now = abilities->ultimate.most;

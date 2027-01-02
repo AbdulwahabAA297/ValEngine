@@ -98,6 +98,7 @@ void App::trainRows(const std::string& map) {
         if (changed) saveDraft();
         if (kit.buttons({"DONE"}) == 0) guides.draft.reset();
     }
+    fullRows(map, opens);
     attackRows(map, opens);
     modeRows(map, opens);
     holdRows(map, opens);

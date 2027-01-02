@@ -98,6 +98,10 @@ GameHud::Fighter App::fighter(int agent) const {
 }
 
 std::pair<float, float> App::lifeAndArmor() const {
+    if (const auto* c = crowd(); c && c->startLife() != 150) {  // trainer: with another shield, or none
+        const float armor = std::max(0.f, c->startLife() - 100), lost = c->startLife() - std::max(life, 0.f), held = std::min(armor, lost * .66f);
+        return {std::min(100.f, c->startLife()) - (lost - held), armor - held};
+    }
     // armor absorbs 66% of the damage until its 50 points run out
     const float suffered = kFullLife - std::max(life, 0.f), absorbed = std::min(50.f, suffered * .66f);
     return {100 - (suffered - absorbed), 50 - absorbed};

@@ -46,6 +46,7 @@ void App::drawGuides() {
     drawJettGuide();
     if (settings.showPixels > 0 && !watch && !editor && level.hasMap && !level.isBackdrop) drawPixels();
     if (guides.draft) drawDraft();
+    drawFull();
     drawStep();
     if (guides.card) drawCard();
 }
@@ -198,8 +199,9 @@ void App::drawStep() {
     if (text.empty()) return;
     const ImVec2 s = art.measure(HudArt::Medium, 13, text);
     const float left = art.width() / 2 - s.x / 2;
-    art.rect({left - 18, 812}, {s.x + 36, s.y + 16}, MenuKit::dark(.55f));
-    art.text(HudArt::Medium, 13, {left, 820}, text, MenuKit::cream());
+    const float y = training.ended ? 760.f : 820.f;  // not over what it says of the round
+    art.rect({left - 18, y - 8}, {s.x + 36, s.y + 16}, MenuKit::dark(.55f));
+    art.text(HudArt::Medium, 13, {left, y}, text, MenuKit::cream());
 }
 
 // What to do, before it starts. Nothing moves behind it.

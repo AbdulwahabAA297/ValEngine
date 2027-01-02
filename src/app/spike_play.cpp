@@ -18,7 +18,7 @@ void App::pollSpike() {
         if (r) readingSpike = false;
         if (r == 2) spikeError = "could not be read from the game";
     }
-    if (spikeView.isReady() || readingSpike || !spikeError.empty() || !hasWeapons || !(spikeHere() || editor || watch)) return;
+    if (spikeView.isReady() || readingSpike || !spikeError.empty() || !hasWeapons || !(spikeHere() || editor || watch || fullMatch())) return;
     if (!isCurrent(spikeFile, SpikeView::kVersion)) readingSpike = spikeReader.init({"spike", textOf(spikeFile)});
     else if (spikeView.init(renderer, spikeFile, spikeError)) botRenderer.defuser = spikeView.defuser();
 }
@@ -30,6 +30,7 @@ bool App::canDefuse() {
 
 // Before each step of the movement: whoever is defusing stays crouched where it is.
 void App::holdDefuse(Command& c) {
+    if (holdPlant(c)) return;  // trainer
     if (!valid[ActSpike] || ui.shopOpen || defuse.leaves >= 0 || !canDefuse()) {
         letDefuse();
         return;
@@ -96,6 +97,7 @@ void App::seeSpike(bool runs) {
 }
 
 void App::hudSpike() {
+    if (hudPlant()) return;  // trainer
     if (const bool defuses = defuse.since >= 0 && defuse.leaves < 0; defuses || canDefuse()) {
         const auto& keys = settings.keys.t[ActSpike];
         gameHud.drawDefuse(keys[0] ? keys[0] : keys[1], defuses ? spikeHere()->progress() / Spike::kDefuse : -1);

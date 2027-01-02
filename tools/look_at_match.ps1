@@ -82,8 +82,12 @@ New-Item -ItemType Directory -Force "$($work.FullName)\world\matches" | Out-Null
 Copy-Item $match "$($work.FullName)\world\matches"
 Show 'situation' 0 @{ VAL_OPEN = 'situation demo.match#S1'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '5' } $world
 Show 'drill' 0 @{ VAL_DRILL = 'test'; VAL_BOTS = '6'; VAL_BOTS_MODE = 'a'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '25' } $world
-$lines = Get-ChildItem "$($work.FullName)\drill\results" -Filter *.jsonl -ErrorAction SilentlyContinue
-if ($lines) { Copy-Item $lines.FullName "$Folder\drill.jsonl" } else { 'FAIL the drill wrote no results' | Add-Content "$Folder\look.txt" }
+# the one of the situation ends by itself, and says so in the results
+$lines = Get-ChildItem "$($work.FullName)\situation\results" -Filter *.jsonl -ErrorAction SilentlyContinue
+if ($lines) { Copy-Item $lines.FullName "$Folder\situation.jsonl" } else { 'FAIL the situation wrote no results' | Add-Content "$Folder\look.txt" }
+Show 'full_buy' 0 @{ VAL_OPEN = 'training Ascent full-match'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '4' } $world
+Show 'full_shop' 0 @{ VAL_OPEN = 'training Ascent full-match'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_SHOP = '1'; VAL_TIME = '4' } $world
+Show 'full' 0 @{ VAL_OPEN = 'training Ascent full-match'; VAL_BOTS = '9'; VAL_WEAPON = 'Vandal'; VAL_TIME = '12' } $world
 
 # the trainings of this version
 foreach ($t in '3', '9', '22') { Show "route$t" 0 @{ VAL_OPEN = 'route test.route'; VAL_BOTS = '6'; VAL_ACTION = 'walk'; VAL_WEAPON = 'Vandal'; VAL_TIME = $t } $world }

@@ -78,6 +78,11 @@ template <class F> static void fields(Settings& a, F f) {
     f("full_enemies", a.fullEnemies, 1.f, 5.f);
     f("full_mates", a.fullMates, 0.f, 4.f);
     f("full_attack", a.fullAttack, 0.f, 1.f);
+    f("dm_enemies", a.dmEnemies, 1.f, 13.f);
+    f("dm_kills", a.dmKills, 5.f, 100.f);
+    f("dm_minutes", a.dmMinutes, 2.f, 30.f);
+    f("burst_limit", a.burstLimit, 0.f, 10.f);
+    f("burst_far", a.burstFar, 0.f, 1.f);
     f("day_minutes", a.dayMinutes, 10.f, 600.f);
     f("day_each", a.dayEach, 5.f, 30.f);
     f("day_ranked", a.dayRanked, 0.f, 1.f);

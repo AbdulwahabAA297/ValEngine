@@ -19,6 +19,8 @@ void App::changeMatch(const DrillPlan* plan) {
     if (!drillHome) drillHome = {level.start, level.startYaw};
     if (plan) {
         level.drill = anyExercise() ? anyExercise()->place() : plan->defense ? DefenseDrill::place(*plan) : AttackDrill::place(*plan);  // exercise: trainer
+        if (drillFile.empty()) drillRank = -1, drillStarts.clear(), drillLadder = false;  // trainer
+        level.drill->rank = drillRank;  // trainer
         level.start = {};
         level.start.pos = plan->start + Vec3{0, 0, 1};
         level.startYaw = plan->yaw;
@@ -44,6 +46,7 @@ void App::playDrill(const std::filesystem::path& file) {
     DrillPlan plan;
     if (!loadPlan(plan, file)) return;
     drillFile = file;
+    dressDrill(plan, file);  // trainer
     closeFilm();  // trainer
     editor.reset();
     if (plan.defense) drill = std::make_unique<DefenseDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
@@ -227,6 +230,7 @@ void App::planRows() {
                          : tr("It is yours: hold it until it explodes, or kill them all. They come to defuse it."), nullptr, " s");
         changed |= kit.settled();
     }
+    changed |= extraRows(plan);  // trainer
     if (changed) {
         editor->save();
         drillTitle = plan.fullTitle();

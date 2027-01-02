@@ -27,7 +27,7 @@ std::shared_ptr<const Habits> App::habitsNow() {
 
 // The same drill with enemies who play like real people of that rank. Null: there is no file of habits with enough of them, and the bots stay as they always were.
 std::unique_ptr<Drill> App::realDrill(const DrillPlan& plan, const std::filesystem::path& file) {
-    const int rank = int(settings.botsRank);
+    const int rank = rankNow();
     const auto people = settings.realBots > 0 ? habitsNow() : nullptr;
     if (!people || !people->enough(rank)) return nullptr;
     return std::make_unique<PlanDrill>(plan, PlanDrill::Team{people, rank, settings.botsArmor > 0, settings.botsShoot > 0}, "drill", textOf(file.filename()), Card{}, level.world(), waysNow());
@@ -58,6 +58,7 @@ void App::returnGun() {
 // The smokes of the training hide as the ones of Jett.
 void App::stepUtility() {
     Exercise* c = watch || editor ? nullptr : anyExercise();
+    stepEffects(c);
     if (!c) return;
     if (usesAbilities()) c->smokes(abilities->clouds);
     if (!usesAbilities()) level.veils().clear();
@@ -71,6 +72,8 @@ void App::pollCrowd() {
     pollFull();
     pollAim();
     pollPreaim();
+    pollGame();
+    pollChoices();
     pollDay();
     if (Exercise* x = exercise(); x && !watch) {
         // once in each round: then I may take out another one
@@ -161,4 +164,69 @@ bool App::startSituation(const Order& o) {
             return true;
         }
     return tell("There is no fight called " + t.item + " in this match.");
+}
+
+// ---- the abilities of the enemies
+
+// Of the ones of a drill, when its round begins: what they will use, and when.
+void App::drawUses() {
+    DrillPlan plan;
+    effects.things.clear();
+    effects.now.clear();
+    effects.ms = 0;
+    if (exercise() || drillFile.empty() || editor || !loadPlan(plan, drillFile) || plan.uses.empty()) return;
+    if (training.retry && !effects.before.empty()) effects.things = effects.before;
+    else {
+        std::mt19937 rng(test.on ? 7u : std::random_device{}());
+        effects.things = thingsOf(plan, rng);
+    }
+    effects.before = effects.things;
+    effects.owners.clear();
+    for (const DrillSpot& s : plan.spots) effects.owners.push_back(s.looksFrom());
+}
+
+void App::stepEffects(Exercise* x) {
+    auto& e = effects;
+    e.slow = 1;
+    if (watch || editor || !drill) return;
+    const bool own = !e.things.empty();
+    if (!own && (!x || x->things().empty())) return;
+    if (drill->wait() > 0 || (x && x->ended()) || !drill->news().text.empty()) return;
+    if (own) {
+        e.ms += double(kStep) * 1000;
+        // who is dead throws nothing more
+        std::erase_if(e.things, [&](const Object& o) {
+            if (o.who < 0 || size_t(o.who) >= e.owners.size() || e.ms < o.begins() - 50 || e.ms > o.begins() + 50) return false;
+            return std::none_of(bots.list.begin(), bots.list.end(), [&](const Bot& b) { return b.alive && !b.ally && flatDistance(b.j.pos, e.owners[size_t(o.who)]) < 900; });
+        });
+    }
+    const double ms = own ? e.ms : x->thingsMs();
+    const std::span<const Object> all = own ? std::span<const Object>(e.things) : x->things();
+    const Effects::Step s = e.now.step(all, [&](const Object& o) { return own || x->isHostile(o); }, ms, level.world(), {player.pos, player.eye, yaw, pitch, life > 0}, kStep);
+    if (own && level.hasMap)
+        for (const World::Veil& v : veilsAt(all, ms)) level.veils().push_back(v);
+    e.slow = s.slow;
+    if (s.popped && x) x->flashed(s.blinded);
+    if (s.blinded) drill->heard(player.pos);  // they come while I see nothing
+    if (s.revealed) {
+        drill->heard(player.pos);
+        e.toldAt = time;
+    }
+    if (s.damage > 0 && life > 0) {
+        life -= s.damage;
+        measures.damageTaken += s.damage;
+        gameHud.hurt(s.from, time);
+        if (life <= 0) die(Body, {0, 0, 1});
+    }
+}
+
+void App::drawEffects() {
+    const auto& e = effects;
+    HudArt& art = gameHud.art;
+    if (watch || editor || !drill) return;
+    if (const float w = e.now.white(); w > 0 && life > 0) art.rect({0, 0}, {art.width(), 1080}, {1, 1, 1, w});
+    if (time - e.toldAt < 1.2) {
+        const std::string t = "THEY KNOW WHERE YOU ARE";
+        art.text(HudArt::Medium, 15, {art.width() / 2 - art.measure(HudArt::Medium, 15, t).x / 2, 300}, t, MenuKit::red(float(1 - (time - e.toldAt) / 1.2)), {0, 0, 0, .6f});
+    }
 }

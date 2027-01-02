@@ -1,5 +1,7 @@
 // Bots with a mind of their own: what they can know, how fast and how well they shoot by the person they are, and that they fight each other.
 #include "trainer/senses.h"
+#include "trainer/deathmatch.h"
+#include "trainer/effects.h"
 #include "trainer/crowd.h"
 #include "trainer/hold_drill.h"
 #include "trainer/modes.h"
@@ -641,6 +643,82 @@ namespace {
         check(same && first.size() >= 10, "the same fights in the same places");
     }
 
+    // Everybody against everybody, and everybody comes back.
+    void game(const World& w, const std::shared_ptr<const Ways>& ways, const std::shared_ptr<const MapData>& data) {
+        for (const bool teams : {false, true}) {
+            Deathmatch::Setup s;
+            s.teams = teams, s.enemies = 6, s.kills = teams ? 12 : 8, s.minutes = 4, s.rank = 7;
+            Deathmatch d(s, data, w, ways);
+            d.reset(6);
+            Trying t(d, w);
+            int deaths = 0, most = 0, seenBack = 0;
+            std::vector<char> was(13, 1);
+            t.run(260, [&] {
+                if (!t.alive)
+                    if (const auto b = d.comesBack()) t.player.pos = b->feet, t.life = d.startLife(), t.alive = true, deaths++;
+                int living = 0;
+                for (size_t k = 0; k < d.crowd()->size(); k++) {
+                    const bool is = d.crowd()->alive(k);
+                    living += is;
+                    seenBack += is && !was[k];
+                    was[k] = is;
+                }
+                most = std::max(most, living);
+            });
+            int all = 0;
+            for (const auto& [who, n] : d.standing()) all += n;
+            check(most == (teams ? 9 : 6), "all of them: " + std::to_string(most));
+            check(d.ended().has_value(), std::string("it ends, ") + (teams ? "in teams" : "alone") + ": " + std::to_string(all));
+            check(all >= 6 && seenBack >= 4, "they kill each other and come back: " + std::to_string(all) + ", " + std::to_string(seenBack));
+            check(d.myKills() == 0 && d.myDeaths() == deaths + (t.alive ? 0 : 1), "and I did nothing: " + std::to_string(d.myDeaths()) + " of " + std::to_string(deaths));
+            RoundReport r;
+            const auto lines = d.report("t", {}, r);
+            check(lines.size() == 1 && lines[0].find("\"kind\":\"game\"") != std::string::npos && lines[0].find(teams ? "\"place\":null" : "\"place\":") != std::string::npos, "one line for the game");
+            if (!teams) check(d.place_() >= 2, "last is not first");
+        }
+    }
+
+    // A flash, a fire, a slow and a recon.
+    void effects() {
+        World w;
+        w.add({{-4000, -4000, -50}, {4000, 4000, 0}});
+        w.add({{400, -300, 0}, {420, 300, 400}});
+        w.prepare();
+        const auto all = [](const Object&) { return true; };
+        check(Effects::caughtBy(0) == 1 && Effects::caughtBy(180) == 0 && Effects::caughtBy(85) > 0 && Effects::caughtBy(85) < 1, "by where one looks");
+        const auto play = [&](const std::vector<Object>& o, Effects::Me me, float seconds, Effects& e) {
+            Effects::Step sum;
+            sum.slow = 1;
+            for (int k = 0; k < int(seconds * 128); k++) {
+                const auto s = e.step(o, all, double(k) * 1000 / 128, w, me, 1.f / 128);
+                sum.damage += s.damage, sum.slow = std::min(sum.slow, s.slow), sum.popped |= s.popped, sum.blinded |= s.blinded, sum.revealed |= s.revealed;
+            }
+            return sum;
+        };
+        const std::vector<Object> flash{thing(DrillUse::Flash, {0, 800, 0}, {0, 2000, 150}, 1000, 0, 1, 0)};
+        check(flash[0].path.size() == 9 && flash[0].begins() < 200 && flash[0].place(500).y < 1900, "it flies first");
+        const float towards = 1.5708f;
+        { Effects e; const auto s = play(flash, {{0, 0, 0}, 175, towards, 0, true}, 1.1f, e); check(s.popped && s.blinded && e.white() == 1 && e.flashes() == 1 && e.caught() == 1, "who looks at it sees nothing"); }
+        { Effects e; play(flash, {{0, 0, 0}, 175, towards, 0, true}, 4, e); check(e.white() == 0, "for a while"); }
+        { Effects e; const auto s = play(flash, {{0, 0, 0}, 175, -towards, 0, true}, 1.1f, e); check(s.popped && !s.blinded && e.white() == 0 && e.flashes() == 1 && e.caught() == 0, "and who turned away does"); }
+        { Effects e; const auto s = play({thing(DrillUse::Flash, {900, 0, 0}, {2000, 0, 150}, 1000, 0, 1, 0)}, {{0, 0, 0}, 175, 0, 0, true}, 1.1f, e); check(s.popped && !s.blinded && e.flashes() == 0, "a wall stops it"); }
+        { Effects e; const auto s = play({thing(DrillUse::Molly, {100, 0, 0}, {0, 0, 500}, 1000, 2, 1, 0)}, {{0, 0, 0}, 175, 0, 0, true}, 5, e); check(std::fabs(s.damage - 120) < 3, "a fire, as long as it burns: " + std::to_string(s.damage)); }
+        { Effects e; const auto s = play({thing(DrillUse::Molly, {100, 0, 0}, {0, 0, 500}, 1000, 2, 1, 0)}, {{900, 900, 0}, 175, 0, 0, true}, 5, e); check(s.damage == 0, "and nothing outside of it"); }
+        { Effects e; const auto s = play({thing(DrillUse::Slow, {100, 0, 0}, {0, 0, 500}, 1000, 2, 1, 0)}, {{0, 0, 0}, 175, 0, 0, true}, 2, e); check(s.slow == Effects::kSlows && s.damage == 0, "a slow"); }
+        { Effects e; const auto s = play({thing(DrillUse::Recon, {-900, 0, 0}, {-900, 0, 500}, 1000, 0, 1, 0)}, {{0, 0, 0}, 175, 0, 0, true}, 2, e); check(s.revealed, "a recon that sees me tells"); }
+        { Effects e; const auto s = play({thing(DrillUse::Recon, {900, 0, 0}, {900, 0, 500}, 1000, 0, 1, 0)}, {{0, 0, 0}, 175, 0, 0, true}, 2, e); check(!s.revealed, "and not through a wall"); }
+        DrillPlan p;
+        p.map = "Ascent";
+        p.spots.resize(2);
+        p.spots[1].pos = {500, 0, 0};
+        p.uses = {{DrillUse::Smoke, {0, 0, 0}, 6, 2, 0, -1}, {DrillUse::Flash, {100, 0, 0}, 3, 0, 0, 1}};
+        std::mt19937 rng(1);
+        for (int k = 0; k < 30; k++) {
+            const auto t = thingsOf(p, rng);
+            check(t.size() == 2 && t[0].kind == Object::Flash && t[0].who == 1 && t[0].from == 3000 && t[1].who == -1 && t[1].from >= 4000 && t[1].from <= 8000 && veilsAt(t, 9500).size() == 1, "what a drill asks for, at its time");
+        }
+    }
+
     void playing() {
         const World w = arena();
         const auto ways = waysOf(w);
@@ -701,6 +779,8 @@ const std::string id = m.id;
         }
 
         senses(w, ways, data, all);
+        game(w, ways, data);
+        effects();
 
         // a kill, and leaving, wins it
         HoldDrill d({all.all[0]}, "Ascent.holds", w, ways, data->places.attackers, {nullptr, 0}, {});

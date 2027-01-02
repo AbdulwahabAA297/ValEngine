@@ -13,6 +13,7 @@ struct DrillPlace {
     float yaw = 0;
     BotRules bots;
     bool heals = true;  // each kill gives the life back
+    int rank = -1;  // trainer: of these bots, as in kRanks; -1: the one of the settings
 };
 
 class Drill : public BotPilot {
@@ -22,6 +23,7 @@ public:
     virtual void reset(unsigned seed) = 0;  // everything again, from the countdown
     virtual void playerDied() = 0;
     virtual void playerBack() = 0;  // stands at the start again, without any countdown
+    virtual bool replay() { return false; }  // trainer: the round that just was, with the same bots in the same places. False: it cannot
     virtual Command steer(Command c) const = 0;  // what the keys can do here
     virtual void confine(Player&) = 0;  // once per step, after the player moves
     virtual int number() const = 0;  // the kills that count for the skins

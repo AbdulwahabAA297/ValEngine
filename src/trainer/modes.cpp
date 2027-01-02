@@ -9,7 +9,7 @@ const std::vector<ModeInfo>& modes() {
         {"duels", "Duels"}, {"post-plant", "Post-plant"}, {"quickfire", "Quickfire"}, {"repeek", "Repeek"}, {"retake", "Retake", ModeInfo::Both}, {"clutch", "Clutch", ModeInfo::Both}, {"entry", "Entry", ModeInfo::Attack, true},
         {"trade", "Trade"}, {"blitz", "Blitz", ModeInfo::Defense}, {"defender", "Defender", ModeInfo::Defense}, {"waves", "Waves", ModeInfo::Defense}, {"angle-holding", "Angle holding", ModeInfo::Defense}, {"pistol", "Pistol round", ModeInfo::Both}, {"eco-round", "Their eco round", ModeInfo::Both},
         {"beat-operator", "Beat the Operator", ModeInfo::Attack, true}, {"first-kill", "First kill of the round", ModeInfo::Both}, {"blade-storm-round", "Blade Storm round", ModeInfo::Attack, true}, {"kit-rounds", "Kit rounds", ModeInfo::Attack, true}, {"gun-ladder", "Gun ladder", ModeInfo::Both}, {"one-try", "One try", ModeInfo::Both},
-        {"sound", "Steps behind a wall", ModeInfo::Both}, {"quick-look", "Quick look", ModeInfo::Both}, {"think", "Think while you aim", ModeInfo::Attack}, {"updraft", "Where to updraft", ModeInfo::Attack, true}, {"weekly", "Weekly test", ModeInfo::Both}};
+        {"sound", "Steps behind a wall", ModeInfo::Both}, {"quick-look", "Quick look", ModeInfo::Both}, {"think", "Think while you aim", ModeInfo::Attack}, {"updraft", "Where to updraft", ModeInfo::Attack, true}, {"flash-turn", "Turn from the flash", ModeInfo::Attack}, {"weekly", "Weekly test", ModeInfo::Both}};
     return all;
 }
 
@@ -116,6 +116,8 @@ bool ModeDrill::make() {
     limit_ = 0;
     rushes_ = false;
     job_.clear();
+    things_.clear();
+    flashes_ = caught_ = 0;
     const auto pick = [&](size_t least, size_t most) { return least + rng_() % (most - least + 1); };
     const auto trim = [&](DrillPlan& p, size_t count) {
         std::shuffle(p.spots.begin(), p.spots.end(), rng_);
@@ -189,7 +191,19 @@ bool ModeDrill::make() {
     if (is("clutch")) return rng_() % 2 ? around(rng_() % 2 == 0, 2, 5) : attack(2, 5);
     if (is("quickfire")) return limit_ = 45, defense(1, .35f, 0);
     if (is("blitz")) return defense(5, .3f, 5);
-    if (is("defender")) return defense(2, 5, 5);
+    if (is("defender")) {
+        if (!defense(2, 5, 5)) return false;
+        // they come with a smoke and a flash, each one somewhere on a way of theirs
+        const Vec3 eyes = base_.start + Vec3{0, 0, 175};
+        for (const auto& [kind, when] : {std::pair{DrillUse::Smoke, between(2, 5)}, std::pair{DrillUse::Flash, between(4, 12)}}) {
+            const DrillSpot& s = base_.spots[rng_() % base_.spots.size()];
+            std::optional<Vec3> at;
+            for (const Vec3& p : s.path)
+                if (const float d = flatDistance(p, base_.start); !at && d > 450 && d < 2600 && world().sees(eyes, p + Vec3{0, 0, 170})) at = p;
+            if (at) things_.push_back(thing(kind, *at, s.pos + Vec3{0, 0, 150}, double(when) * 1000, 0, int(things_.size()) + 1, 0));
+        }
+        return true;
+    }
     if (is("waves")) return defense(3, .8f, 0);
     if (is("entry")) return attack(3, 4) && (base_.seconds = 25, job_ = "Smoke or dash on your way in", true);
     if (is("pistol")) return rng_() % 2 ? attack(4, 5) : defense(3, 1.5f, 5);
@@ -199,6 +213,25 @@ bool ModeDrill::make() {
     if (is("kit-rounds")) {
         jobKind_ = int(rng_() % std::size(kKit));
         return attack(3, 4) && (job_ = kKit[jobKind_], true);
+    }
+    if (is("flash-turn")) {
+        // somebody who comes with his own flash, which opens where I see it
+        for (int tries = 0; tries < 30; tries++) {
+            if (!against(800, 2600)) return false;
+            const Vec3 his = base_.spots[0].looksFrom(), eyes = base_.start + Vec3{0, 0, 175};
+            const auto way = ways_->walk(world(), his, base_.start, 9000);
+            std::optional<Vec3> at;
+            for (size_t k = 0; k < way.size() && !at; k++)
+                if (const float d = flatDistance(way[k], base_.start); d > 350 && d < 1800 && world().sees(eyes, way[k] + Vec3{0, 0, 170})) at = way[k];
+            if (!at) continue;
+            flashAt_ = between(1.6f, 4);
+            things_ = {thing(DrillUse::Flash, *at, his + Vec3{0, 0, 150}, double(flashAt_) * 1000, 0, 1, 0)};
+            base_.yaw = yawTo(base_.start, *at);
+            base_.seconds = 25;
+            peeks_ = way;
+            return true;
+        }
+        return false;
     }
     if (is("trade")) {
         if (!against(1200, 3200)) return false;
@@ -289,6 +322,13 @@ Crowd::Member ModeDrill::memberAt(const DrillSpot& s) {
     } else if (is("beat-operator")) {
         m.gun = 17;
         m.goal.watch.clear();
+    } else if (is("flash-turn")) {
+        // out a moment after it
+        m.goal.opens.reset();
+        m.goal.kind = Goal::Go;
+        m.goal.path = peeks_;
+        m.goal.at = peeks_.empty() ? m.feet : peeks_.back();
+        m.goal.starts = std::max(.1f, flashAt_ - .35f);
     } else if (is("duels") && rng_() % 100 < 35) {
         // he comes, instead of waiting
         m.goal.opens.reset();
@@ -422,6 +462,7 @@ std::string ModeDrill::step() const {
     if (!job_.empty() && !ended()) return job_ + (jobDone_ ? ".  Done." : ".");
     if (!helps() || ended()) return {};
     if (is("trade")) return friendDied_ >= 0 ? "Now! He is still aiming there." : "Stay right behind him.";
+    if (is("flash-turn")) return flashes_ + caught_ == 0 && played_ < flashAt_ + .05f ? "He throws a flash. Turn away from it." : "Turn back at once: he comes with it.";
     if (is("repeek")) return !saw_ ? "Peek for a moment and find him." : !hid_ ? "Back behind the wall." : "Swing again, and wider.";
     if (is("retake") || (spike_ && !spike_->ours())) return crowd_ && crowd_->living(1) ? "One side first, then the other." : "All of them are dead. Defuse it.";
     if (spike_) return "Do not let them defuse it. Time is on your side.";
@@ -435,6 +476,7 @@ std::string ModeDrill::summary() const {
     if (weekly_) return std::to_string(wins_) + " of " + std::to_string(round_) + " won, and " + std::to_string(kWeekly - round_) + " to go.";
     if (once_) return std::to_string(wins_) + " of " + std::to_string(round_) + " won" + (round_ >= kRounds ? ". That was your try of today. The next one is tomorrow." : ", and " + std::to_string(kRounds - round_) + " to go.");
     if (!job_.empty()) return job_ + (jobDone_ ? ": done." : ": not done.");
+    if (is("flash-turn")) return caught_ ? "The flash caught you. Turn until it is behind you, and back." : flashes_ ? "You did not see the flash. Good." : "";
     if (is("trade") && friendDied_ >= 0) {
         char t[64];
         std::snprintf(t, sizeof t, "%.1f s after he died.", std::max(0., double(played_) - friendDied_));

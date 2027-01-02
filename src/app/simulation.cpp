@@ -149,6 +149,7 @@ void App::simulate() {
             c.jump = false;
         }
         Command pushed = c;
+        pushed.top *= effects.slow;  // trainer
         pushAbilities(pushed, kStep);
         stepMovement(player, pushed, mov, world, kStep, &others);
         stepAbilities(pushed);

@@ -1,7 +1,10 @@
 // What my matches say, the levels of preaiming, the plan of the day, the progress files and the backup.
 #include "trainer/backup.h"
 #include "trainer/content.h"
+#include "game/drills/attack_drill.h"
+#include "game/drills/drill_code.h"
 #include "trainer/day.h"
+#include "trainer/drill_extra.h"
 #include "trainer/results.h"
 #include "trainer/today.h"
 #include <cmath>
@@ -213,6 +216,84 @@ namespace {
         if (!weeks.empty()) check(std::fabs(weeks.begin()->second.shares.at("moving").value - .4f) < .001f && weeks.begin()->second.middles.at("height_deg").of == 10, "and its numbers, with the same names");
     }
 
+    // What is new in the drills.
+    void drills() {
+        DrillPlan p;
+        p.map = "Ascent", p.title = "Old one", p.site = "A";
+        for (int k = 0; k < 3; k++) {
+            DrillSpot s;
+            s.pos = {float(k) * 1000, 0, 100};
+            p.spots.push_back(s);
+        }
+        check(writeDrillCode(p).starts_with("VALDRILL1-"), "a code without anything new is the one of always");
+        const fs::path file = fs::temp_directory_path() / "trainer-drill-test.drill";
+        savePlan(p, file);
+        std::string text;
+        readWholeFile(file, text);
+        for (const char* w : {"weak", "rank", "ladder", "also", "utility"}) check(text.find(w) == text.npos, std::string("an old drill is written as always: ") + w);
+        p.weak = p.ladder = true, p.rank = 4;
+        p.also = {{{10, 20, 30}, 1.5f}, {{-10, 20, 30}, -1.5f}};
+        p.uses = {{DrillUse::Flash, {100.5f, 200, 300}, 6, 3, 1.5f, 2}, {DrillUse::Smoke, {1, 2, 3}, 2, 0, 15, -1}};
+        p.notes = {"goal Clear it", "todo One side first", "avoid Both at once"};
+        p.spots[1].often = 7;
+        savePlan(p, file);
+        DrillPlan q, r;
+        std::string e;
+        check(loadPlan(q, file) && readDrillCode("look: " + writeDrillCode(p) + " nice", r, e), "both can be read: " + e);
+        check(writeDrillCode(p).starts_with("VALDRILL101-"), "its code says that it is new");
+        for (const DrillPlan* x : {&q, &r}) {
+            check(x->weak && x->ladder && x->rank == 4 && x->also.size() == 2 && std::fabs(x->also[1].yaw + 1.5f) < .01f && std::fabs(x->also[0].pos.y - 20) < .1f, "places to start from, and the rank");
+            check(x->uses.size() == 2 && x->uses[0].kind == DrillUse::Flash && std::fabs(x->uses[0].pos.x - 100.5f) < .1f && std::fabs(x->uses[0].lasts - 1.5f) < .02f && x->uses[0].spot == 2 && x->uses[1].spot == -1, "what they use");
+            check(x->notes == p.notes && x->spots[1].often == 7 && x->spots[0].often == 1, "its words, and how often each place has somebody");
+        }
+        const Advice a = adviceOf(q, Advice{"other", "other", {"other"}});
+        check(a.goal == "Clear it" && a.todo == std::vector<std::string>{"One side first"} && a.avoid == "Both at once", "the card says what the file says");
+        // one of Sightline, with what it cannot have
+        {
+            std::ofstream(file) << "drill 1\ntitle You\nmap Ascent\nsite A\nrank 99\nalso 1 2\nutility bomb 1 2 3 4 5 6 -\nutility flash 1 2 3 6 3 1.5 50\nutility smoke 1 2 3 6 3 1.5 -\nstart 0 0 0 0\nspot 1 2 3 0 13 0 0\n";
+        }
+        check(loadPlan(q, file) && q.rank == 8 && q.also.empty() && q.uses.size() == 2 && q.uses[0].spot == -1, "what is wrong in it is left out");
+        fs::remove(file);
+
+        History h;
+        const auto fight = [&](float x, bool lost) { h.add("{\"v\":1,\"kind\":\"fight\",\"time\":\"2027-01-02T20:00:00+02:00\",\"mode\":\"drill\",\"source\":\"a.drill\",\"retry\":false,\"game_speed\":100,\"enemy_x\":" + std::to_string(x) + ",\"enemy_y\":5,\"enemy_z\":100,\"result\":\"" + (lost ? "lost" : "won") + "\"}"); };
+        for (int k = 0; k < 6; k++) fight(0, true), fight(1000, k % 2);
+        DrillPlan w = p;
+        w.spots[1].often = 1;
+        favourWeak(w, h, "a.drill");
+        check(w.spots[0].often == 40 && w.spots[1].often == 25 && w.spots[2].often == 10, "the worst one four times as often, and none is gone: " + std::to_string(w.spots[0].often) + " " + std::to_string(w.spots[1].often) + " " + std::to_string(w.spots[2].often));
+
+        History l;
+        const auto round = [&](const char* rank, bool won) { l.add(std::string("{\"v\":1,\"kind\":\"round\",\"time\":\"2027-01-02T20:00:00+02:00\",\"mode\":\"drill\",\"source\":\"a.drill\",\"retry\":false,\"game_speed\":100,\"rank\":\"") + rank + "\",\"result\":\"" + (won ? "won" : "lost") + "\"}"); };
+        check(ladderOf(l, "a.drill", 3).rank == 3, "where it begins");
+        for (int k = 0; k < 10; k++) round("Gold", k >= 2);
+        check(ladderOf(l, "a.drill", 3).rank == 4 && ladderOf(l, "a.drill", 3).won == 0, "8 of 10 go up, and it counts again");
+        for (int k = 0; k < 9; k++) round("Platinum", false);
+        check(ladderOf(l, "a.drill", 3).rank == 4, "nine are not ten");
+        round("Platinum", false);
+        check(ladderOf(l, "a.drill", 3).rank == 3, "and 8 lost go down");
+
+        // the same round again
+        World world;
+        world.add({{-4000, -4000, -50}, {4000, 4000, 0}});
+        world.prepare();
+        DrillPlan many;
+        many.map = "Ascent";
+        for (int k = 0; k < 12; k++) {
+            DrillSpot s;
+            s.pos = {500 + float(k % 4) * 600, float(k / 4) * 700 - 700, 0};
+            many.spots.push_back(s);
+        }
+        many.few = 30, many.many = 70;
+        AttackDrill d(many, world);
+        d.reset(5);
+        for (int k = 0; k < 8; k++) {
+            const auto was = d.drawn();
+            check(d.replay() && d.drawn() == was, "the same bots in the same places");
+            d.playerBack();
+        }
+    }
+
     void readyForIt() {
         History h;
         const auto add = [&](int k, float ms, int moving, const char* verdict) {
@@ -295,6 +376,7 @@ int main() {
     levels();
     plans();
     progress();
+    drills();
     readyForIt();
     backups();
     pool();

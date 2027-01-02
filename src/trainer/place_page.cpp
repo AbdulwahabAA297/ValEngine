@@ -18,7 +18,7 @@ namespace {
 
 std::vector<std::filesystem::path> App::drillFolders() const { return {drillsFolder(), options.exe.parent_path() / L"packs" / L"drills"}; }
 
-PlanDrill::Team App::teamNow() { return {settings.realBots > 0 ? habitsNow() : nullptr, int(settings.botsRank), settings.botsArmor > 0, settings.botsShoot > 0}; }
+PlanDrill::Team App::teamNow() { return {settings.realBots > 0 ? habitsNow() : nullptr, rankNow(), settings.botsArmor > 0, settings.botsShoot > 0}; }
 
 // Every drill of this map, read once in the background. waits: now, because something needs it.
 std::shared_ptr<const MapData> App::mapNow(bool waits) {

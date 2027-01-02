@@ -41,14 +41,14 @@ namespace {
     // A drill of a map (game/drills), which brings its own rules for the bots.
     class DrillMode : public GameMode {
     public:
-        explicit DrillMode(const DrillPlace& place) : rules_(place.bots), heals_(place.heals) {}
+        explicit DrillMode(const DrillPlace& place) : rules_(place.bots), heals_(place.heals), rank_(place.rank) {}
         bool hasBots(const Settings&) const override { return true; }
 
         BotRules botRules(const Settings& s, bool playerAlive) const override {
             BotRules r = rules_;
             r.armor = s.botsArmor > 0;
             r.shootBack = s.botsShoot > 0 && playerAlive;
-            applyRank(r, int(s.botsRank));
+            applyRank(r, rank_ >= 0 ? rank_ : int(s.botsRank));
             return r;
         }
 
@@ -58,6 +58,7 @@ namespace {
     private:
         BotRules rules_;
         bool heals_;
+        int rank_;  // trainer
     };
 
     // Shoot the orbs of a song (game/rhythm). No bots, and the magazine never empties.

@@ -53,6 +53,7 @@ public:
 
     struct Shot { int from = 0, to = 0; float damage = 0; bool killed = false; };  // actors
     std::vector<Shot> hits;  // since whoever reads them emptied the list
+    std::vector<std::pair<int, int>> falls;  // the same, of who died: its place, and the actor who did it
     // Somebody who does not decide yet: where it is now, and nothing else happens. Empty: its own mind.
     std::function<std::optional<Seen>(size_t which)> script;
     std::function<bool(size_t which)> uses;  // it has its hands on the spike in this step; false: it cannot

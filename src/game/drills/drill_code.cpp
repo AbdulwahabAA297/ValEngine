@@ -11,6 +11,7 @@
 namespace {
     constexpr const char* kTag = "VALDRILL";
     constexpr int kVersion = 2;  // 2: bots that stand still
+    constexpr int kMine = 101;  // trainer: the same, and after it what is new in this version
     constexpr const char* kLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     constexpr float kCoordinate = 10, kAngle = 1000, kSeconds = 100, kFarthest = 1e6f;
     constexpr size_t kLongestTitle = 63, kLongestMap = 32;
@@ -86,7 +87,7 @@ namespace {
         }
     };
 
-    DrillPlan readPlan(const std::string& bytes) {
+    DrillPlan readPlan(const std::string& bytes, bool mine) {
         Reader r{bytes};
         DrillPlan p;
         const uint64_t has = r.count();
@@ -130,6 +131,31 @@ namespace {
             if (look & Opens) s.opens = r.place();
             p.spots.push_back(std::move(s));
         }
+        if (mine) {  // trainer
+            const uint64_t flags = r.count(3);
+            p.weak = flags & 1, p.ladder = flags & 2;
+            p.rank = int(r.count(9)) - 1;
+            for (uint64_t left = r.count(DrillPlan::kMostStarts); left > 0; left--) {
+                DrillStart s;
+                s.pos = r.place();
+                s.yaw = r.number(kAngle);
+                p.also.push_back(s);
+            }
+            for (uint64_t left = r.count(DrillPlan::kMostUses); left > 0; left--) {
+                DrillUse u;
+                u.kind = DrillUse::Kind(r.count(DrillUse::kKinds - 1));
+                u.pos = r.place();
+                u.from = r.number(kSeconds), u.vary = r.number(kSeconds), u.lasts = r.number(kSeconds);
+                u.spot = int(r.count(DrillPlan::kMostSpots)) - 1;
+                p.uses.push_back(u);
+            }
+            for (uint64_t left = r.count(5); left > 0; left--) {
+                std::string n = r.text(200);
+                std::erase_if(n, [](unsigned char c) { return c < 32 || c == 127; });
+                if (n.starts_with("goal ") || n.starts_with("todo ") || n.starts_with("avoid ")) p.notes.push_back(std::move(n));
+            }
+            for (DrillSpot& s : p.spots) s.often = int(r.count(DrillPlan::kMostOften));
+        }
         if (!p.settle()) throw std::runtime_error("not a drill");
         return p;
     }
@@ -170,13 +196,31 @@ std::string writeDrillCode(const DrillPlan& p) {
         for (const Vec3& v : s.path) w.place(v);
         if (s.opens) w.place(*s.opens);
     }
+    // trainer: also how often each place has somebody, which the codes of before leave out
+    const bool mine = p.isNew() || std::any_of(p.spots.begin(), p.spots.end(), [](const DrillSpot& s) { return s.often > 1; });
+    if (mine) {
+        w.count(uint64_t(p.weak ? 1 : 0) | uint64_t(p.ladder ? 2 : 0));
+        w.count(uint64_t(p.rank + 1));
+        w.count(p.also.size());
+        for (const DrillStart& s : p.also) w.place(s.pos), w.number(s.yaw, kAngle);
+        w.count(p.uses.size());
+        for (const DrillUse& u : p.uses) {
+            w.count(uint64_t(u.kind));
+            w.place(u.pos);
+            w.number(u.from, kSeconds), w.number(u.vary, kSeconds), w.number(u.lasts, kSeconds);
+            w.count(uint64_t(u.spot + 1));
+        }
+        w.count(std::min<size_t>(p.notes.size(), 5));
+        for (size_t k = 0; k < p.notes.size() && k < 5; k++) w.text(p.notes[k].substr(0, 200));
+        for (const DrillSpot& s : p.spots) w.count(uint64_t(s.often));
+    }
     Writer all;
     all.count(w.bytes.size());
     const uint32_t sum = sumOf(w.bytes);
     for (int k = 0; k < 4; k++) all.bytes += char(sum >> 8 * k & 255);
     all.bytes += w.bytes;
     // without anything new, older versions of the application can still read it
-    std::string code = kTag + std::to_string(p.still ? kVersion : 1) + "-";
+    std::string code = kTag + std::to_string(mine ? kMine : p.still ? kVersion : 1) + "-";
     uint32_t held = 0;
     int bits = 0;
     for (const char c : all.bytes) {
@@ -196,7 +240,7 @@ bool readDrillCode(const std::string& text, DrillPlan& plan, std::string& error)
     }
     int version = 0;
     for (at += tag.size(); at < text.size() && std::isdigit(static_cast<unsigned char>(text[at])) && version < 1000; at++) version = version * 10 + text[at] - '0';
-    if (version > kVersion) {
+    if (version > kVersion && version != kMine) {
         error = "This drill code is from a newer version of ValEngine. Update yours to use it.";
         return false;
     }
@@ -220,7 +264,7 @@ bool readDrillCode(const std::string& text, DrillPlan& plan, std::string& error)
         // what comes after the drill is something else that was written there
         const std::string bytes = all.substr(head.at, size);
         if (bytes.size() != size || sumOf(bytes) != sum) throw std::runtime_error("incomplete");
-        plan = readPlan(bytes);
+        plan = readPlan(bytes, version == kMine);
         return true;
     } catch (const std::exception&) {
         error = "This drill code is incomplete or was changed. Copy all of it again.";

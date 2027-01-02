@@ -51,6 +51,8 @@
 #include "trainer/order.h"
 #include "trainer/shapes.h"
 #include "trainer/stage.h"
+#include "trainer/deathmatch.h"
+#include "trainer/effects.h"
 #include "trainer/training.h"
 #include <atomic>
 #include <array>
@@ -269,6 +271,16 @@ private:
     struct Lent { std::string wanted; std::array<std::string, 2> loadout; int hand = 0; };
     std::optional<Lent> lent;  // what I carry, while a training gives me another gun
     void stepUtility();
+    struct {
+        trainer::Effects now;
+        std::vector<trainer::Object> things, before;  // of a drill of always: what its enemies use in this round
+        std::vector<Vec3> owners;
+        double ms = 0, toldAt = -9;
+        float slow = 1;
+    } effects;
+    void drawUses();
+    void stepEffects(trainer::Exercise* x);
+    void drawEffects();
     void pollCrowd();
     GameHud::Fighter crowdFighter(int which) const;
     void castFor(const std::vector<std::string>& agents);
@@ -391,6 +403,7 @@ private:
     const trainer::RealProgress* realProgress();
     std::vector<trainer::Choice> dayChoices();
     void makeDay();
+    trainer::DayPlan warmUp();
     void dayStart(trainer::DayPlan plan, size_t at);
     void daySave();
     void dayGo();
@@ -409,6 +422,36 @@ private:
     void drawColours(const std::string& map, const trainer::Mine* mine);
     void jettPage();
     void findRows(std::optional<trainer::Order>& opens);
+    // trainer/drill_page.cpp
+    int drillRank = -1;  // of the drill that is open; -1: the one of the settings
+    bool drillLadder = false, drillClimbs = false, retryDown = false;
+    std::vector<DrillStart> drillStarts;
+    int rankNow() const;
+    void dressDrill(DrillPlan& plan, const std::filesystem::path& file);
+    void climb();
+    void pickStart();
+    void retryRound();
+    bool extraRows(DrillPlan& plan);
+    void drawPlanExtras();
+    // trainer/game_page.cpp
+    bool startGame(const trainer::Order& order);
+    trainer::Deathmatch* deathmatch() const;
+    void gameRows(const std::string& map, std::optional<trainer::Order>& opens);
+    void drawGame();
+    void pollGame();
+    bool gameKeys = false;
+    int burstShots = 0;
+    bool burstAllows(bool wants);
+    struct {
+        bool read = false;
+        std::map<std::string, std::pair<int, bool>> of;  // of each training: the ammo, and whether the abilities never end
+        std::pair<int, bool> home, was;
+        std::string now;
+    } choices;
+    std::string choiceKey() const;
+    void readChoices();
+    void pollChoices();
+    void keepChoices();
     // trainer/link.cpp
     static int playSubOf(const std::string& name);
     std::optional<bool> command(const trainer::Order& order);

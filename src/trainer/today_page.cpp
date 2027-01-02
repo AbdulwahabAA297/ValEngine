@@ -204,6 +204,28 @@ void App::makeDay() {
     program.day.plan.date = dateOf(dayOf(wallNow()));
 }
 
+// Ten minutes before ranked, all of it on one map.
+DayPlan App::warmUp() {
+    DayPlan p;
+    p.title = "Warm-up";
+    std::string map;
+    const PlanItem* preaim = nullptr;
+    const auto all = dayChoices();
+    float most = -1;
+    for (const Choice& c : all)
+        if (c.item.kind == "training" && c.item.what.find("#preaim#") != std::string::npos && c.need > most) most = c.need, preaim = &c.item, map = c.item.what.substr(0, c.item.what.find('#'));
+    const auto add = [&](std::string kind, std::string level, std::string what, std::string title, int minutes) {
+        PlanItem i;
+        i.kind = std::move(kind), i.level = std::move(level), i.what = std::move(what), i.title = std::move(title), i.amount = minutes;
+        i.because = "Easy and slow. The score does not matter.";
+        p.items.push_back(std::move(i));
+    };
+    if (preaim) add("training", "auto", preaim->what, preaim->title, 4);
+    add("aim", "-", "set", "Aim: the short set", preaim ? 3 : 10);
+    if (preaim) add("deathmatch", "free", map, "A short deathmatch, " + mapTitle(pathOf(map).wstring()), 3);
+    return p;
+}
+
 // ---- playing it
 
 void App::dayStart(DayPlan plan, size_t at) {
@@ -385,11 +407,13 @@ void App::todayPage() {
     kit.slider("How Long I Have", settings.dayMinutes, 10, 240, 0, "The breaks come on top: five minutes after every hour.", nullptr, " min");
     if (kit.dropdown("Each Part", each, {"5 minutes", "10 minutes", "15 minutes", "20 minutes"})) settings.dayEach = float(5 + 5 * each);
     kit.onOff("I Play Ranked After It", settings.dayRanked, "The last part is an easy warm-up.");
-    const int press = kit.buttons({d.plan.items.empty() ? "MAKE THE PLAN" : "ANOTHER PLAN", "START", "READY FOR RANKED?", "WEEKLY TEST"}, {"", "", "Two minutes, and it says how you shoot today next to your own normal.", "The same twenty fights once a week: no guides and no second tries."}, d.plan.items.empty() ? 2u : 0u);
+    const int press = kit.buttons({d.plan.items.empty() ? "MAKE THE PLAN" : "ANOTHER PLAN", "START", "READY FOR RANKED?", "WARM-UP", "WEEKLY TEST"}, {"", "", "Two minutes, and it says how you shoot today next to your own normal.", "Ten minutes: your worst way in of one map, a little aim, and a short deathmatch. Do it before you open VALORANT, because this program closes next to it.", "The same twenty fights once a week: no guides and no second tries."}, d.plan.items.empty() ? 2u : 0u);
     if (press == 0) makeDay();
     if (press == 1) starts = true;
     if (press == 2) opens = Order{"ready", {}};
-    if (press == 3) opens = Order{"weekly", {}};
+    if (press == 4) opens = Order{"weekly", {}};
+    DayPlan warm;
+    if (press == 3) warm = warmUp();
 
     if (test.on && d.plan.items.empty() && mineNow()) makeDay();
     if (!d.plan.items.empty()) {
@@ -479,6 +503,7 @@ void App::todayPage() {
         std::filesystem::rename(doomed, std::filesystem::path(doomed).replace_extension(L".deleted"), e);
         todayView.saved.soon();
     }
+    if (!warm.items.empty()) return dayStart(std::move(warm), 0);
     if (!chosen.items.empty()) return dayStart(std::move(chosen), 0);
     if (starts && !d.plan.items.empty()) return dayStart(d.plan, 0);
     if (opens) open(*opens);

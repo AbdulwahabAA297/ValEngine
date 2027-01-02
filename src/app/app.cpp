@@ -458,6 +458,8 @@ void App::close() {
     if (ui.ready) chatMatch();
     sound.muteAll();
     if (!ui.unattended) ClipCursor(nullptr);
+    keepChoices();  // trainer
+    tellNow(true);
     const bool saved = test.on || saveSettings(settings, settingsFile);
     if (!saved) message(tr("Could not save the settings."), "ValEngine", MB_ICONWARNING);
     ui.ready = false;

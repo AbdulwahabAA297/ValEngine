@@ -48,6 +48,7 @@ void DefenseDrill::reset(unsigned seed) {
 }
 
 void DefenseDrill::begin() {
+    before_ = rng_, lastBefore_ = last_;  // trainer
     wait_ = kCountdown;
     actors_.clear();
     mind_.clear();

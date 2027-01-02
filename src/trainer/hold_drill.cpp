@@ -9,6 +9,7 @@ HoldDrill::HoldDrill(std::vector<Hold> holds, std::string file, const World& wor
       attackers_(std::move(attackers)), team_(std::move(team)), known_(std::move(known)), fixed_(fixed), angles_(way != Job) {}
 
 DrillPlan HoldDrill::draw(std::mt19937& rng) {
+    lastBefore_ = last_;
     // another one each time, and the ones that are not known yet more often
     std::vector<double> weight;
     for (size_t k = 0; k < holds_.size(); k++) {

@@ -229,6 +229,13 @@ std::optional<float> SituationDrill::clock() const {
 }
 
 std::vector<Prop> SituationDrill::props() const { return propsAt(play_.round().objects, ms()); }
+std::span<const Object> SituationDrill::things() const { return play_.round().objects; }
+// Of one of them, who is still alive or had already thrown it.
+bool SituationDrill::isHostile(const Object& o) const {
+    if (match_->fighters[size_t(o.who)].team == match_->fighters[size_t(what_.who)].team) return false;
+    const int k = places_[size_t(o.who)];
+    return o.begins() <= start_ + 200 || k < 0 || (crowd_ && crowd_->alive(size_t(k)));
+}
 std::vector<World::Veil> SituationDrill::veils() const { return veilsAt(play_.round().objects, ms()); }
 
 std::string SituationDrill::summary() const {

@@ -10,6 +10,7 @@
 #include "trainer/results.h"
 #include "trainer/utility.h"
 #include <map>
+#include <span>
 
 namespace trainer {
 
@@ -48,6 +49,8 @@ public:
     virtual std::optional<bool> jobDone() const { return {}; }
     virtual bool tellsFights() const { return true; }
     virtual bool tellsRound() const { return true; }
+    virtual bool writesRound() const { return tellsRound(); }  // its line "round"; otherwise it writes its own
+    virtual std::vector<std::string> report(const std::string&, const Context&, const RoundReport&) { return {}; }  // more lines, with what the recorder saw
     virtual bool endlessMagazine() const { return false; }
     virtual bool mayFire() const { return true; }
     virtual bool wantsDash() const { return false; }  // it comes back by itself
@@ -56,6 +59,11 @@ public:
     virtual Puppet* shownBy() { return nullptr; }  // who plays instead, while it is being shown
     virtual std::vector<Prop> props() const { return {}; }  // simple shapes in the world: abilities, and who shows the way
     virtual std::vector<World::Veil> veils() const { return {}; }  // and the smokes that hide
+    // The abilities of the enemies, which do to me what they do (effects.h), and the time they are in.
+    virtual std::span<const Object> things() const { return {}; }
+    virtual double thingsMs() const { return double(played_) * 1000; }
+    virtual bool isHostile(const Object&) const { return true; }
+    virtual void flashed(bool /*caught*/) {}  // one went off in sight of me
     virtual bool knives() const { return false; }  // her ultimate is ready when the round begins
     virtual void smokes(const std::vector<SmokeCloud>&) {}  // mine, once per step
     // Something it asks while one plays: answered with the keys 1, 2 and 3, or with R when it has no choices.
@@ -75,6 +83,7 @@ public:
     void reset(unsigned seed) override;
     void playerDied() override;
     void playerBack() override { begin(); }
+    bool replay() override { rng_ = before_, round_ -= round_ > 0, begin(); return true; }
     Command steer(Command c) const override;
     void confine(Player& p) override { if (bots_) bots_->confine(p); }
     void heard(const Vec3& from) override { if (bots_) bots_->heard(from); }
@@ -111,7 +120,7 @@ protected:
     const World* world_;
     std::shared_ptr<const Ways> ways_;
     std::unique_ptr<Drill> bots_;
-    std::mt19937 rng_{1};
+    std::mt19937 rng_{1}, before_{1};  // before_: when this round began
     DrillPlan plan_;
     Recorder::Me me_;
     bool sees_ = false;  // me_ is of this round

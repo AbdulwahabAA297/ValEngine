@@ -1,5 +1,6 @@
 // Starting a training, what it needs in each frame, its films and its results. The rules are in exercise.h and in the classes that come from it.
 #include "app/app.h"
+#include "trainer/drill_extra.h"
 #include "trainer/lesson.h"
 #include "trainer/room.h"
 #include "trainer/route_drill.h"
@@ -71,6 +72,11 @@ bool App::startOf(const Order& o) {
         startExercise(std::move(x));
         return true;
     }
+    // lessons that are a training of their own
+    if (o.kind == "lesson" && !o.words.empty()) {
+        static const std::map<std::string, std::string> kAlso{{"strafers", "nyx-vandal-duel"}, {"op-hold", "real-or-bait"}, {"op-dash", "shot-dash-shot"}};
+        if (const auto i = kAlso.find(o.words[0]); i != kAlso.end()) return startAim(Order{"aim", {i->second}});
+    }
     if (o.kind == "lesson" && !o.words.empty()) {
         const std::string part = o.words.size() > 1 ? o.words[1] : "demo";
         if (const auto spot = jettLesson(o.words[0], level.world())) {
@@ -91,6 +97,7 @@ bool App::startOf(const Order& o) {
     if (o.kind == "hold") return startHold(o);
     if (o.kind == "training") return startMode(o);
     if (o.kind == "aim") return startAim(o);
+    if (o.kind == "deathmatch") return startGame(o);
     return tell(t.why.empty() ? "This cannot be opened yet." : t.why);
 }
 
@@ -133,7 +140,7 @@ void App::showCard() {
         const auto* defense = dynamic_cast<const DefenseDrill*>(drill.get());
         DrillPlan p;
         if (!loadPlan(p, drillFile)) return;
-        guides.card = Card{"drill", p.fullTitle(), adviceFor({defense != nullptr, p.spike.has_value(), p.site, p.seconds, p.atOnce}), {}};
+        guides.card = Card{"drill", p.fullTitle(), adviceOf(p, adviceFor({defense != nullptr, p.spike.has_value(), p.site, p.seconds, p.atOnce})), {}};
     }
     guides.cardWaits = true;
 }
@@ -155,6 +162,7 @@ void App::cardKeys() {
     } else if (opens && drill && !ui.menuOpen && !watch) showCard();
     if (watch && watch->film && !ui.menuOpen && press(VK_RETURN)) return closeFilm();
     if (ui.menuOpen || watch) return;
+    if (press(VK_F7)) retryRound();
     if (press(VK_F8)) keepPixel();
     if (press(VK_F9) && guides.draft) markAngle();
     if (press(VK_F10)) keepSpot();

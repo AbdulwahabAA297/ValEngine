@@ -100,6 +100,7 @@ void App::backToStart() {
 }
 
 void App::respawn() {
+    pickStart();  // trainer
     freshRound();  // trainer
     backToStart();
     life = kFullLife;

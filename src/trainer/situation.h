@@ -14,6 +14,9 @@ public:
 
     std::vector<Prop> props() const override;
     std::vector<World::Veil> veils() const override;
+    std::span<const Object> things() const override;
+    double thingsMs() const override { return ms(); }
+    bool isHostile(const Object& o) const override;
     std::string summary() const override;
     std::string step() const override { return {}; }
     bool usesHabits() const override { return habits_ && habits_->enough(rank_); }

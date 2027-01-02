@@ -126,6 +126,7 @@ void App::drawProps(const Light& light) {
     if (test.on && test.bare && level.hasMap) shapes.drawBare(renderer, viewCamera(), level.world(), level.map.sun, light.exposure);
     if (const Exercise* c = watch || editor ? nullptr : anyExercise())
         if (const auto props = c->props(); !props.empty()) shapes.draw(renderer, viewCamera(), props, level.map.sun, light.exposure, float(time));
+    if (!watch && !editor && !effects.things.empty()) shapes.draw(renderer, viewCamera(), propsAt(effects.things, effects.ms), level.map.sun, light.exposure, float(time));
     Stage* s = watch.get();
     if (!s || !s->viewer) return;
     const Viewer& v = *s->viewer;

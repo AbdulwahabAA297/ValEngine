@@ -88,7 +88,7 @@ add_library(val_rules STATIC
   src/trainer/walls.cpp
   src/trainer/real_rounds.cpp
   src/trainer/content.cpp
-  src/trainer/preaim.cpp src/trainer/today.cpp src/trainer/day.cpp src/trainer/backup.cpp src/trainer/senses.cpp
+  src/trainer/preaim.cpp src/trainer/today.cpp src/trainer/day.cpp src/trainer/backup.cpp src/trainer/senses.cpp src/trainer/drill_extra.cpp src/trainer/effects.cpp src/trainer/deathmatch.cpp
   src/trainer/weak.cpp
   src/trainer/aim.cpp
   src/trainer/aim_drill.cpp
@@ -217,7 +217,7 @@ add_executable(ValEngine WIN32
   src/trainer/match_list.cpp
   src/trainer/my_files.cpp
   src/trainer/no_window.cpp
-  src/trainer/place_page.cpp src/trainer/need_page.cpp src/trainer/today_page.cpp src/trainer/progress_page.cpp src/trainer/link.cpp
+  src/trainer/place_page.cpp src/trainer/need_page.cpp src/trainer/today_page.cpp src/trainer/progress_page.cpp src/trainer/link.cpp src/trainer/drill_page.cpp src/trainer/game_page.cpp
   src/trainer/full_page.cpp
   src/trainer/aim_page.cpp
   src/trainer/texts.cpp

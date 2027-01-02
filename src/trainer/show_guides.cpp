@@ -46,9 +46,11 @@ void App::drawGuides() {
     drawJettGuide();
     if (settings.showPixels > 0 && !watch && !editor && level.hasMap && !level.isBackdrop) drawPixels();
     if (guides.draft) drawDraft();
+    drawPlanExtras();
     drawFull();
     drawAim();
     drawPreaim();
+    drawGame();
     drawQuestion();
     drawDay();
     drawStep();

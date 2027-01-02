@@ -24,7 +24,18 @@ struct DrillSpot {
     const Vec3& looksFrom() const { return opens ? *opens : path.empty() ? pos : path.back(); }
 };
 
+// trainer: an ability of the enemies in a drill
+struct DrillUse {
+    enum Kind { Smoke, Flash, Recon, Molly, Slow, kKinds } kind = Smoke;
+    static constexpr const char* kNames[kKinds]{"smoke", "flash", "recon", "molly", "slow"};
+    Vec3 pos;  // on the floor, where it works
+    float from = 5, vary = 2, lasts = 0;  // seconds: into the round, more or less, and how long; 0: as in the game
+    int spot = -1;  // the place of the bot that uses it; -1: nobody of them
+};
+struct DrillStart { Vec3 pos; float yaw = 0; };
+
 struct DrillPlan {
+    static constexpr int kMostStarts = 8, kMostUses = 20;  // trainer
     static constexpr int kMostSpots = 60, kMostBots = 30, kMostSteps = 24, kMostAtOnce = 10, kMostEnemies = 30, kMostOften = 100;
     static constexpr float kLeastFuse = 5;
     std::string title = "New drill";
@@ -41,6 +52,13 @@ struct DrillPlan {
     bool still = false;  // of an attack with no spike: who waits at a mark never leaves it, only turns, aims and shoots
     int few = 60, many = 90;  // of each 100 places, how many have a bot in a round, the same in every part of the map
     std::vector<DrillSpot> spots;
+    // trainer: the places I do badly at come more often; the rank of these bots, as in kRanks, or -1 for the one of the settings; up and down a rank by itself
+    bool weak = false, ladder = false;
+    int rank = -1;
+    std::vector<DrillStart> also;  // trainer: more places to start from
+    std::vector<DrillUse> uses;  // trainer
+    std::vector<std::string> notes;  // trainer: its lines "goal", "todo" and "avoid", as they are
+    bool isNew() const { return weak || ladder || rank >= 0 || !also.empty() || !uses.empty() || !notes.empty(); }  // trainer: has something of these
     // Marks closer than this are the same place, in different ways: only one of them comes in a round.
     static constexpr float kSame = 80;
     static bool samePlace(const DrillSpot& a, const DrillSpot& b);

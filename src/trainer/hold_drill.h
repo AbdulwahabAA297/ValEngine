@@ -27,6 +27,7 @@ public:
     std::string summary() const override;
     std::vector<Vec3> places() const override { return hold().watch; }
     void hitSomebody(int who, int region, bool killed) override;
+    bool replay() override { return last_ = lastBefore_, CrowdDrill::replay(); }
     bool leaves() const { return shot_; }  // it is time to go
 protected:
     DrillPlan draw(std::mt19937& rng) override;
@@ -45,7 +46,7 @@ private:
     PlanDrill::Team team_;
     std::map<std::string, Known> known_;
     std::optional<Grade> fixed_;
-    size_t at_ = 0, last_ = 99;
+    size_t at_ = 0, last_ = 99, lastBefore_ = 99;
     std::map<size_t, HoldFacts> facts_;
     bool shot_ = false, left_ = false, nobody_ = false, dashed_ = false;
     float since_ = 0, hidden_ = 0, longest_ = 0;  // seconds since the shot, out of sight, and in the same place after it

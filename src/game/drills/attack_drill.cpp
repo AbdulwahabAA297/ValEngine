@@ -83,6 +83,7 @@ void AttackDrill::reset(unsigned seed) {
 }
 
 void AttackDrill::begin() {
+    before_ = rng_;  // trainer
     wait_ = kCountdown;
     end_ = End::None;
     left_ = float(plan_.seconds);

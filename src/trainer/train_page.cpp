@@ -108,7 +108,7 @@ void App::trainRows(const std::string& map) {
     }
     if (routes) attackRows(map, opens);
     if (unfolds("TRAINING MODES", true)) modeRows(map, opens);
-    if (unfolds("FULL MATCH", false)) fullRows(map, opens);
+    if (unfolds("DEATHMATCH AND FULL MATCH", true)) gameRows(map, opens), fullRows(map, opens);
     if (unfolds("HOLDING", false)) holdRows(map, opens);
     if (unfolds("JETT", false)) spotRows(map, opens);
     if (here && unfolds("WALLS", false)) wallRows(map, opens);

@@ -206,6 +206,7 @@ BotPilot::Led Crowd::lead(size_t which, Bots& bots, const Player& player, float 
 
 // Who was near tells itself from where it came, and goes for it when that is how this person is.
 void Crowd::fell(size_t which, int by) {
+    falls.push_back({int(which), by});
     const Vec3 at = scene_.actors[which + 1].feet, from = scene_.actors[size_t(by)].feet;
     for (size_t k = 0; k < members_.size(); k++)
         if (k != which && members_[k].alive && members_[k].who.team == members_[which].who.team && !members_[k].scripted && flatDistance(scene_.actors[k + 1].feet, at) < 2000) members_[k].mind->avenge(by, from, scene_.now);

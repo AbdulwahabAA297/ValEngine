@@ -37,6 +37,7 @@ void App::drawHud() {
     if (gameHud.art.ready()) {
         gameHud.begin(screenSize(), time);
         if (const float dark = darkness(); dark > 0) gameHud.art.rect({0, 0}, {gameHud.art.width(), 1080}, {0, 0, 0, dark});
+        drawEffects();  // trainer
         if (!rhythm) hudGame();
         hudTop();
         drawTraining();  // trainer

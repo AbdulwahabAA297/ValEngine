@@ -28,6 +28,7 @@ private:
 
 class FullMatch : public CrowdDrill {
 public:
+    bool replay() override { return false; }
     static constexpr float kPlant = 4, kBuys = 20, kRound = 100;  // seconds
     static constexpr int kWins = 13;
     struct Setup {
@@ -53,6 +54,9 @@ public:
     float startLife() const override { return 100.f + float(purse.armor); }
     std::vector<Prop> props() const override { return propsAt(seen_, ms()); }
     std::vector<World::Veil> veils() const override { return veilsAt(seen_, ms()); }
+    std::span<const Object> things() const override { return seen_; }
+    double thingsMs() const override { return ms(); }
+    bool isHostile(const Object& o) const override { const int k = places_[size_t(o.who)]; return k >= 0 && crowd_ && crowd_->member(size_t(k)).team == 1; }
     std::string summary() const override;
     std::string step() const override;
     std::string job() const override { return story_.empty() ? "" : story_.back().from; }

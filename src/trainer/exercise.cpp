@@ -23,6 +23,7 @@ void Exercise::reset(unsigned seed) {
 }
 
 void Exercise::begin() {
+    before_ = rng_;
     round_++;
     ended_.reset();
     played_ = sinceEnd_ = 0;

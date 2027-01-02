@@ -36,6 +36,7 @@ public:
     void reset(unsigned seed) override;
     void playerDied() override { downAt_ = sinceEnd_, finish(End::Died); }
     void playerBack() override { begin(); }
+    bool replay() override { rng_ = before_; begin(); return true; }  // trainer
     Command steer(Command c) const override;
     void confine(Player& p) override { eye_ = p.pos + Vec3{0, 0, p.eye}, mind_.step(p, kStep); }
     void heard(const Vec3& from) override { mind_.shot(from); }
@@ -100,7 +101,7 @@ private:
     std::shared_ptr<const Ways> ways_;
     Awareness mind_;
     SpikeRoutes routes_;
-    std::mt19937 rng_{1};
+    std::mt19937 rng_{1}, before_{1};  // before_: trainer, when this round began
     std::vector<size_t> drawn_;
     std::vector<Actor> actors_;
     Vec3 eye_;

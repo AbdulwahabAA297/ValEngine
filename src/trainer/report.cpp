@@ -40,6 +40,7 @@ bool App::stopAllows(bool wants) {
         t.moving = e.movement;
     }
     if (const Exercise* x = exercise(); x && !x->mayFire()) return false;
+    if (hand != 2 && !burstAllows(wants)) return false;
     const bool may = hand == 2 || t.stop.allows(stopMode(), wants, tooFast());
     if (std::exchange(t.stop.changed, false)) {
         settings.stopLevel = float(t.stop.level);
@@ -54,6 +55,7 @@ bool App::stopAllows(bool wants) {
 void App::freshRound() {
     training.starts = true;
     training.ended = false;
+    drawUses();
 }
 
 void App::recordStep() {
@@ -96,6 +98,7 @@ void App::recordStep() {
 // One pull of the trigger. False: its bullets do no damage.
 bool App::recordShot() {
     Training& t = training;
+    burstShots++;
     const bool fast = tooFast(), first = time - std::exchange(t.lastBullet, time) > .2;
     t.graph.push_back({time, t.moving, t.own, fast});
     if (records()) {
@@ -165,7 +168,7 @@ void App::pollRounds() {
     c.source = x ? x->source : textOf(drillFile.filename());
     if (!level.hasMap) c.map.clear();
     c.retry = std::exchange(t.retry, false);
-    c.rank = kRanks[size_t(settings.botsRank)].name;
+    c.rank = kRanks[size_t(rankNow())].name;
     c.habits = crowd() && crowd()->usesHabits();
     c.weapon = hand == 2 ? "Knife" : weapon.name();
     c.ammo = settings.drillAmmo == 0 ? "magazine" : settings.drillAmmo == 1 ? "reserve" : "match";
@@ -178,6 +181,8 @@ void App::pollRounds() {
     const auto* mode = dynamic_cast<const ModeDrill*>(drill.get());
     c.weekly = mode && mode->weekly() ? weekOf(dayOf(wallNow())) : "";
     if (!c.weekly.empty()) c.help = "test";
+    if (settings.burstLimit > 0) c.burstLimit = int(settings.burstLimit);
+    else c.burstLimit.reset();
     c.plan = program.day.goes ? "today" : "";
     if (c.run.empty()) c.run = newRun();
     const std::string now = timeNow();
@@ -186,9 +191,12 @@ void App::pollRounds() {
         if (x) lines = x->lines(now, c);
         if (!x || x->tellsFights())
             for (const Fight& f : r.fights) lines.push_back(fightLine(now, c, f));
-        if (!x || x->tellsRound()) lines.push_back(roundLine(now, c, r, e));
+        if (!x || x->writesRound()) lines.push_back(roundLine(now, c, r, e));
+        if (x)
+            for (std::string& l : x->report(now, c, r)) lines.push_back(std::move(l));
         writeResults(now, lines);
     }
+    climb();
     growSpeed(e.won && r.mistake() == NoMistake);
     if (x && !x->tellsRound()) return;
     t.reports.push_back(r);
@@ -389,6 +397,8 @@ void App::trainerRows() {
         training.stop = {};
         training.stop.level = int(settings.stopLevel);
     }
+    kit.slider("Burst Limit", settings.burstLimit, 0, 10, 0, "The gun stops after that many bullets until you let go of the trigger. It only works in here.", "No limit", " bullets");
+    kit.onOff("Only From 10 m On", settings.burstFar, "Up close you spray, so there is no limit with somebody in sight nearer than that.");
     kit.onOff("Enemies Like Real People", settings.realBots, "Each enemy plays as one real person of the rank you chose, from your file of habits. They only know what they see and hear. Without enough of that rank, the bots stay as they always were.");
     const auto people = habitsNow();
     const int rank = int(settings.botsRank);

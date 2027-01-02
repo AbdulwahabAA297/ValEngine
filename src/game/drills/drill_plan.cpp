@@ -30,6 +30,13 @@ bool DrillPlan::settle() {
         else spike->seconds = std::clamp(spike->seconds, kLeastFuse, Spike::kFuse);
     }
     for (DrillSpot& s : spots) s.gun = std::clamp(s.gun, -1, 19), s.often = std::clamp(s.often, 1, kMostOften);
+    rank = std::clamp(rank, -1, 8);  // trainer, until also
+    for (DrillUse& u : uses) {
+        u.from = std::isfinite(u.from) ? std::clamp(u.from, 0.f, 120.f) : 5, u.vary = std::isfinite(u.vary) ? std::clamp(u.vary, 0.f, 30.f) : 0, u.lasts = std::isfinite(u.lasts) ? std::clamp(u.lasts, 0.f, 60.f) : 0;
+        if (u.spot < -1 || u.spot >= int(spots.size())) u.spot = -1;
+    }
+    std::erase_if(uses, [](const DrillUse& u) { return !good(u.pos); });
+    std::erase_if(also, [](const DrillStart& s) { return !good(s.pos) || !std::isfinite(s.yaw); });
     atOnce = std::clamp(atOnce, 1, kMostAtOnce);
     gap = std::isfinite(gap) ? std::clamp(gap, 0.f, 20.f) : 2;
     enemies = std::clamp(enemies, 0, kMostEnemies);
@@ -92,6 +99,23 @@ bool loadPlan(DrillPlan& plan, const std::filesystem::path& file) {
                 if (int way = 0; s >> way) q.way = OpenWay(std::clamp(way, 0, kOpenWays - 1));  // older files do not have it
                 p.spots.push_back(q);
             }
+        } else if (what == "weak") s >> p.weak;  // trainer, until notes
+        else if (what == "ladder") s >> p.ladder;
+        else if (what == "rank") s >> p.rank;
+        else if (what == "also") {
+            DrillStart q;
+            if (s >> q.pos.x >> q.pos.y >> q.pos.z >> q.yaw && p.also.size() < size_t(DrillPlan::kMostStarts)) p.also.push_back(q);
+        } else if (what == "utility") {
+            DrillUse u;
+            std::string kind, spot;
+            if (s >> kind >> u.pos.x >> u.pos.y >> u.pos.z >> u.from >> u.vary >> u.lasts && p.uses.size() < size_t(DrillPlan::kMostUses)) {
+                const auto k = std::find(std::begin(DrillUse::kNames), std::end(DrillUse::kNames), kind);
+                if (s >> spot && spot != "-" && std::all_of(spot.begin(), spot.end(), [](unsigned char c) { return std::isdigit(c); }) && spot.size() < 4) u.spot = std::stoi(spot);
+                u.kind = DrillUse::Kind(k - std::begin(DrillUse::kNames));
+                if (k != std::end(DrillUse::kNames)) p.uses.push_back(u);
+            }
+        } else if (what == "goal" || what == "todo" || what == "avoid") {
+            if (p.notes.size() < 5 && line.size() < 200) p.notes.push_back(line);
         } else if (what == "often" && !p.spots.empty()) {
             s >> p.spots.back().often;
         } else if (what == "path" && !p.spots.empty()) {
@@ -131,6 +155,18 @@ bool savePlan(const DrillPlan& p, const std::filesystem::path& file) {
     out << kHeader << "\ntitle " << p.title << "\nmap " << p.map << "\nsite " << p.site << "\nseconds " << p.seconds << "\nfill " << p.few << ' ' << p.many << '\n';
     if (p.defense) out << "defense " << p.atOnce << ' ' << p.gap << '\n';
     if (p.still) out << "still 1\n";
+    for (const std::string& n : p.notes) out << n << '\n';  // trainer, until utility
+    if (p.rank >= 0) out << "rank " << p.rank << '\n';
+    if (p.ladder) out << "ladder 1\n";
+    if (p.weak) out << "weak 1\n";
+    for (const DrillStart& s : p.also) {
+        out << "also ";
+        place(s.pos) << ' ' << s.yaw << '\n';
+    }
+    for (const DrillUse& u : p.uses) {
+        out << "utility " << DrillUse::kNames[u.kind] << ' ';
+        place(u.pos) << ' ' << u.from << ' ' << u.vary << ' ' << u.lasts << ' ' << (u.spot < 0 ? std::string("-") : std::to_string(u.spot)) << '\n';
+    }
     out << "start ";
     place(p.start) << ' ' << p.yaw << '\n';
     if (p.spike) {

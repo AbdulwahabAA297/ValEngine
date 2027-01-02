@@ -31,14 +31,14 @@ const RealProgress* App::realProgress() {
     const auto file = rootFolder() / L"progress" / L"real.progress";
     std::error_code e;
     const auto when = std::filesystem::last_write_time(file, e);
-    if (e) return real.has = false, nullptr;
-    if (when != real.when) {
-        real.when = when;
+    if (e) return realNumbers.has = false, nullptr;
+    if (when != realNumbers.when) {
+        realNumbers.when = when;
         std::string text;
-        real.error.clear();
-        real.has = readWholeFile(file, text) && readProgress(real.now, text, real.error);
+        realNumbers.error.clear();
+        realNumbers.has = readWholeFile(file, text) && readProgress(realNumbers.now, text, realNumbers.error);
     }
-    return real.has ? &real.now : nullptr;
+    return realNumbers.has ? &realNumbers.now : nullptr;
 }
 
 // Everything there is to train now, and how badly each thing is needed.

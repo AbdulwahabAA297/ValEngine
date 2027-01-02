@@ -395,8 +395,8 @@ private:
         char name[48]{};
         trainer::Shelf<trainer::DayPlan> sessions, saved;
     } todayView;
-    struct { bool has = false; std::filesystem::file_time_type when; trainer::RealProgress now; std::string error; } real;
-    struct { bool is = false; trainer::Ready now; } ready;  // the check before ranked that just ended
+    struct { bool has = false; std::filesystem::file_time_type when; trainer::RealProgress now; std::string error; } realNumbers;
+    struct { bool is = false; trainer::Ready now; } rankedCheck;  // the check before ranked that just ended
     std::string dayWas;  // the order that was started last
     double dayEndsAt = 0;
     std::pair<std::string, std::string> mainHabit();
@@ -416,7 +416,7 @@ private:
     bool daySide();
     void todayPage();
     // trainer/progress_page.cpp
-    struct ProgressPage { int map = 0, share = 0; std::string jett; char find[48]{}; bool all = false; } progress;
+    struct ProgressPage { int map = 0, share = 0; std::string jett; char find[48]{}; bool all = false; } progressView;
     void progressPage();
     struct { std::future<std::filesystem::path> choice; bool saves = true; std::string notice; } backup;
     void drawColours(const std::string& map, const trainer::Mine* mine);

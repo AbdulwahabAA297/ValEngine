@@ -37,7 +37,7 @@ void App::progressPage() {
     const auto here = weeksHere(past());
 
     kit.section("DOES IT CARRY OVER?");
-    if (!real.error.empty()) kit.note("progress\\real.progress cannot be used. " + real.error);
+    if (!realNumbers.error.empty()) kit.note("progress\\real.progress cannot be used. " + realNumbers.error);
     if (!p) kit.note("Green is what you do in here. Your real matches come in next to it when Sightline writes them, and the numbers of Immortal players too.");
     else kit.note("Green is what you do in here, white is your real matches, and the line is Immortal players.");
     // the weeks of both, the newest 10
@@ -119,10 +119,10 @@ void App::progressPage() {
     std::vector<std::string> names;
     for (const std::string& map : maps) names.push_back(mapTitle(pathOf(map).wstring()));
     if (!names.empty()) {
-        progress.map = std::clamp(progress.map, 0, int(names.size()) - 1);
-        kit.dropdown("Map", progress.map, names);
-        kit.dropdown("Side", progress.share, {"Both", "Defense", "Attack"});
-        drawColours(maps[size_t(progress.map)], mine);
+        progressView.map = std::clamp(progressView.map, 0, int(names.size()) - 1);
+        kit.dropdown("Map", progressView.map, names);
+        kit.dropdown("Side", progressView.share, {"Both", "Defense", "Attack"});
+        drawColours(maps[size_t(progressView.map)], mine);
     }
 
     kit.section("WHAT IS MISSING");
@@ -187,10 +187,10 @@ void App::drawColours(const std::string& map, const Mine* mine) {
         dots.push_back({me, won});
     };
     for (const MyFight& f : mine->all.fights)
-        if (f.map == map && (progress.share == 0 || f.attack == (progress.share == 2))) add(f.me, f.won);
+        if (f.map == map && (progressView.share == 0 || f.attack == (progressView.share == 2))) add(f.me, f.won);
     const size_t real = dots.size();
     const History& h = past();
-    if (progress.share == 0)
+    if (progressView.share == 0)
         for (const History::Line& l : h.lines())
             if (h.is(l, "kind", "fight") && h.is(l, "map", map) && h.has(l, "my_x") && h.counts(l) && !h.is(l, "result", "broke_off")) add({h.number(l, "my_x"), h.number(l, "my_y"), h.number(l, "my_z")}, h.is(l, "result", "won"));
     const auto s = kit.space(640);
@@ -246,14 +246,14 @@ void App::drawColours(const std::string& map, const Mine* mine) {
 // ---- anything by its name
 
 void App::findRows(std::optional<Order>& opens) {
-    kit.text("Find Anything", progress.find, sizeof progress.find, "retake, dash, Haven, strafe...");
+    kit.text("Find Anything", progressView.find, sizeof progressView.find, "retake, dash, Haven, strafe...");
     const auto low = [](std::string s) {
         for (char& c : s) c = char(std::tolower(static_cast<unsigned char>(c)));
         return s;
     };
     std::vector<std::string> words;
     std::string word;
-    for (const char c : low(progress.find) + " ")
+    for (const char c : low(progressView.find) + " ")
         if (c != ' ') word += c;
         else if (!word.empty()) words.push_back(std::exchange(word, {}));
     if (words.empty()) return;
@@ -293,19 +293,19 @@ void App::jettPage() {
     kit.beginList("jett", MenuKit::kUnderSubtabs);
     std::optional<Order> opens;
     const auto maps = mapsNow();
-    if (progress.jett.empty() && !maps.empty()) progress.jett = maps[0];
+    if (progressView.jett.empty() && !maps.empty()) progressView.jett = maps[0];
     std::vector<std::string> names;
     int at = 0;
     for (size_t k = 0; k < maps.size(); k++) {
         names.push_back(mapTitle(pathOf(maps[k]).wstring()));
-        if (maps[k] == progress.jett) at = int(k);
+        if (maps[k] == progressView.jett) at = int(k);
     }
     kit.section("JETT ON EACH MAP");
-    if (!names.empty() && kit.dropdown("Map", at, names)) progress.jett = maps[size_t(at)];
+    if (!names.empty() && kit.dropdown("Map", at, names)) progressView.jett = maps[size_t(at)];
     if (names.empty()) kit.note("Add a map first, in MAPS.");
     else {
         for (const MapGuide& g : content().guides)
-            if (g.map == progress.jett) {
+            if (g.map == progressView.jett) {
                 const auto lines = [&](const char* title, const std::vector<std::string>& all) {
                     if (all.empty()) return;
                     kit.section(title);
@@ -314,7 +314,7 @@ void App::jettPage() {
                 lines("ON ATTACK", g.attack);
                 lines("ON DEFENSE", g.defense);
             }
-        const std::string& map = progress.jett;
+        const std::string& map = progressView.jett;
         kit.section("TRAIN IT");
         const std::string title = mapTitle(pathOf(map).wstring());
         const auto row = [&](const char* name, const Order& o) {

@@ -27,6 +27,10 @@ std::optional<Offer> readOffer(const std::string& text);  // none if anything in
 
 std::string sha256Of(const std::filesystem::path& file);  // empty when it cannot be read
 
+// trainer: a package that is already on this PC. Its SHA-256 is the one of the SHA256SUMS.txt next to it, which comes with every release. None: there is
+// none there, or it does not have this file.
+std::optional<Package> packageBeside(const std::filesystem::path& zip);
+
 // Where an entry of a package goes, inside play/next. Empty: it does not go in. None: the package is refused.
 std::optional<std::string> placeOf(const std::string& entry);
 

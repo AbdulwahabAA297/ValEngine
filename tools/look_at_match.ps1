@@ -1,6 +1,7 @@
 # trainer: opens a made-up match in the training room, without anything of VALORANT, and leaves the pictures in a folder.
 #   look_at_match.ps1 <folder>
-param([Parameter(Mandatory)][string]$Folder)
+#   look_at_match.ps1 <folder> <folder of the package>     instead, tries the package
+param([Parameter(Mandatory)][string]$Folder, [string]$Package)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $exe = "$root\build\Release\ValEngine.exe"
@@ -31,6 +32,28 @@ function Show([string]$name, [string]$menu, [hashtable]$with, [string]$map) {
         $b.Dispose()
     }
 }
+
+# What the package does in a folder with a space and Arabic letters, asked from outside.
+function Ask([string]$exe, [string]$words, [int]$wanted, [string]$what) {
+    $p = Start-Process -FilePath $exe -ArgumentList $words -PassThru -WindowStyle Hidden
+    if (!$p.WaitForExit(60000)) { $p.Kill(); "FAIL ${what}: did not end" | Add-Content "$Folder\look.txt"; return }
+    $(if ($p.ExitCode -eq $wanted) { 'ok  ' } else { "FAIL ($($p.ExitCode)) " }) + $what | Add-Content "$Folder\look.txt"
+}
+if ($Package) {
+    $arabic = -join [char[]](0x0645, 0x062F, 0x0631, 0x0628)
+    $home2 = (New-Item -ItemType Directory -Force "$($work.FullName)\$arabic Trainer").FullName
+    Expand-Archive -LiteralPath (Get-ChildItem $Package -Filter *.zip | Select-Object -First 1).FullName -DestinationPath $home2 -Force
+    $there = "$home2\ValEngine"
+    [void](New-Item -ItemType Directory -Force "$there\matches", "$there\data")
+    Copy-Item -LiteralPath "$($work.FullName)\demo.match" "$there\matches"
+    Ask "$there\ValEngine.exe" '--open match none.match' 2 'a match that is not there'
+    Ask "$there\ValEngine.exe" '--open match demo.match' 4 'a map that was never read'
+    Ask "$there\ValEngine.exe" '--check demo.match' 4 'checking it without its map'
+    Ask "$there\ValEngine.exe" '--open nonsense' 2 'something that is not a kind'
+    "drills in the package: $(@(Get-ChildItem -LiteralPath "$there\play\packs\drills" -Filter *.drill).Count)" | Add-Content "$Folder\look.txt"
+    return
+}
+
 $match = "$($work.FullName)\demo.match"
 Show 'eyes' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3 1 0'; VAL_TIME = '2' }
 Show 'shots' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 4.5 7 0'; VAL_TIME = '2' }
@@ -41,3 +64,4 @@ Show 'free' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3 1 0'; VAL_TIME = '3'; V
 foreach ($page in 0, 1, 2) { Show "menu$page" 1 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 3 1 0'; VAL_TIME = '3'; VAL_TAB = '0'; VAL_SUBTAB = "$page" } }
 Show 'matches' 1 @{ VAL_TIME = '4'; VAL_TAB = '0'; VAL_SUBTAB = '2' } "$($work.FullName)\data\Menu.map"
 Show 'maps' 1 @{ VAL_TIME = '4'; VAL_TAB = '0'; VAL_SUBTAB = '0' } "$($work.FullName)\data\Menu.map"
+Show 'files' 1 @{ VAL_TIME = '5'; VAL_TAB = '0'; VAL_SUBTAB = '3' } "$($work.FullName)\data\Menu.map"

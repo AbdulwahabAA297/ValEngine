@@ -122,6 +122,8 @@ int App::run(HINSTANCE instance) {
         playDrill(options.drill);
         startClock();
     }
+    tellTrainer();  // trainer
+    if (!options.order.empty()) follow(trainer::orderFrom(options.order));
     measures.openingMs = (now() - asked) * 1000;
     bool chineseInput = inChinese();
     while (!ui.quit) {
@@ -157,6 +159,7 @@ bool App::openWindow(HINSTANCE instance) {
             message(renderer.error(), "Video error", MB_ICONERROR);
             return false;
         }
+        SetPropW(window, trainer::markOf(options.exe.parent_path().parent_path()).c_str(), HANDLE(1));  // trainer: the launcher finds it
         const RAWINPUTDEVICE rd{1, 2, 0, window};
         RegisterRawInputDevices(&rd, 1, sizeof rd);
     } else {
@@ -351,9 +354,11 @@ bool App::frame() {
         ui.menuOpen = true;
         page = MatchPage;
     }
+    if (!ui.order.empty()) follow(trainer::orderFrom(std::exchange(ui.order, {})));  // trainer
     showScreen();
     advanceClock();
     pollReaders();
+    pollMyFiles();  // trainer
     if (!options.preview) pollUpdater();
     pollSpike();
     pollAbilities();

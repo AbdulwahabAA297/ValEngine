@@ -38,6 +38,7 @@
 #include "game/weapons/impacts.h"
 #include "game/weapons/skins.h"
 #include "game/weapons/weapon.h"
+#include "trainer/order.h"
 #include "trainer/stage.h"
 #include <atomic>
 #include <array>
@@ -54,6 +55,7 @@ std::string mapTitle(const std::wstring& map);  // the name people know it by, a
 std::string mapName(const std::wstring& map);  // the same, as in a sentence
 
 class App {
+    friend std::vector<trainer::Kept> trainer::whatIsHere(const std::filesystem::path& data);  // trainer: knows the versions of the files
 public:
     App(Options options, Program& program);
     int run(HINSTANCE instance);
@@ -241,6 +243,15 @@ private:
     void drawPeople();
     void watchPage();
     void matchesPage();
+    // trainer/my_files.cpp
+    std::filesystem::path rootFolder() const;
+    void pollMyFiles();
+    void myFilesPage();
+    void tellTrainer();
+    bool follow(const trainer::Order& order);
+    std::future<std::filesystem::path> packageChoice, folderChoice;
+    std::string packNotice;
+    double filesPolled = 0;
     void watchMatch(const std::filesystem::path& file, const std::string& map);
     bool closesForValorant();
     std::unique_ptr<trainer::Stage> watch;  // null: nobody is watching a match

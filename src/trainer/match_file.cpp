@@ -51,18 +51,21 @@ namespace {
         bool bad_ = false, missing_ = false;
     };
 
-    bool whole(const std::filesystem::path& file, std::string& text) {
-        std::ifstream f(file, std::ios::binary);
-        if (!f) return false;
-        f.seekg(0, std::ios::end);
-        const auto size = f.tellg();
-        if (size < 0) return false;
-        text.resize(size_t(size));
-        f.seekg(0);
-        f.read(text.data(), std::streamsize(text.size()));
-        return bool(f);
-    }
+}
 
+bool readWholeFile(const std::filesystem::path& file, std::string& text) {
+    std::ifstream f(file, std::ios::binary);
+    if (!f) return false;
+    f.seekg(0, std::ios::end);
+    const auto size = f.tellg();
+    if (size < 0) return false;
+    text.resize(size_t(size));
+    f.seekg(0);
+    f.read(text.data(), std::streamsize(text.size()));
+    return bool(f);
+}
+
+namespace {
     template <class Each> void lines(std::string_view text, Each each) {
         if (text.starts_with("\xef\xbb\xbf")) text.remove_prefix(3);
         for (int n = 1; !text.empty(); n++) {
@@ -111,7 +114,7 @@ int Match::me() const {
     return kNobody;
 }
 
-bool readMatch(Match& match, std::string_view text, std::string& error) {
+bool readMatch(Match& match, std::string_view text, std::string& error, std::vector<std::string>* every) {
     Match m;
     Round* r = nullptr;
     std::vector<Sample>* track = nullptr;
@@ -119,8 +122,11 @@ bool readMatch(Match& match, std::string_view text, std::string& error) {
     long long ended = -1;
     error.clear();
     const auto fail = [&](int line, const std::string& why) {
-        error = "Line " + std::to_string(line) + ": " + why;
-        return false;
+        const std::string what = "Line " + std::to_string(line) + ": " + why;
+        if (!every || line == 1) return error = what, false;
+        constexpr size_t kMost = 300;
+        if (every->size() < kMost) every->push_back(what);
+        return true;  // and goes on with the next line
     };
     lines(text, [&](int n, std::string_view l) {
         if (n == 1) {
@@ -228,6 +234,7 @@ bool readMatch(Match& match, std::string_view text, std::string& error) {
         return true;
     });
     if (!error.empty()) return false;
+    if (every && !every->empty()) return error = every->front(), false;
     if (ended < 0) return error = "The file is not whole: its last line is missing.", false;
     if (size_t(ended) != m.samples)
         return error = "The file is not whole: it has " + std::to_string(m.samples) + " positions and should have " + std::to_string(ended) + ".", false;
@@ -244,7 +251,7 @@ bool readMatch(Match& match, std::string_view text, std::string& error) {
 
 bool loadMatch(Match& match, const std::filesystem::path& file, std::string& error) {
     std::string text;
-    if (!whole(file, text)) return error = "The file could not be opened.", false;
+    if (!readWholeFile(file, text)) return error = "The file could not be opened.", false;
     return readMatch(match, text, error);
 }
 
@@ -284,7 +291,7 @@ MatchHead headOf(std::string_view text) {
 
 MatchHead matchHead(const std::filesystem::path& file) {
     std::string text;
-    if (whole(file, text)) return headOf(text);
+    if (readWholeFile(file, text)) return headOf(text);
     MatchHead h;
     h.error = "could not be opened";
     return h;

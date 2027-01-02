@@ -72,6 +72,10 @@ bool App::startMatch() {
     if (std::ifstream f(reportFile(sharedFolder(), v), std::ios::binary); f && !test.on)
         s.said = saidIn(std::string(std::istreambuf_iterator<char>(f), {}), s.moments);
     s.measuring = std::async(std::launch::async, [world = level.world(), &match = v.match, &stop = s.stop] { return measure(match, world, stop); });
+    if (options.matchAt[0] >= 1) {
+        v.open(int(options.matchAt[0]) - 1);
+        if (options.matchAt[1] >= 0) v.seek(options.matchAt[1]);
+    }
     if (test.on) {
         v.play.open(test.watchAt[0] > 0 ? int(test.watchAt[0]) - 1 : 0);
         v.seek(double(test.watchAt[1]) * 1000);

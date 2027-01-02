@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <fstream>
+#include <map>
 #include <numeric>
 #include <sstream>
 
@@ -173,9 +174,21 @@ std::vector<SavedDrill> savedDrills(const std::filesystem::path& folder, const s
     std::vector<SavedDrill> r;
     std::error_code e;
     for (const auto& f : std::filesystem::directory_iterator(folder, e)) {
-        DrillPlan p;
-        if (f.path().extension() != L".drill" || !loadPlan(p, f.path()) || p.map != map) continue;
-        r.push_back({f.path(), p.fullTitle(), p.spots.size(), p.defense, p.site, p.title});
+        if (f.path().extension() != L".drill") continue;
+        // trainer: with the pack there are hundreds, and the menu asks every second: each one is read again only when it changes
+        struct Known { std::filesystem::file_time_type time; bool good = false; std::string map; SavedDrill drill; };
+        static std::map<std::filesystem::path, Known> known;
+        std::error_code bad;
+        const auto changed = f.last_write_time(bad);
+        Known& k = known[f.path()];
+        if (bad || k.time != changed || k.time == std::filesystem::file_time_type{}) {
+            DrillPlan p;
+            k.time = changed;
+            k.good = loadPlan(p, f.path());
+            k.map = p.map;
+            k.drill = {f.path(), p.fullTitle(), p.spots.size(), p.defense, p.site, p.title};
+        }
+        if (k.good && k.map == map) r.push_back(k.drill);
     }
     std::sort(r.begin(), r.end(), [](const SavedDrill& a, const SavedDrill& b) {
         if (a.site != b.site) return comesBefore(a.site, b.site);

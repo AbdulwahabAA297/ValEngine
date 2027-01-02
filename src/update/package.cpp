@@ -79,6 +79,21 @@ std::string sha256Of(const std::filesystem::path& file) {
     return r;
 }
 
+std::optional<Package> packageBeside(const std::filesystem::path& zip) {
+    std::error_code e;
+    const auto size = std::filesystem::file_size(zip, e);
+    std::ifstream sums(zip.parent_path() / "SHA256SUMS.txt");
+    if (e || !size || size > (1ull << 32) || !sums) return {};
+    const auto wide = zip.filename().u8string();
+    const std::string name(wide.begin(), wide.end());
+    for (std::string sum, file; sums >> sum >> file;) {
+        if (file.starts_with('*')) file.erase(0, 1);
+        for (char& c : sum) c = char(std::tolower(static_cast<unsigned char>(c)));
+        if (file == name && sum.size() == 64 && sum.find_first_not_of("0123456789abcdef") == std::string::npos) return Package{name, sum, size};
+    }
+    return {};
+}
+
 std::optional<std::string> placeOf(const std::string& entry) {
     // nothing that Windows could take for another place: only plain names, one inside the other
     std::vector<std::string> names{""};

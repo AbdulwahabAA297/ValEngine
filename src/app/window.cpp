@@ -80,6 +80,13 @@ static LRESULT CALLBACK windowProc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 return TRUE;
             }
             break;
+        case WM_COPYDATA: {  // trainer
+            const auto* d = reinterpret_cast<const COPYDATASTRUCT*>(l);
+            constexpr ULONG_PTR kOrder = 0x54524E52;
+            if (!d || d->dwData != kOrder || d->cbData > 4096 || ui.unattended) return FALSE;
+            ui.order.assign(static_cast<const char*>(d->lpData), d->cbData);
+            return TRUE;
+        }
         case WM_CLOSE:
             ui.quit = true;
             return 0;

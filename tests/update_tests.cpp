@@ -146,6 +146,11 @@ static void rules() {
         && placeOf("ValEngine/licenses/a.txt") == "root/licenses/a.txt" && placeOf("ValEngine/play/") == "", "each file goes to its place");
     check(placeOf("ValEngine/local/put the usmap here.txt") == "" && placeOf("ValEngine/drills/a.drill") == "" && placeOf("ValEngine/data/Ascent.map") == "" && placeOf("ValEngine/.env") == "",
         "nothing goes over what is of the person");
+    bool mine = true;  // trainer
+    for (const char* f : {"matches/a.match", "habits/enemies.habits", "routes/a.route", "sessions/a.session", "results/2027-01.jsonl", "shared/trainer.txt", "spots/a.spots", "holds/a.holds",
+        "progress/real.progress", "places/a.places", "plans/a.plan", "scenarios/a.sce", "rounds/a.match", "pixels/a.pixels", "songs/a.song", "beatmaps/a.beatmap"})
+        mine &= placeOf(std::string("ValEngine/") + f) == "";
+    check(mine, "nor over any of its folders");
     bool refused = true;
     for (const char* bad : {"ValEngine/../evil.exe", "../evil.exe", "/evil.exe", "C:/evil.exe", "ValEngine/play/..\\..\\evil.exe", "ValEngine/play/./a", "ValEngine//a", "ValEngine/play/a:b",
         "ValEngine/play/settings.ini", "ValEngine/play/SETTINGS.INI", "ValEngine/play/next/app/a", "ValEngine/play/nul.txt", "ValEngine/play/com1", "ValEngine/play/a. ", "Other/a", ""})
@@ -180,7 +185,11 @@ static void data(const fs::path& folder) {
 struct Install {
     fs::path root;
     std::map<std::string, std::string> own{{"play/settings.ini", "mine"}, {"data/loadout.txt", "skins"}, {"data/Ascent.map", "map"}, {"drills/a.drill", "drill"}, {"beatmaps/b.beatmap", "song"},
-        {".env", "key"}, {"local/valorant.usmap", "mappings"}};
+        {".env", "key"}, {"local/valorant.usmap", "mappings"},
+        // trainer: what is of the person in this version
+        {"matches/a.match", "match"}, {"matches/a.marks", "marks"}, {"habits/enemies.habits", "habits"}, {"routes/a.route", "route"}, {"sessions/a.session", "session"},
+        {"results/2027-01.jsonl", "results"}, {"shared/trainer.txt", "shared"}, {"spots/Ascent.spots", "spots"}, {"holds/Ascent.holds", "holds"}, {"progress/real.progress", "progress"},
+        {"places/Ascent.places", "places"}, {"plans/a.plan", "plan"}, {"scenarios/a.sce", "scenario"}, {"rounds/a.match", "round"}, {"pixels/Ascent.pixels", "pixels"}, {"songs/a.song", "song"}};
     Install(const fs::path& where, const fs::path& launcher, const fs::path& game) : root(where) {
         fs::remove_all(root);
         for (const auto& [f, text] : own) write(root / f, text);
@@ -320,6 +329,25 @@ int wmain(int argc, wchar_t** argv) {
         "a version that does not open gives its place back");
     check(read(other.root / "ValEngine.exe") == read(launcher) && read(other.play() / "ValEngine.exe") == read(game), "with its programs");
     check(waitFor([&] { return read(other.play() / "opened.txt") == "1"; }) && read(other.play() / "told.txt") == version && !fs::exists(other.play() / "next") && other.keepsOwn(), "the game opens, and knows what happened");
+
+    // trainer: a package that is already on this PC
+    {
+        Install local(folder / "local", launcher, game);
+        const fs::path downloads = folder / "downloads", file = downloads / "ValEngine-1.14.00-windows-x64.zip";
+        write(file, packed({{"ValEngine/matches/a.match", "theirs"}}));
+        Updater v(local.play(), "1.13.09.1", {"http://127.0.0.1:1", true});
+        const int before = server.asked;
+        v.startFrom(file);
+        check(at(v, Updater::Failed) && v.view().error.find("SHA256SUMS") != std::string::npos && local.hasNothing(), "a file without its SHA-256 next to it is not used");
+        write(downloads / "SHA256SUMS.txt", std::string(64, 'c') + "  " + file.filename().string() + "\n");
+        v.startFrom(file);
+        check(at(v, Updater::Failed) && local.hasNothing() && local.keepsOwn(), "nor one with another hash");
+        write(downloads / "SHA256SUMS.txt", update::sha256Of(file) + "  " + file.filename().string() + "\n");
+        v.startFrom(file);
+        check(at(v, Updater::Ready) && v.view().version == "1.14.00" && server.asked == before, "the right one is left ready, without the internet");
+        check(local.launch() == 0 && read(local.play() / "version.txt") == version + "\n" && local.keepsOwn(), "the launcher puts it in its place, and nothing of the person changes");
+        check(read(local.play() / "previous/app/version.txt") == "1.13.09.1\n" && fs::exists(file), "with the same way back");
+    }
 
     // interrupted in the middle
     Install third(folder / "third", launcher, game);

@@ -1,0 +1,12 @@
+The code of this version, and the libraries it uses, to build it again without the internet.
+
+You need Windows with Visual Studio 2022 or newer (the C++ tools) and the .NET 10 SDK, both installed before. Keep their installers with this copy.
+
+1. Extract code.zip to a new folder.
+2. Extract libraries.zip to the same folder. Now there is a folder "nuget" next to "src".
+3. In that folder, open PowerShell and run:
+
+   powershell -ExecutionPolicy Bypass -File tools\dev.ps1 build
+   powershell -ExecutionPolicy Bypass -File tools\dev.ps1 package
+
+The program is then in build\package. What was read from the game, your key and your own files are not in here: they are next to the program you play.

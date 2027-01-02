@@ -14,6 +14,7 @@ struct UiState {
     int captureAction = -1, captureSlot = 0;  // key being chosen in the menu
     bool captureReleased = false;
     bool holdsEscape = false;  // a list, a question or a text being written takes the Esc
+    std::string order;  // trainer: what the launcher asked an open program for (trainer/order.h)
     bool unattended = false;  // a test: nothing may open another window, or touch the mouse and the clipboard
 };
 

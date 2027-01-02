@@ -28,8 +28,30 @@ function Find-Tool([string]$name) {
     "$vs\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\$name.exe"
 }
 
+# trainer: the code that comes inside a release (play\source) has no git, is already changed by the patch, and has the packages of .NET next to it
+$isCopy = !(Test-Path "$root\.git")
+if (Test-Path "$root\nuget") { $env:NUGET_PACKAGES = "$root\nuget" }
+
+# trainer: the code of this version, and the libraries it needs to be built again without the internet
+function New-Source([string]$to) {
+    $out = "$root\build\package"
+    [void](New-Item -ItemType Directory -Force $to)
+    $files = @(git -C $root -c core.quotepath=off ls-files)
+    foreach ($m in 'third_party/imgui', 'third_party/CUE4Parse') {
+        $files += @(git -C "$root\$m" -c core.quotepath=off ls-files --recurse-submodules | ForEach-Object { "$m/$_" })
+    }
+    $files = @($files | Where-Object { Test-Path -LiteralPath "$root\$_" -PathType Leaf })
+    [IO.File]::WriteAllText("$out\code.list", ($files -join "`n") + "`n")
+    & "$env:SystemRoot\System32\tar.exe" -c --format zip -f "$to\code.zip" -C $root -T "$out\code.list"; Assert-Done 'The .zip of the code'
+    dotnet restore "$root\tools\extractor" -r win-x64 -p:SelfContained=true -p:PublishReadyToRun=false --packages "$out\nuget" -v:m | Out-Host; Assert-Done 'The packages of .NET'
+    & "$env:SystemRoot\System32\tar.exe" -c --format zip -f "$to\libraries.zip" -C $out nuget; Assert-Done 'The .zip of the libraries'
+    Remove-Item "$out\nuget" -Recurse -Force
+    Copy-Item "$root\docs\BUILD_FROM_COPY.txt" "$to\README.txt"
+}
+
 # CUE4Parse at the commit of the repository, with the few changes of third_party\cue4parse.patch
 function Initialize-Parser {
+    if ($isCopy) { $env:PATH = (Split-Path (Find-Tool cmake)) + ';' + $env:PATH; return }
     $parser = "$root\third_party\CUE4Parse"; $patch = "$root\third_party\cue4parse.patch"
     if (!(Test-Path "$parser\CUE4Parse")) { git -C $root submodule update --init third_party/CUE4Parse }
     if (!(Test-Path "$parser\CUE4Parse-Natives\ACL\external\acl\external\rtm\includes")) {
@@ -78,14 +100,18 @@ function New-Package {
     $sums = ($runtime | ForEach-Object { "$_ $((Get-FileHash "$folder\play\extractor\$_" -Algorithm SHA256).Hash)" }) -join "`n"
     $id = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($sums))) -replace '-').Substring(0, 16).ToLower()
     [IO.File]::WriteAllText("$folder\play\extractor\runtime.txt", "$id`n")
+    [void](New-Item -ItemType Directory -Force "$folder\play\packs")
+    Copy-Item "$root\extras\drills" "$folder\play\packs\drills" -Recurse
+    if (!$isCopy) { New-Source "$folder\play\source" }
     & "$PSScriptRoot\check_clean.ps1" $folder
     $full = (Get-Content "$root\VERSION" -TotalCount 1).Trim(); $version = $full -replace '\.\d+$'
     $zip = "ValEngine-$version-windows-x64.zip"
     Get-ChildItem $out -File | Remove-Item
+    "Code: $([Math]::Round((Get-Item "$folder\play\source\code.zip" -ErrorAction SilentlyContinue).Length / 1MB, 1)) MB, libraries: $([Math]::Round((Get-Item "$folder\play\source\libraries.zip" -ErrorAction SilentlyContinue).Length / 1MB, 1)) MB"
     & "$env:SystemRoot\System32\tar.exe" -a -c -f "$out\$zip" -C $out ValEngine; Assert-Done 'The .zip'
     # the same without .NET: the button of the game downloads it. Not called .zip, for nobody to take it for the game
     $update = "ValEngine-$version.update"
-    $skipped = @($runtime | ForEach-Object { "$folder\play\extractor\$($_.Replace('/', '\'))" })
+    $skipped = @($runtime | ForEach-Object { "$folder\play\extractor\$($_.Replace('/', '\'))" }) + "$folder\play\source\libraries.zip"
     $inside = @(Get-ChildItem $folder -Recurse -File -Force | Where-Object { $skipped -notcontains $_.FullName } |
         ForEach-Object { $_.FullName.Substring($out.Length + 1).Replace('\', '/') } | Where-Object { $_ -notlike 'ValEngine/local/*' })
     [IO.File]::WriteAllText("$out\cmake\update.list", ($inside -join "`n") + "`n")

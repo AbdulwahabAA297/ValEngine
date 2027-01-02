@@ -144,7 +144,7 @@ static void drawBlocked(const std::string& why, float x, float y, float width, f
         line(tr("ValEngine comes with neither of them. README.md says more, in Play."), 22, hud::kLilac);
         y += 24 * u;
     }
-    line(tr("Enter tries again. Esc closes."), 24, hud::kWhite);
+    line(std::string(tr("Enter tries again. Esc closes.")) + " C goes on with what is already here.", 24, hud::kWhite);  // trainer
 }
 
 static void drawSetup(const Setup& s, double seconds) {
@@ -180,7 +180,7 @@ static void drawSetup(const Setup& s, double seconds) {
         last(y, 22 * u, failed ? hud::kRed : hud::kLilac, now);
     }
     y += 70 * u;
-    if (s.failed()) hud::drawLeft(Font::Text, {x, y}, 24 * u, hud::kWhite, tr("Enter tries again. Esc closes."));
+    if (s.failed()) hud::drawLeft(Font::Text, {x, y}, 24 * u, hud::kWhite, (std::string(tr("Enter tries again. Esc closes.")) + " C goes on with what is already here.").c_str());
     else hud::drawLeft(Font::Text, {x, y}, 22 * u, hud::kLilac, tr("The agents, the voices and the banners come later, while you already play."));
     if (!s.failed()) last(y, 22 * u, hud::kLilac, std::to_string(int(seconds) / 60) + ":" + (int(seconds) % 60 < 10 ? "0" : "") + std::to_string(int(seconds) % 60));
 }
@@ -218,6 +218,8 @@ bool App::setup() {
         }
         if (!renderer.present()) return false;
         if (s.failed()) {
+            // trainer: without VALORANT or its key, what was read before is enough to open
+            if (ImGui::IsKeyPressed(ImGuiKey_C)) break;
             if (ImGui::IsKeyPressed(ImGuiKey_Enter)) s.retry();
             if (ImGui::IsKeyPressed(ImGuiKey_Escape)) return false;
         }

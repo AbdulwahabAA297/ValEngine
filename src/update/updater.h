@@ -22,9 +22,11 @@ public:
     ~Updater();
     void check();   // asks, in the background; says nothing when it cannot
     void start();   // the press of the button
+    void startFrom(const std::filesystem::path& zip);  // trainer: the same, with a package that is on this PC and not on the internet
     void cancel();
     View view() const;
 private:
+    void go();  // trainer
     struct State;
     std::shared_ptr<State> state_;  // of the threads too: closing the game does not wait for the network
 };

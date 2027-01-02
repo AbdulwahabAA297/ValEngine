@@ -56,9 +56,11 @@ add_library(val_rules STATIC
   src/game/ui/language.cpp
   src/game/ui/crosshair.cpp
   src/game/weapons/penetration.cpp
+  src/trainer/full_copy.cpp
   src/trainer/match_check.cpp
   src/trainer/match_file.cpp
   src/trainer/match_play.cpp
+  src/trainer/order.cpp
   src/trainer/viewer.cpp
   src/game/weapons/recoil.cpp
   src/game/weapons/weapon_stats.cpp)
@@ -160,6 +162,9 @@ add_executable(ValEngine WIN32
   src/app/map_reads.cpp
   src/app/spike_play.cpp
   src/trainer/match_list.cpp
+  src/trainer/my_files.cpp
+  src/trainer/no_window.cpp
+  src/trainer/read_all.cpp
   src/trainer/show_match.cpp
   src/trainer/valorant_guard.cpp
   src/app/main.cpp
@@ -180,14 +185,14 @@ add_executable(ValEngine WIN32
 target_link_libraries(ValEngine PRIVATE val_game val_update val_install imgui winmm)
 
 # What the player opens, next to the folder of the game.
-add_executable(launcher WIN32 src/launcher/main.cpp src/app/app.rc)
+add_executable(launcher WIN32 src/launcher/main.cpp src/trainer/order.cpp src/trainer/valorant_guard.cpp src/app/app.rc)
 set_target_properties(launcher PROPERTIES OUTPUT_NAME ValEngine RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/launcher")
 target_link_libraries(launcher PRIVATE val_install)
 target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")

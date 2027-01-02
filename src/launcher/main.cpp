@@ -2,12 +2,16 @@
 // touch the one being played. play/next is a new version, left ready by the update button of the game or by tools/dev.ps1 publish: it goes in here, when
 // the game is not open, and the one before comes back if it does not open.
 //   "ValEngine.exe" [map] [wait]     wait: the update button of the game, which is closing
+#include "trainer/order.h"
+#include "trainer/valorant_guard.h"
 #include "update/install.h"
 #include <windows.h>
 #include <shellapi.h>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <vector>
+#include <algorithm>
 
 namespace fs = std::filesystem;
 
@@ -28,8 +32,8 @@ static void installNext(const fs::path& root, bool wait) {
 }
 
 // The process of the game, or null.
-static HANDLE open(const fs::path& game, const fs::path& root, const std::wstring& map) {
-    std::wstring command = L"\"" + game.wstring() + L"\" --map \"" + (root / L"data" / (map + L".map")).wstring() + L"\"";
+static HANDLE open(const fs::path& game, const fs::path& root, const std::wstring& map, const std::wstring& order = L"") {
+    std::wstring command = L"\"" + game.wstring() + L"\" --map \"" + (root / L"data" / (map + L".map")).wstring() + L"\"" + order;
     STARTUPINFOW si{};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi{};
@@ -50,14 +54,34 @@ static bool opens(HANDLE game, const fs::path& root) {
     return game != nullptr;
 }
 
+// trainer: the window of the program of this folder, when it is open.
+static HWND openWindowOf(const fs::path& root) {
+    struct Look { std::wstring mark; HWND found; } look{trainer::markOf(root), nullptr};
+    EnumWindows([](HWND h, LPARAM l) -> BOOL {
+        Look& k = *reinterpret_cast<Look*>(l);
+        if (GetPropW(h, k.mark.c_str())) k.found = h;
+        return !k.found;
+    }, LPARAM(&look));
+    return look.found;
+}
+
+static std::string utf8(const std::wstring& w) {
+    const auto u = fs::path(w).u8string();
+    return {u.begin(), u.end()};
+}
+
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     wchar_t self[32768];
     GetModuleFileNameW(nullptr, self, 32768);
     fs::path root = fs::path(self).parent_path();
     int argc = 0;
     wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
-    const std::wstring map = argc > 1 ? argv[1] : L"Menu";  // no map: the main menu
+    std::wstring map = argc > 1 ? argv[1] : L"Menu";  // no map: the main menu
     const bool wait = argc > 2 && std::wstring(argv[2]) == L"wait";
+    // trainer: --open and what to open; --check and --sight, which open no window
+    const std::wstring command = map.starts_with(L"--") ? map : L"";
+    std::vector<std::wstring> words(argv + std::min(argc, 2), argv + argc);
+    std::wstring order;
     LocalFree(argv);
 
     // in the project folder, local/play-folder.txt says where the game is played: this one only opens that one
@@ -75,11 +99,51 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             L"Extract the whole .zip to a folder and open \"ValEngine\" from there.", L"ValEngine", MB_ICONINFORMATION);
         return 1;
     }
-    HANDLE process = open(game, root, map);
+    if (!command.empty()) {  // trainer
+        map = L"Menu";
+        if (trainer::valorantIsOpen()) return trainer::ValorantIsOpen;
+        const auto quoted = [](const std::wstring& w) { return L" \"" + w + L"\""; };
+        for (const std::wstring& w : words)
+            if (w.find(L'"') != w.npos || w.ends_with(L'\\')) return trainer::NotOpened;
+        if ((command == L"--check" || command == L"--sight") && words.size() == 1) {
+            const trainer::Target t = trainer::targetOf({"match", {utf8(words[0])}}, root);
+            if (t.ended != trainer::Opened) return t.ended;
+            std::wstring line = quoted(game.wstring()).substr(1) + L" " + command + quoted(words[0]);
+            STARTUPINFOW si{};
+            si.cb = sizeof si;
+            PROCESS_INFORMATION pi{};
+            if (!CreateProcessW(game.c_str(), line.data(), nullptr, nullptr, FALSE, BELOW_NORMAL_PRIORITY_CLASS, nullptr, root.c_str(), &si, &pi)) return trainer::NotOpened;
+            DWORD code = trainer::NotOpened;
+            WaitForSingleObject(pi.hProcess, INFINITE);
+            GetExitCodeProcess(pi.hProcess, &code);
+            CloseHandle(pi.hThread);
+            CloseHandle(pi.hProcess);
+            return int(code);
+        }
+        if (command != L"--open" || words.empty()) return trainer::NotOpened;
+        std::vector<std::string> all;
+        for (const std::wstring& w : words) all.push_back(utf8(w));
+        const trainer::Order wanted = trainer::orderFrom(all);
+        const trainer::Target t = trainer::targetOf(wanted, root);
+        if (t.ended != trainer::Opened) return t.ended;
+        if (const HWND there = openWindowOf(root)) {
+            const std::string text = wanted.text();
+            const COPYDATASTRUCT d{0x54524E52, DWORD(text.size()), const_cast<char*>(text.data())};
+            DWORD_PTR took = 0;
+            if (SendMessageTimeoutW(there, WM_COPYDATA, 0, LPARAM(&d), SMTO_ABORTIFHUNG, 5000, &took) && took) {
+                if (IsIconic(there)) ShowWindow(there, SW_RESTORE);
+                SetForegroundWindow(there);
+                return trainer::Opened;
+            }
+        }
+        order = L" --open";
+        for (const std::wstring& w : words) order += quoted(w);
+    }
+    HANDLE process = open(game, root, map, order);
     if (update::isOnTrial(root) && !opens(process, root)) {
         if (process) CloseHandle(process);
         update::goBack(root);  // and the game says it
-        process = open(game, root, map);
+        process = open(game, root, map, order);
     }
     if (!process) {
         const std::wstring text = L"Windows did not open the game (error " + std::to_wstring(GetLastError()) + L"):\n\n" + game.wstring();

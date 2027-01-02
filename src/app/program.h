@@ -7,7 +7,10 @@
 #include "engine/audio/sound.h"
 #include "engine/render/renderer.h"
 #include "game/weapons/skins.h"
+#include "trainer/full_copy.h"
+#include "trainer/read_all.h"
 #include "update/updater.h"
+#include <array>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -22,6 +25,8 @@ struct Program {
     std::unique_ptr<Refresher> refresher;
     std::unique_ptr<MapReads> mapReads;
     std::unique_ptr<update::Updater> updater;  // null: not installed, as in the folder of the project
+    std::unique_ptr<trainer::ReadAll> readAll;  // trainer
+    std::shared_ptr<trainer::FullCopy> fullCopy;  // trainer: of its thread too
     std::string notOpened;  // a new version that the launcher had to take back
     bool restarted = false, pressed = false;  // for the update; pressed: by a test
     Progress extraction;
@@ -31,6 +36,8 @@ struct Program {
         std::wstring map;  // the name of its file, without the extension
         std::filesystem::path drill;  // one made in the editor, to play as soon as the map opens
         std::filesystem::path match;  // trainer: a real one, to watch
+        std::array<double, 2> matchAt{0, -1};  // trainer: its round, from 1, and the time in it, in ms
+        std::string item;  // trainer: one thing of the file, such as a situation
     };
     std::wstring map;  // the one chosen in the main menu
     bool defense = false;  // and the side of its drills

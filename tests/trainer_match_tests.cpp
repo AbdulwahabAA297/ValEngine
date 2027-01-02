@@ -126,6 +126,12 @@ namespace {
         check(!errorOf(with(text, "map Range", "map ../Range")).empty(), "a map that is a way out of the folder");
         check(!errorOf(with(text, "-5000 0.00 0.00", "-5000 nan 0.00")).empty(), "a place that is no number");
         check(!errorOf(with(text, "round 2 2", "round 3 2")).empty(), "a round that is missing");
+        std::vector<std::string> every;
+        Match ignored;
+        std::string first;
+        check(!readMatch(ignored, with(with(text, "kill 8000 1 6", "kill 8000 1 11"), "shot 7900 1", "shot 7900 99"), first, &every) && every.size() == 2 && first == every[0], "all that is wrong, and not only the first thing");
+        every.clear();
+        check(readMatch(ignored, text, first, &every) && every.empty(), "nothing is wrong with a good one");
         check(headOf("match 1\nmap Range\n").error.find("whole") != std::string::npos, "the head of half a file");
         check(!headOf("").error.empty() && !headOf("hello").error.empty(), "the head of another file");
     }

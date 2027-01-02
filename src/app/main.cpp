@@ -1,4 +1,5 @@
 #include "app/app.h"
+#include "trainer/no_window.h"
 #include "trainer/valorant_guard.h"
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
@@ -8,6 +9,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
             MB_ICONINFORMATION);
         return 0;
     }
+    if (!options.check.empty()) return trainer::checkWithoutWindow(options.exe.parent_path().parent_path(), options.check, options.version);  // trainer
     Program program;
     while (true) {
         program.next.reset();
@@ -17,6 +19,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         options.map = std::filesystem::path(options.map).replace_filename(program.next->map + L".map").wstring();
         options.drill = program.next->drill;
         options.match = program.next->match;  // trainer
+        options.matchAt = program.next->matchAt;
+        options.item = program.next->item;
+        options.order.clear();
         options.test.clicks.clear();
     }
 }

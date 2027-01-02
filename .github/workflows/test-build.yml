@@ -40,6 +40,20 @@ jobs:
         run: |
           set -o pipefail
           powershell -File tools/dev.ps1 package 2>&1 | tail -n 40 | tee results/package.txt
+      - name: Try the package
+        shell: powershell
+        run: tools/look_at_match.ps1 results build/package
+      - name: Built again from the code inside it, without the internet
+        if: contains(github.event.head_commit.message, '[from copy]')
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $copy = (New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\copy").FullName
+          Expand-Archive build/package/ValEngine/play/source/code.zip $copy
+          Expand-Archive build/package/ValEngine/play/source/libraries.zip $copy
+          Set-Content "$copy\nuget.config" '<configuration><packageSources><clear /></packageSources></configuration>'
+          powershell -File "$copy\tools\dev.ps1" build 2>&1 | Select-Object -Last 3 | Tee-Object results/from_copy.txt
+          powershell -File "$copy\tools\dev.ps1" package 2>&1 | Select-Object -Last 8 | Tee-Object -Append results/from_copy.txt
       - name: The results
         if: always()
         shell: bash

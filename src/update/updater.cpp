@@ -20,6 +20,7 @@ struct Updater::State {
     View view;
     std::optional<Offer> offer;
     std::atomic<bool> cancel = false;
+    fs::path local;  // trainer: the package on this PC; empty: from the internet
 
     void prepare();
     void stop() const { if (cancel) throw std::runtime_error(""); }
@@ -109,12 +110,29 @@ void Updater::start() {
         if (!state_->offer || (v.stage != Offered && v.stage != Failed)) return;
         v = {Downloading, v.version, "", 0, 0};
         state_->cancel = false;
+        state_->local.clear();
     }
+    go();
+}
+
+void Updater::startFrom(const fs::path& zip) {
+    {
+        const std::lock_guard hold(state_->lock);
+        View& v = state_->view;
+        if (v.stage == Downloading || v.stage == Preparing || v.stage == Cancelling || v.stage == Ready) return;
+        v = {Preparing, "", "", 0, 0};
+        state_->cancel = false;
+        state_->local = zip;
+    }
+    go();
+}
+
+void Updater::go() {
     std::thread([s = state_] {
         Stage end = Ready;
         std::string error;
         try { s->prepare(); } catch (const std::exception& x) {
-            end = s->cancel ? Offered : Failed;
+            end = !s->cancel ? Failed : s->offer ? Offered : Nothing;
             error = s->cancel ? "" : x.what();
         }
         std::error_code e;
@@ -132,7 +150,7 @@ void Updater::cancel() {
 }
 
 void Updater::State::prepare() {
-    const Offer o = *offer;
+    Offer o = local.empty() ? *offer : Offer{};
     const fs::path folder = play / L"update", file = folder / L"package.zip", next = play / L"next";
     std::error_code e;
     if (fs::exists(next, e)) throw std::runtime_error("Another update is already waiting.");
@@ -140,18 +158,24 @@ void Updater::State::prepare() {
     if (!fs::create_directories(folder / L"opened", e)) throw std::runtime_error("The folder of the game cannot be written to.");
 
     // .NET only comes when it is not the one that is here
-    const Package& package = firstLine(play / L"extractor" / L"runtime.txt") == o.runtime ? o.programs : o.whole;
+    Package package = firstLine(play / L"extractor" / L"runtime.txt") == o.runtime ? o.programs : o.whole;
+    if (!local.empty()) {
+        const auto beside = packageBeside(local);
+        if (!beside) throw std::runtime_error("SHA256SUMS.txt is not next to that file, or does not have it. Download it from the same page and put it in the same folder.");
+        package = *beside;
+    }
     {
         const std::lock_guard hold(lock);
         view.total = package.size;
     }
     if (const auto room = fs::space(play, e); !e && room.available < package.size * 5) throw std::runtime_error("There is not enough space on the disk.");
-    const bool came = download(source, "/download/v" + shortVersion(o.version) + "/" + package.name, package.size, file, cancel, [&](uint64_t done) {
+    const bool came = !local.empty() ? fs::copy_file(local, file, e) : download(source, "/download/v" + shortVersion(o.version) + "/" + package.name, package.size, file, cancel, [&](uint64_t done) {
         const std::lock_guard hold(lock);
         view.done = done;
     });
     stop();
-    if (!came || fs::file_size(file, e) != package.size) throw std::runtime_error("The download did not finish. Check your internet and try again.");
+    if (!came || fs::file_size(file, e) != package.size)
+        throw std::runtime_error(local.empty() ? "The download did not finish. Check your internet and try again." : "The file could not be copied.");
     {
         const std::lock_guard hold(lock);
         if (view.stage == Downloading) view.stage = Preparing;
@@ -180,7 +204,11 @@ void Updater::State::prepare() {
         if (!place->empty()) files[*place] = f.path();
     }
     if (!files.contains("app/ValEngine.exe") || !files.contains("app/version.txt") || !files.contains("root/ValEngine.exe")
-        || firstLine(files["app/version.txt"]) != o.versionText) throw std::runtime_error(bad);
+        || (local.empty() && firstLine(files["app/version.txt"]) != o.versionText) || !readVersion(firstLine(files["app/version.txt"]))) throw std::runtime_error(bad);
+    if (!local.empty()) {
+        const std::lock_guard hold(lock);
+        view.version = shortVersion(*readVersion(firstLine(files["app/version.txt"])));
+    }
     for (const auto& [place, from] : files) {
         stop();
         fs::create_directories((ready / place).parent_path());

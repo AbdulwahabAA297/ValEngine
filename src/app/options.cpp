@@ -19,6 +19,11 @@ namespace {
         return v.empty() ? missing : std::atof(v.c_str());
     }
 
+    std::string textFrom(const wchar_t* w) {
+        const auto u = std::filesystem::path(w).u8string();
+        return {u.begin(), u.end()};
+    }
+
     bool isOn(const char* name) { return env(name).starts_with('1'); }
 
     void readEnvironment(TestOptions& t) {
@@ -123,7 +128,10 @@ Options readOptions() {
         o.map = argv[2];
         if (argc >= 5 && std::wstring(argv[3]) == L"--drill") o.drill = argv[4];
         if (argc >= 5 && std::wstring(argv[3]) == L"--match") o.match = argv[4];  // trainer
+        for (int k = 4; argc >= 5 && std::wstring(argv[3]) == L"--open" && k < argc; k++) o.order.push_back(textFrom(argv[k]));
     }
+    if (argc == 3 && std::wstring(argv[1]) == L"--check") o.check = textFrom(argv[2]);  // trainer
+    if (argc == 3 && std::wstring(argv[1]) == L"--sight") o.sight = textFrom(argv[2]);
     o.preview = (argc == 2 && std::wstring(argv[1]) == L"--preview") || (t.on && o.map == L"--preview");
     if (o.preview) o.map.clear();  // use the same built-in room as a test without a map
     LocalFree(argv);

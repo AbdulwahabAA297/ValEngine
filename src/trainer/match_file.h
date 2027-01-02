@@ -77,7 +77,9 @@ struct Match {
 
 // False: it is not whole or not right, and error says why, with the line. Nothing half read is ever used.
 bool loadMatch(Match& match, const std::filesystem::path& file, std::string& error);
-bool readMatch(Match& match, std::string_view text, std::string& error);
+// every: all that is wrong, up to some hundreds, and not only the first thing.
+bool readMatch(Match& match, std::string_view text, std::string& error, std::vector<std::string>* every = nullptr);
+bool readWholeFile(const std::filesystem::path& file, std::string& text);
 
 // What a list shows of a match, without keeping all of it.
 struct MatchHead {

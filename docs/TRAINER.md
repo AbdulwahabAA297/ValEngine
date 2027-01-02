@@ -39,7 +39,7 @@ only looks at the names of the open programs to know it.
 
 ## With another program
 
-Another program, such as Sightline, can write files for this one and read what it writes. They share files, and never code.
+Another program, such as Sightline, can write files for this one, read what it writes and ask it to open things. They never share code. [FORMATS.md](FORMATS.md) has every file and every order in full.
 
 - **Files**: each folder has one kind, and [CHANGE_IT.md](CHANGE_IT.md) lists them. Everything is text, one thing per line.
 - **Orders**: `ValEngine.exe --open <kind> <words>`. When the program is open already, it comes to the front and does it there. It ends with 0 when it opened, 2 when it cannot be opened, 3 when VALORANT is open, and

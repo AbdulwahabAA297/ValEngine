@@ -57,7 +57,7 @@ To try one before sending it: `build/…/trainer_aim_tests` loads the one of the
 | `habits`, `progress`, `places` | what Sightline says about real matches | `habits 1`… | `habits.cpp`, `today.cpp`, `places.cpp` |
 
 Everything is one thing per line: a word, and its values. Places are in Unreal units (cm) with the feet on the floor, and angles in degrees, except in `drills`, where they are in radians.
-The reader of each one is short and says every line it knows.
+The reader of each one is short and says every line it knows, and [FORMATS.md](FORMATS.md) explains all of them.
 
 ## 3. Code
 

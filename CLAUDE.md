@@ -25,6 +25,8 @@ When such a change should stay for good, put the same lines in `assets/content/t
 
 [docs/CHANGE_IT.md](docs/CHANGE_IT.md) has the table "what he says → which file", how to build, test and release, and what must stay true.
 
+[docs/FORMATS.md](docs/FORMATS.md) has every file and order shared with Sightline, his other program, which is changed in its own chat and never from here.
+
 ## Always
 
 - Work only in this repository. Nothing ever goes to the original (koalabrezo/ValEngine).

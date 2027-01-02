@@ -401,6 +401,7 @@ bool App::frame() {
     else if (isPlaying) simulate();
     else jumpRequested = false;
     placeCamera();
+    if (watch) watchHands(isPlaying);  // trainer
     if (isPlaying && !editor && !watch) updateWeapons();
     else triggerReleased = false;  // the click on "Resume" does not become a shot
     seeSpike(isPlaying && drill && drill->wait() <= 0);

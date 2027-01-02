@@ -127,6 +127,7 @@ void Weapon::fire(bool alt, const ShotState& e, const Vec3& eye, float yaw, floa
     const int ofBurst = int(std::lround(recoil_.currentBurst()));
     const auto ds = recoil_.fire(e, alt, shotDelay_);
     for (const Deviation& d : ds) bs.push_back({eye, direction(d.vertical, d.lateral)});
+    if (led.on && bs.size() == 1) bs.front().dir = direction(0, 0);  // trainer
     bulletsInWorld(bs, t.range, t.damage, true, world);
     if (tracers)
         for (const Bullet& b : bs) flights_.push_back({b.from + b.dir * (b.didHit ? b.hitAt : b.path.until), alt && !e.aiming, ofBurst});
@@ -371,13 +372,17 @@ void Weapon::update(float dt, const WeaponButtons& b, ShotState state, const Vec
     // As in the game, each press starts the inspection over, as long as the weapon is doing nothing else.
     if (clickedInspect && !attachedTo && !b.shoot && aim_ <= 0 && !reloading())
         startAction(names::kInspect);
-    if (!attachedTo && !reloading() && ((b.reload && bullets < n.magazine) || (bullets == 0 && remaining_ == 0 && wait_ <= 0))
+    if (!attachedTo && !reloading() && ((b.reload && bullets < n.magazine) || (!led.on && bullets == 0 && remaining_ == 0 && wait_ <= 0))
         && reserve > 0) {
         remaining_ = 0;
         startAction(bullets == 0 && n.empty.exists && anim(names::kReloadEmpty, 0) ? names::kReloadEmpty : names::kReload);
         return;
     }
 
+    if (led.on) {  // trainer
+        for (const Led::One& s : std::exchange(led.shots, {})) fire(false, state, eye, s.yaw, s.tilt, world, sound);
+        return;
+    }
     const bool burst = n.alt.exists && levels && n.alt.burst > 1, altReleased = n.alt.exists && !levels;
     if (burst && state.aiming && remaining_ == 0 && request_ > 0 && !attachedTo && wait_ <= dt) {
         remaining_ = n.alt.burst;

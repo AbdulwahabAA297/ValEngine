@@ -126,6 +126,12 @@ public:
     // Knife: called at the instant the swing lands. which: place in KnifeStats::swings. True when it touched
     // something.
     std::function<void(const KnifeSwing&, int which)> onSwing;
+    // trainer: in a match that is being watched, the match says when each shot leaves and where to
+    struct Led {
+        bool on = false;
+        struct One { float yaw = 0, tilt = 0; };
+        std::vector<One> shots;
+    } led;
     void struck();  // the knife hit something: heats up what the skin heats up
     std::string hitSound() const;  // event the knife plays where it hits
     long swings = 0;

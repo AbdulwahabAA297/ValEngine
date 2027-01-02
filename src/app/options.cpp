@@ -127,6 +127,7 @@ Options readOptions() {
         o.start = env("VAL_OPEN");
         std::replace(o.start.begin(), o.start.end(), ' ', '\n');
         sscanf_s(env("VAL_WATCH_AT").c_str(), "%f %f %f %f", &t.watchAt[0], &t.watchAt[1], &t.watchAt[2], &t.watchAt[3]);
+        t.bare = !env("VAL_BARE").empty();
     } else if (argc >= 3 && std::wstring(argv[1]) == L"--map") {
         o.map = argv[2];
         if (argc >= 5 && std::wstring(argv[3]) == L"--drill") o.drill = argv[4];

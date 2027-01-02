@@ -3,7 +3,9 @@
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
+#include <unordered_map>
 
 namespace trainer {
 
@@ -109,6 +111,23 @@ int thingOf(std::string_view name) {
     return i == kNames.end() ? int(kAbilityThing) : int(i - kNames.begin());
 }
 
+namespace { constexpr std::array<const char*, Object::kKinds> kKindNames{"smoke", "flash", "molly", "slow", "recon", "wall", "trap", "heal", "other"}; }
+
+const char* kindName(Object::Kind kind) { return kKindNames[size_t(kind)]; }
+
+Vec3 Object::place(double ms) const {
+    if (path.empty() || ms <= path.front().ms) return path.empty() ? at : path.front().at;
+    const auto next = std::upper_bound(path.begin(), path.end(), ms, [](double t, const Waypoint& w) { return t < w.ms; });
+    if (next == path.end()) {
+        // the last part of the way is not always there: it gets to its place when it starts to work
+        const Waypoint& last = path.back();
+        if (last.ms >= from || ms >= from) return last.ms > from ? last.at : at;
+        return last.at + (at - last.at) * float((ms - last.ms) / std::max(1, from - last.ms));
+    }
+    const Waypoint &a = *(next - 1), &b = *next;
+    return a.at + (b.at - a.at) * float((ms - a.ms) / std::max(1, b.ms - a.ms));
+}
+
 int Match::me() const {
     for (int k = 0; k < kSeats; k++)
         if (fighters[size_t(k)].me) return k;
@@ -120,6 +139,7 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
     Round* r = nullptr;
     std::vector<Sample>* track = nullptr;
     std::array<bool, kSeats> named{};
+    std::unordered_map<int, size_t> ids;  // of the things of the round
     long long ended = -1;
     error.clear();
     const auto fail = [&](int line, const std::string& why) {
@@ -176,6 +196,7 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
             named[size_t(k)] = true;
         } else if (what == "round") {
             m.rounds.emplace_back();
+            ids.clear();
             r = &m.rounds.back();
             track = nullptr;
             r->number = w.number<int>();
@@ -185,7 +206,7 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
             if (r->attackers != 1 && r->attackers != 2) return fail(n, "a team that is not 1 or 2");
         } else if (what == "end") ended = w.number<long long>();
         else if (!r) {
-            static constexpr std::string_view kOfRounds[]{"score", "track", "won", "weapon", "life", "shot", "hit", "kill", "plant"};
+            static constexpr std::string_view kOfRounds[]{"score", "track", "won", "weapon", "life", "shot", "hit", "kill", "plant", "cast", "object", "path", "situation"};
             if (std::find(std::begin(kOfRounds), std::end(kOfRounds), what) != std::end(kOfRounds)) return fail(n, "something of a round before the first round");
             return true;  // a line of a later version
         } else if (what == "score") r->before = {w.number<int>(), w.number<int>()};
@@ -229,7 +250,37 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
         } else if (what == "defusestart" || what == "defusestop" || what == "defused")
             r->defuses.push_back({w.number<int>(), seat(), what == "defusestart" ? Defuse::Starts : what == "defusestop" ? Defuse::Stops : Defuse::Done});
         else if (what == "exploded") r->exploded = w.number<int>();
-        // what is left, such as the abilities, is for later: it is known and not used yet
+        else if (what == "cast") {
+            Cast c{w.number<int>(), seat()};
+            const std::string_view key = w.next();
+            if (key != "C" && key != "Q" && key != "E" && key != "X") return fail(n, "an ability with a key that is not C, Q, E or X");
+            c.key = key.front();
+            c.name = w.rest();
+            r->casts.push_back(std::move(c));
+        } else if (what == "object") {
+            Object o;
+            o.id = w.number<int>(), o.from = w.number<int>(), o.until = w.number<int>(), o.who = seat();
+            const auto kind = std::find(kKindNames.begin(), kKindNames.end(), w.next());
+            o.kind = kind == kKindNames.end() ? Object::Other : Object::Kind(kind - kKindNames.begin());
+            o.radius = std::max(0.f, w.orElse(0));
+            o.at = {w.number<float>(), w.number<float>(), w.number<float>()};
+            o.name = w.rest();
+            if (w.good() && !ids.emplace(o.id, r->objects.size()).second) return fail(n, "two things with the same number in a round");
+            r->objects.push_back(std::move(o));
+        } else if (what == "path") {
+            const int id = w.number<int>();
+            const Waypoint q{w.number<int>(), {w.number<float>(), w.number<float>(), w.number<float>()}};
+            if (const auto i = ids.find(id); i != ids.end()) r->objects[i->second].path.push_back(q);
+            else if (w.good()) return fail(n, "a place of something that is not there");
+        } else if (what == "situation") {
+            Situation q;
+            q.id = w.next();
+            q.from = w.number<int>(), q.until = w.number<int>(), q.who = seat();
+            q.mine = w.next() == "me";
+            q.title = w.rest();
+            r->situations.push_back(std::move(q));
+        }
+        // anything else is of a later version
         if (!seated) return fail(n, "a player that is not from 1 to 10");
         if (!w.good()) return fail(n, "\"" + std::string(what) + "\" with something missing");
         return true;
@@ -244,7 +295,9 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
     if (m.map.find_first_of("/\\:.") != m.map.npos) return error = "The name of the map is not right.", false;  // it becomes the name of a file
     for (Round& q : m.rounds) {
         for (auto& t : q.tracks) stand(t);
-        inOrder(q.shots), inOrder(q.blows), inOrder(q.deaths), inOrder(q.revives), inOrder(q.carries), inOrder(q.plantings), inOrder(q.held), inOrder(q.health), inOrder(q.defuses);
+        inOrder(q.shots), inOrder(q.blows), inOrder(q.deaths), inOrder(q.revives), inOrder(q.carries), inOrder(q.plantings), inOrder(q.held), inOrder(q.health), inOrder(q.defuses), inOrder(q.casts);
+        for (Object& o : q.objects) inOrder(o.path);
+        std::stable_sort(q.objects.begin(), q.objects.end(), [](const Object& a, const Object& b) { return a.begins() < b.begins(); });
     }
     match = std::move(m);
     return true;
@@ -331,9 +384,67 @@ std::string matchText(const Match& m) {
         if (r.planted) add("plant %d %d %.1f %.1f %.1f %.2f %s\n", r.plant.ms, r.plant.who + 1, double(r.plant.at.x), double(r.plant.at.y), double(r.plant.at.z), double(r.plant.yaw), r.plant.site.c_str());
         for (const Defuse& d : r.defuses) add("%s %d %d\n", d.what == Defuse::Starts ? "defusestart" : d.what == Defuse::Stops ? "defusestop" : "defused", d.ms, d.who + 1);
         if (r.exploded >= 0) add("exploded %d\n", r.exploded);
+        for (const Cast& c : r.casts) add("cast %d %d %c ", c.ms, c.who + 1, c.key), t += c.name + '\n';
+        for (const Object& o : r.objects) {
+            add("object %d %d %d %d %s ", o.id, o.from, o.until, o.who + 1, kindName(o.kind));
+            o.radius > 0 ? add("%.0f", double(o.radius)) : void(t += '-');
+            add(" %.1f %.1f %.1f ", double(o.at.x), double(o.at.y), double(o.at.z)), t += o.name + '\n';
+            for (const Waypoint& q : o.path) add("path %d %d %.1f %.1f %.1f\n", o.id, q.ms, double(q.at.x), double(q.at.y), double(q.at.z));
+        }
+        for (const Situation& q : r.situations)
+            if (!q.mine) t += "situation " + q.id + ' ' + std::to_string(q.from) + ' ' + std::to_string(q.until) + ' ' + std::to_string(q.who + 1) + " sightline " + q.title + '\n';
         if (r.winner) t += "won " + std::to_string(r.winner) + ' ' + (r.how.empty() ? "elimination" : r.how) + '\n';
     }
     return t + "end " + std::to_string(samples) + '\n';
+}
+
+std::string Marks::nextId() const {
+    int most = 0;
+    for (const One& o : all)
+        if (o.what.id.size() > 1 && o.what.id.front() == 'M') most = std::max(most, std::atoi(o.what.id.c_str() + 1));
+    return "M" + std::to_string(most + 1);
+}
+
+bool readMarks(Marks& marks, std::string_view text, std::string& error) {
+    Marks m;
+    error.clear();
+    lines(text, [&](int n, std::string_view l) {
+        const auto fail = [&](const char* why) { return error = "Line " + std::to_string(n) + ": " + why, false; };
+        if (n == 1) return l == "marks 1" || fail("this is not a file of marks");
+        if (l.empty() || l.front() == '#') return true;
+        MatchWords w(l);
+        const std::string_view what = w.next();
+        if (what == "match") m.match = w.next();
+        else if (what == "mark") {
+            Marks::One o;
+            o.round = w.number<int>();
+            o.what.id = w.next();
+            o.what.from = w.number<int>(), o.what.until = w.number<int>(), o.what.who = w.number<int>() - 1;
+            o.what.mine = w.next() == "me";
+            o.what.title = w.rest();
+            if (!w.good() || o.what.who < 0 || o.what.who >= kSeats) return fail("a mark with something missing");
+            m.all.push_back(std::move(o));
+        }
+        return true;
+    });
+    if (!error.empty()) return false;
+    marks = std::move(m);
+    return true;
+}
+
+std::string marksText(const Marks& m) {
+    std::string t = "marks 1\nmatch " + m.match + '\n';
+    for (const Marks::One& o : m.all)
+        t += "mark " + std::to_string(o.round) + ' ' + o.what.id + ' ' + std::to_string(o.what.from) + ' ' + std::to_string(o.what.until) + ' '
+            + std::to_string(o.what.who + 1) + " me " + o.what.title + '\n';
+    return t;
+}
+
+void addMarks(Match& m, const Marks& marks) {
+    for (Round& r : m.rounds) std::erase_if(r.situations, [](const Situation& q) { return q.mine; });
+    if (marks.match != m.id) return;
+    for (const Marks::One& o : marks.all)
+        if (o.round >= 1 && size_t(o.round) <= m.rounds.size()) m.rounds[size_t(o.round) - 1].situations.push_back(o.what);
 }
 
 MatchHead matchHead(const std::filesystem::path& file) {

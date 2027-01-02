@@ -132,6 +132,7 @@ void App::noteHurt(const BotShot& shot) {
 // Once per frame: a round that ended is told and written.
 void App::pollRounds() {
     Training& t = training;
+    pollGhost();
     while (!t.graph.empty() && time - t.graph.front().at > kGraphSeconds) t.graph.pop_front();
     while (!t.marks.empty() && time - t.marks.front().at > 4) t.marks.pop_front();
     if (!records() || t.ended) return;

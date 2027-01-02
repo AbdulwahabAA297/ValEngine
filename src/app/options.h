@@ -72,6 +72,7 @@ struct TestOptions {
     bool songVideo = false;
     std::string drill;  // one made in the editor: the name of its file; with editor, opens it there
     std::string clipboard;  // what was copied before; the one of the computer is never touched
+    bool bare = false;  // trainer, VAL_BARE: the walls of the map as bare shapes
     std::array<float, 4> watchAt{};  // trainer, VAL_WATCH_AT: round, seconds, player and moment of the match of VAL_WATCH; the numbers from 1
     bool setup = false;  // reads what is missing before the map, as outside the tests
     bool editor = false, newSong = false;  // newSong: the editor places the first orbs, as in a new beatmap

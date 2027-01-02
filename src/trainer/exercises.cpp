@@ -283,6 +283,7 @@ void App::openFilm(std::shared_ptr<const Match> match, const std::array<int, kSe
     s->film = true;
     s->saved = true;
     if (slots) s->slots = *slots;
+    s->casts = !slots;
     Viewer& v = *s->viewer;
     v.open(round);
     v.seek(ms);
@@ -299,6 +300,8 @@ void App::openFilm(std::shared_ptr<const Match> match, const std::array<int, kSe
 
 void App::closeFilm() {
     if (!watch || !watch->film) return;
+    leaveEyes();
+    if (watch->casts) botRenderer.agents.cast({});
     watch.reset();
     gameHud.clear();
     impacts.clear();
@@ -317,6 +320,58 @@ void App::seeFight(size_t report, const Fight& f, bool his) {
     const double end = (f.ended > f.began ? f.ended : f.began + 1) * 1000, from = std::max(0., std::max(end - 3000, f.began * 1000 - 1200));
     const int seat = his ? Film::seatOf(k.whos, f.who, f.began * 1000 + 30) : 0;
     openFilm(k.match, &k.slots, 0, from, seat == kNobody ? 0 : seat, "round");
+}
+
+// ---- a real player at the same angle, and then me
+
+void App::findGhost(const Angle& a, bool mine) {
+    const World& world = level.world();
+    const auto view = [&world](const Vec3& eye, const Vec3& head) { return !world.raycast(eye, head).found; };
+    if (mine) {
+        for (size_t k = guides.films.size(); k-- > 0;) {
+            const Guides::Kept& f = guides.films[k];
+            if (!f.match) continue;
+            const auto all = passesOf(*f.match, a.stand, a.enemy, view);
+            const auto i = std::find_if(all.begin(), all.end(), [](const Pass& p) { return p.me; });
+            if (i != all.end()) return openFilm(f.match, &f.slots, i->round, i->ms - 1800, i->seat, "round");
+        }
+        guides.notice = "You have not come past this angle in the last rounds.";
+        guides.noticeAt = time;
+        return;
+    }
+    if (guides.ghost.valid()) return;
+    std::vector<std::filesystem::path> files;
+    for (const MatchList::Row& r : matchList.rows())
+        if (r.head.error.empty() && r.head.map == textOf(level.name) && files.size() < 8) files.push_back(r.file);
+    guides.notice = files.empty() ? "There is no match of this map in the folder \"matches\" yet." : "Looking for somebody who came past here, in " + std::to_string(files.size()) + (files.size() == 1 ? " match." : " matches.");
+    guides.noticeAt = time;
+    if (files.empty()) return;
+    guides.ghost = std::async(std::launch::async, [files, stand = a.stand, enemy = a.enemy, view] {
+        Guides::Ghost best;
+        for (const auto& f : files) {
+            auto m = std::make_shared<Match>();
+            std::string why;
+            if (!loadMatch(*m, f, why)) continue;
+            for (const Pass& p : passesOf(*m, stand, enemy, view)) {
+                if (p.me) continue;
+                if (!best.match || p.off + p.away * .01f < best.pass.off + best.pass.away * .01f) best = {m, p, m->fighters[size_t(p.seat)].label};
+                break;
+            }
+        }
+        return best;
+    });
+}
+
+void App::pollGhost() {
+    if (!guides.ghost.valid() || guides.ghost.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+    const Guides::Ghost g = guides.ghost.get();
+    if (!g.match) {
+        guides.notice = "Nobody came past this angle in the matches of this map.";
+        guides.noticeAt = time;
+        return;
+    }
+    if (watch || editor) return;
+    openFilm(g.match, nullptr, g.pass.round, g.pass.ms - 1800, g.pass.seat, "match");
 }
 
 // ---- my marks

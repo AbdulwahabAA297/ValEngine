@@ -41,6 +41,7 @@
 #include "trainer/guides.h"
 #include "trainer/jett_room.h"
 #include "trainer/order.h"
+#include "trainer/shapes.h"
 #include "trainer/stage.h"
 #include "trainer/training.h"
 #include <atomic>
@@ -246,6 +247,24 @@ private:
     void drawPeople();
     void watchPage();
     void matchesPage();
+    void myRoundsRows();
+    void markFight();
+    void fightsPage();
+    std::vector<trainer::Situation> situationsOf(int round) const;
+    // trainer/show_eyes.cpp
+    std::string agentFileOf(const std::string& name) const;
+    bool askFor(const std::string& weapon, bool mine);
+    void wearHandsOf(const std::string& agent);
+    void watchHands(bool isPlaying);
+    bool seesHands() const;
+    void leaveEyes();
+    void drawProps(const Light& light);
+    void nameProps();
+    bool onScreen(const Vec3& p, ImVec2& at) const;
+    void hudOfWatched(const trainer::Seen& who);
+    void drawRoster();
+    void drawTimeline();
+    trainer::Shapes shapes;
     // trainer/report.cpp
     bool records() const;
     trainer::StopTrainer::Mode stopMode() const;
@@ -289,6 +308,8 @@ private:
     void openFilm(std::shared_ptr<const trainer::Match> match, const std::array<int, trainer::kSeats>* slots, int round, double ms, int seat, const std::string& name);
     void closeFilm();
     void seeFight(size_t report, const trainer::Fight& fight, bool his);
+    void findGhost(const trainer::Angle& angle, bool mine);
+    void pollGhost();
     void loadPixels();
     void savePixels();
     void keepPixel();
@@ -340,7 +361,7 @@ private:
     void watchMatch(const std::filesystem::path& file, const std::string& map);
     bool closesForValorant();
     std::unique_ptr<trainer::Stage> watch;  // null: nobody is watching a match
-    trainer::MatchList matchList;
+    trainer::MatchList matchList, roundList;
     std::future<std::filesystem::path> matchChoice;
     std::pair<std::wstring, std::filesystem::path> matchWaits;  // for its map to be read
     std::string matchNotice;

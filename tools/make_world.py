@@ -145,13 +145,13 @@ def make_weapon(table):
     gun = [('Root', -1, (0, 0, 0)), ('Muzzle', 0, (55, 0, 6)), ('Magazine_Main', 0, (12, 0, -6))]
     out = b'TRAm' + i(0) + i(1) + material('gun', (.35, .36, .4)) + i(1) + i(0) + i(0) + i(1)
     out += model(arms, [(2, (20, 8, -26), (40, 16, -14)), (4, (40, 0, -24), (56, 8, -14))]) + model(gun, [(0, (-14, -3, -4), (55, 3, 8))]) + i(0) + i(0)
-    out += i(0) + i(0) + text('Magazine_Main') + i(0, 0, 0) + i(0) + i(0, 0) + i(0, 0)  # the ammo
+    out += i(0) + i(0) + text('Magazine_Main') + i(0, 0, 0) + i(0) + i(0, 0) + i(0, 0, 0)  # the ammo
     out += i(0) + i(0, 0, 0, 0, 0, 0)  # layers and effects
     clips = b''
     names = [('parado', 1.), ('equipar', 1.), ('recarregar', 2.5), ('atirar', .1)]
     for name, lasts in names:
         for which, bones in ((0, arms), (1, gun)):
-            clips += text(name) + i(which) + f(.1, .1) + i(0) + i(0) + i(0) + f(0) + i(0) + f(lasts) + i(1) + b''.join(bone(*at) for _, _, at in bones)
+            clips += text(name) + i(which) + f(.1, .1) + i(0) + i(0) + i(0) + f(0 if name == 'parado' else -1) + i(0) + f(lasts) + i(1) + b''.join(bone(*at) for _, _, at in bones)
     out += i(len(names) * 2) + clips + i(-1, -1, -1) + i(0) + i(0) + i(0) + i(0) + i(0)
     out += i(len(table)) + b''.join(text(n) + i(len(v)) + f(*v) for n, v in table.items())
     return out

@@ -1,6 +1,9 @@
 // Real matches: reading the file, seeing any of its moments and checking it on a map. The match here is made up.
 #include "game/bots/bots.h"
+#include "trainer/belongings.h"
 #include "trainer/film.h"
+#include "trainer/passes.h"
+#include "trainer/utility.h"
 #include "trainer/viewer.h"
 #include <algorithm>
 #include <cmath>
@@ -333,6 +336,14 @@ namespace {
             }
             for (int q = 0; q < 6; q++) m.line("shot " + std::to_string(5400 + 110 * q) + " 2 Vandal - -");
             m.line("hit 5510 2 7 Vandal body 39 0\nlife 5510 7 74 37\nhit 6000 2 7 Vandal head 156 0\nlife 6000 7 0 0\nkill 6000 2 7 Vandal 1 0");
+            m.line("cast 1500 4 E Dark Cover\nobject 1 2500 17500 4 smoke - 300 -600 75 Dark Cover\npath 1 1500 -1600 600 160\npath 1 2400 200 -560 300");
+            m.line("cast 2000 9 C Snake Bite\nobject 2 3000 9500 9 molly - 200 300 1 Snake Bite\npath 2 2000 2400 600 160\npath 2 2900 260 320 40");
+            m.line("cast 2500 3 C Barrier Orb");
+            for (int q = 0; q < 4; q++) m.line("object " + std::to_string(3 + q) + " 2500 29000 3 wall - 900 " + std::to_string(700 + 260 * q) + " 0 Barrier Orb");
+            m.line("cast 3200 7 Q Flashpoint\nobject 7 3200 4300 7 flash - 1500 0 180 Flashpoint\npath 7 3200 1500 0 180\npath 7 4200 700 0 200");
+            m.line("cast 1000 2 E Recon Bolt\nobject 8 2600 20000 2 recon - 1200 -900 230 Recon Bolt\npath 8 1000 -1600 -600 160\npath 8 2500 1150 -890 230");
+            m.line("object 9 -3000 28000 10 trap - 1500 -1400 48 Turret\ncast 1200 1 C Cloudburst\nobject 10 2200 27000 1 smoke 335 -300 -1100 166 Cloudburst\ncast 2100 1 E Tailwind");
+            if (round == 1) m.line("situation S1 5000 6000 2 sightline Killed Breach 1, Vandal");
             m.line("carry -6000 4\nplantstart 20500 4\nplant 24500 4 -450.0 600.0 0.5 - A\nwon 1 elimination");
         }
         return m.end();
@@ -434,6 +445,104 @@ static void writing() {
     if (!error.empty()) std::printf("  %s\n", error.c_str());
 }
 
+namespace {
+    // What the abilities leave, the bullets that are left, and real players at an angle.
+    void using_() {
+        Match m;
+        std::string e;
+        check(readMatch(m, demo(), e), e.c_str());
+        const Round& r = m.rounds[0];
+        check(r.casts.size() == 7 && r.objects.size() == 10 && r.situations.size() == 1 && r.situations[0].id == "S1" && r.situations[0].who == 1 && !r.situations[0].mine, "the abilities and the fights");
+        check(r.casts[0].key == 'E' && r.casts[0].name == "Recon Bolt", "in order");
+        const auto named = [&](const char* n) { return *std::find_if(r.objects.begin(), r.objects.end(), [&](const Object& o) { return o.name == n; }); };
+        const Object smoke = named("Dark Cover");
+        check(near(smoke.place(1950).x, -700, 1) && near(smoke.place(3000).x, 300, 1) && near(smoke.place(2450).x, 250, 5), "a smoke flies to its place");
+        const auto props = [&](double ms, Prop::Shape shape) {
+            int n = 0;
+            for (const Prop& p : propsAt(r.objects, ms)) n += p.shape == shape;
+            return n;
+        };
+        check(props(0, Prop::Cloud) == 0 && props(5000, Prop::Cloud) == 2 && props(18000, Prop::Cloud) == 1, "two smokes, and then one");
+        const auto veils = veilsAt(r.objects, 5000);
+        check(veils.size() == 2 && near(veils[0].radius + veils[1].radius, 410 + 335), "as big as they are");
+        World w;
+        w.add(Box{{-5000, -5000, -50}, {5000, 5000, 0}});
+        w.prepare();
+        check(w.sees({-1000, -600, 150}, {1500, -600, 150}), "nothing in between");
+        w.veils = veils;
+        check(!w.sees({-1000, -600, 150}, {1500, -600, 150}), "and then a smoke hides it");
+        size_t which = 0;
+        while (r.objects[which].name != "Barrier Orb") which++;
+        const auto wall = wallOf(r.objects, which);
+        check(wall.size() == 1 && near(std::fabs(std::sin(wall[0].yaw)), 1, .01f) && wall[0].wide == 260, "the pieces of a wall are in line");
+        check(props(4000, Prop::Ball) >= 2 && props(6000, Prop::Box) >= 5, "a flash, the arrow, the wall and what burns");
+        check(!propsAt(r.objects, 4400).empty() && abilityNamed("Cloudburst")->radius == 335 && !abilityNamed("Nothing"), "and it goes off");
+        Match again;
+        check(readMatch(again, matchText(m), e) && matchText(again) == matchText(m) && again.rounds[0].objects[3].path.size() == r.objects[3].path.size(), "all of it can be written again");
+        const std::string text = demo();
+        check(!errorOf(with(text, "cast 1500 4 E", "cast 1500 4 K")).empty(), "a key there is not");
+        check(!errorOf(with(text, "path 1 1500", "path 77 1500")).empty(), "a path of nothing");
+        check(!errorOf(with(text, "object 2 3000", "object 1 3000")).empty(), "twice the same number");
+
+        // my marks
+        Marks k;
+        k.match = "demo";
+        Situation mine;
+        mine.id = k.nextId(), mine.from = 100, mine.until = 2000, mine.who = 0, mine.mine = true, mine.title = "Lost this one on A Main";
+        k.all.push_back({2, mine});
+        check(mine.id == "M1" && k.nextId() == "M2", "marks have their own numbers");
+        Marks back;
+        check(readMarks(back, marksText(k), e) && marksText(back) == marksText(k) && back.all[0].what.title == mine.title, "and their file");
+        addMarks(m, back);
+        addMarks(m, back);
+        check(m.rounds[1].situations.size() == 1 && m.rounds[1].situations[0].mine, "they go with the match, once");
+        check(matchText(m).find("M1") == std::string::npos, "and never in its file");
+        check(!readMarks(back, "marks 2\n", e) && !readMarks(back, "marks 1\nmark 1 M1 5\n", e), "a wrong one is refused");
+
+        // the bullets left: 25 in the gun, 20 shots, time for a reload, and 8 more
+        Maker g = madeUp();
+        g.text = with(g.text, "shot 8000 1 Vandal 0.00 0.00", "shot 8000 1 Vandal 0.00 0.00\nweapon 12000 1 Vandal");
+        for (int q = 0; q < 20; q++) g.text = with(g.text, "won 2 time", "shot " + std::to_string(12500 + 100 * q) + " 1 Vandal - -\nwon 2 time");
+        for (int q = 0; q < 8; q++) g.text = with(g.text, "won 2 time", "shot " + std::to_string(18500 + 100 * q) + " 1 Vandal - -\nwon 2 time");
+        Match gun;
+        check(readMatch(gun, g.end(), e), e.c_str());
+        Playback play(gun);
+        play.open(0);
+        Belongings b;
+        b.work(play, 0, [](int thing) { return thing == 13 ? Magazine{25, 2.5f} : Magazine{}; });
+        check(b.isOf(0, 0) && b.ammo(5500).bullets == 25 && b.ammo(5500).size == 25, "full at the start");
+        check(b.ammo(8100).bullets == 23 && b.ammo(8100).reloading < 0, "two shots less");
+        check(b.ammo(14450).bullets == 3 && b.ammo(15500).reloading > 0 && b.ammo(18400).bullets == 25 && b.ammo(19300).bullets == 17, "a reload where there was time for one");
+        check(b.guns(5500).big == 13 && b.guns(5500).inHand == 0 && b.guns(2000).inHand == 2 && b.guns(5500).small == 0, "the guns it has");
+        Match used;
+        check(readMatch(used, demo(), e), e.c_str());
+        Playback p(used);
+        p.open(0);
+        const Charges c(used);
+        check(c.at(p, 0, 0)[0].left == 1 && c.at(p, 0, 1300)[0].left == 0 && c.at(p, 0, 1300)[0].inUse && c.at(p, 0, 0)[3].left == 0, "what was used is gone");
+
+        // who came past an angle: player 1 walks along y = -1200, and a wall hides the place until he is at x = -900
+        World corner;
+        corner.add(Box{{-5000, -5000, -50}, {5000, 5000, 0}});
+        corner.add(Box{{-800, -1100, 0}, {-700, 2000, 400}});
+        corner.prepare();
+        const Vec3 enemy{1800, -300, 0};
+        const auto view = [&](const Vec3& a, const Vec3& z) { return !corner.raycast(a, z).found; };
+        Match walk;
+        check(readMatch(walk, demo(), e), e.c_str());
+        // the angle opens where the line from him to the place leaves the end of the wall
+        const auto all = passesOf(walk, {-1000, -1200, 0}, enemy, view);
+        check(!all.empty() && all[0].seat == 0 && all[0].me && all[0].off < 25, "somebody comes past the angle");
+        if (!all.empty()) {
+            Playback q(walk);
+            q.open(all[0].round);
+            const Seen at = q.at(0, all[0].ms), before = q.at(0, all[0].ms - 120);
+            check(view(at.feet + Vec3{0, 0, at.eye()}, enemy + Vec3{0, 0, 155}) && !view(before.feet + Vec3{0, 0, before.eye()}, enemy + Vec3{0, 0, 155}), "at the moment it opens");
+        }
+        check(passesOf(walk, {4000, 4000, 0}, enemy, view).empty(), "and nobody where nobody was");
+    }
+}
+
 int main(int count, char** words) {
     if (count == 3 && std::string(words[1]) == "--write") {
         std::ofstream f(words[2], std::ios::binary);
@@ -448,6 +557,7 @@ int main(int count, char** words) {
     seeing();
     checking();
     writing();
+    using_();
     std::printf(failures ? "%d failures\n" : "All good\n", failures);
     return failures;
 }

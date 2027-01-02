@@ -136,7 +136,6 @@ void App::trainRows(const std::string& map) {
 
 // The menu over a training.
 void App::exercisePage() {
-    matchSide();
     Exercise* x = exercise();
     if (x && kit.side("WHAT TO DO")) {
         showCard();
@@ -161,13 +160,23 @@ void App::exercisePage() {
     }
     if (const auto* route = dynamic_cast<const RouteDrill*>(x)) {
         kit.section("THE ANGLES");
+        matchList.poll(matchesFolder(), time);
+        kit.note("REAL PLAYER shows somebody of your matches who comes past the same angle, through his eyes. MINE shows you, the last time you did.");
         const auto& tries = route->angles().tries();
         for (size_t i = 0; i < route->route().angles.size(); i++) {
             const Angle& a = route->route().angles[i];
             std::string now = std::string(kLevelNames[size_t(route->levelOf(i))]);
             if (i < tries.size() && tries[i].done)
                 now += tries[i].opened ? std::string(tries[i].good ? "    right" : "    not yet") + ", " + std::to_string(int(std::lround(tries[i].heightCm))) + " cm, " + kAimedNames[size_t(tries[i].aimed)] : "    skipped";
-            kit.actions(std::to_string(i + 1) + ".  " + (a.callout.empty() ? "Angle" : a.callout), now, {});
+            ImGui::PushID(int(i));
+            const int press = kit.actions(std::to_string(i + 1) + ".  " + (a.callout.empty() ? "Angle" : a.callout), now, {"REAL PLAYER", "MINE"});
+            ImGui::PopID();
+            if (press >= 0) {
+                matchList.poll(matchesFolder(), time);
+                findGhost(a, press == 1);
+                ui.menuOpen = false;
+                return kit.endList();
+            }
             if (!a.why.empty()) kit.note(a.why);
         }
     } else if (const auto* lesson = dynamic_cast<const LessonDrill*>(x)) {

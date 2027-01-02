@@ -292,6 +292,7 @@ void App::connectImpacts() {
         return crossWalls(world, from, dir, range, impacts.walls(), impacts.force(gunName(gun)));
     };
     weapon.onImpact = [this](const Bullet& b, const Touch& touch) {
+        if (watch) return;  // trainer: the match has its own
         impacts.wall(b.from, b.dir, touch, weapon.name(), weapon.skinColor(), weapon.skinEffects());
         if (hasSound) surfaceSounds.impact(sound, touch.kind, touch.surface, touch.dist, 0);
         if (test.on) bulletLog += describe(b, touch);

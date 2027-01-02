@@ -26,6 +26,7 @@ void App::renderWorld(bool advance) {
     const SpikeView::Frame spikeFrame{view, light, air, sunVisible, sun, reflection, advance ? dt : 0.f};
     const SpikeView::Frame inHands{camera, light, air, sunVisible, sun, reflection, advance ? dt : 0.f, settings.leftHanded > 0};
     spikeView.draw(renderer, spikeFrame);
+    drawProps(light);  // trainer
     if (usesAbilities()) abilityView.draw(renderer, spikeFrame, *abilities, shown.pos);
     if (defuse.since >= 0 && weapon.hands && spikeView.isReady() && !editor && !bots.fallen)
         spikeView.drawHands(renderer, inHands, *weapon.hands, defuse.since, defuse.leaves,
@@ -33,7 +34,7 @@ void App::renderWorld(bool advance) {
     else if (abilityInHand() && abilityView.isReady() && weapon.hands && !bots.fallen)
         abilityView.drawHands(renderer, inHands, *weapon.hands, *abilities,
             handsPace, slowly || player.height < settings.mov.height - 1, player.onGround);
-    else if (!editor && !watch && !bots.fallen && !level.isMenu) (hand == 2 ? knife : weapon).draw(renderer, view, light, air, sunVisible, sun);
+    else if (!editor && (!watch || seesHands()) && !bots.fallen && !level.isMenu) (hand == 2 ? knife : weapon).draw(renderer, view, light, air, sunVisible, sun);
     if (usesAbilities() && !bots.fallen) abilityView.drawOver(renderer, spikeFrame);
     renderShowcase(light.exposure);
     const bool raw = Scene::study() > 0 && Scene::study() < 10;

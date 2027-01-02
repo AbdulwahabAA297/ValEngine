@@ -71,6 +71,9 @@ bool App::startMatch() {
     s.said.assign(s.moments.size(), NotYet);
     if (std::ifstream f(reportFile(sharedFolder(), v), std::ios::binary); f && !test.on)
         s.said = saidIn(std::string(std::istreambuf_iterator<char>(f), {}), s.moments);
+    s.keysUntil = time + 12;
+    if (std::string text, why; readWholeFile(std::filesystem::path(options.match).replace_extension(L".marks"), text)) readMarks(s.marks, text, why);
+    if (s.marks.match != v.match.id) s.marks = {v.match.id, {}};
     s.measuring = std::async(std::launch::async, [world = level.world(), &match = v.match, &stop = s.stop] { return measure(match, world, stop); });
     if (options.matchAt[0] >= 1) {
         v.open(int(options.matchAt[0]) - 1);
@@ -100,7 +103,7 @@ GameHud::Fighter App::matchFighter(int seat) const {
     if (face.empty())
         for (const Agent& k : agents)
             if (sameName(k.name, f.agent) || sameName(k.file, f.agent)) face = k.file;
-    GameHud::Fighter r{f.me ? "Me" : f.label, face, f.me};
+    GameHud::Fighter r{f.me ? "YOU" : f.label, face, f.me};
     r.ally = seatIsMine(seat);
     return r;
 }
@@ -180,7 +183,9 @@ void App::matchEvents(double after, double until) {
         const Vec3 from = s.feet + Vec3{0, 0, s.eye()}, way = x.known ? directionOf(x.yaw * kRad, x.pitch * kRad) : directionOf(s.yaw, s.pitch);
         const Vec3 d = from - camera.eye;
         const float away = std::max(1.f, std::sqrt(dot(d, d)));
-        if (hasSound && size_t(gun) < botRenderer.shot.size()) sound.playDistant(botRenderer.shot[size_t(gun)], botRenderer.curves[int(gun)], away, sideOf(from, camera.eye),
+        const bool held = seesHands() && x.who == v.seat;  // the gun in the hands is heard by itself
+        if (held) watch->eyes.shots.push_back({std::atan2(way.y, way.x), std::asin(std::clamp(way.z, -1.f, 1.f))});
+        if (!held && hasSound && size_t(gun) < botRenderer.shot.size()) sound.playDistant(botRenderer.shot[size_t(gun)], botRenderer.curves[int(gun)], away, sideOf(from, camera.eye),
             surfaceSounds.shotMuffle(detourTo(from, camera.eye)));
         bool body = false;
         for (const Blow& h : r.blows) body |= h.from == x.who && std::abs(h.ms - x.ms) < 20;
@@ -198,6 +203,7 @@ void App::matchEvents(double after, double until) {
         const float away = std::max(1.f, std::sqrt(dot(d, d)));
         const Vec3 way = d * (1 / away);
         if (b.alive) bots.flinch(b, x.region == 1 ? Head : x.region == 2 ? Leg : Body, way);
+        if (x.to == v.seat && !v.flies) gameHud.hurt(from, time);
         if (isGun(x.thing)) impacts.body(at - way * 18, way, x.region, false, settings.blood > 0, away, 1);
     });
     Playback::between(r.deaths, after, until, [&](const Death& x) {
@@ -273,6 +279,9 @@ void App::watchFrame(bool isPlaying) {
         if (press('0' + (k + 1) % 10)) in.seat = k;
     const bool yes = press('Y'), no = press('N');
     if (press('H')) s.clean = !s.clean;
+    if (press('T')) s.roster = !s.roster;
+    if (press('K')) s.keysUntil = s.keysUntil > time ? 0 : time + 3600;
+    if (press('M') && !s.film) markFight();
     if (press('R')) v.again(level.world());
     if (press('C') && !s.moments.empty()) askMoment(nextMoment());
     if (s.asking >= 0 && (yes || no)) v.seen ? answerMoment(yes ? Yes : No) : void();
@@ -280,6 +289,17 @@ void App::watchFrame(bool isPlaying) {
     if (isPlaying) v.update(in, level.world());
     if (!v.moment) s.asking = -1;
 
+    if (v.jumped) {
+        s.eyes.shots.clear();
+        s.eyes.item.clear();
+    }
+    if (!s.eyes.has.isOf(v.play.index(), v.seat))
+        s.eyes.has.work(v.play, v.seat, [this](int thing) {
+            const auto i = statsOf.find(thingName(thing));
+            if (i == statsOf.end()) return Magazine{};
+            const WeaponStats& w = i->second;
+            return Magazine{w.magazine, w.reload.perBullet ? w.reload.intro + w.reload.duration * float(w.magazine) : w.reload.duration};
+        });
     if (v.jumped) jumpToMoment();
     else {
         while (s.at < v.ms) stepMatch(false);
@@ -300,7 +320,7 @@ void App::watchFrame(bool isPlaying) {
 void App::castAgents() {
     Stage& s = *watch;
     AgentPool& pool = botRenderer.agents;
-    if (!botRenderer.isReady() || s.film || pool.known() == s.agentsKnown) return;
+    if (!botRenderer.isReady() || (s.film && !s.casts) || pool.known() == s.agentsKnown) return;
     s.agentsKnown = pool.known();
     std::vector<std::string> files(size_t(kSeats), "");
     for (const Agent& a : loadAgents(dataFolder / L"agents"))
@@ -412,12 +432,14 @@ void App::drawWatchHud() {
     if (!v.flies && who.there) {
         const bool scope = who.scoped && isGun(who.thing) && isSniper(BotGun(who.thing));
         const ImVec2 middle{screen.x / 2, screen.y / 2};
-        if (scope) {
+        if (seesHands()) hudCrosshair();
+        else if (scope) {
             dl->AddLine({middle.x, 0}, {middle.x, screen.y}, IM_COL32(0, 0, 0, 200));
             dl->AddLine({0, middle.y}, {screen.x, middle.y}, IM_COL32(0, 0, 0, 200));
             drawScopeDot(dl, settings.crosshair().scope, middle, screen.y);
         } else drawCrosshair(dl, settings.crosshair().layerFor(false), middle, 0, 0, 0, 1, false);
     }
+    nameProps();
     drawPeople();
     if (s.clean) return;
 
@@ -445,41 +467,38 @@ void App::drawWatchHud() {
     gameHud.drawVersion(options.version);
 
     const float center = art.width() / 2;
-    constexpr float kWide = 1080, kPanel = 926, kTallPanel = 126;
-    const float left = center - kWide / 2, right = center + kWide / 2;
-    art.rect({left, kPanel}, {kWide, kTallPanel}, MenuKit::dark(.72f));
+    if (!v.flies) hudOfWatched(who);
+    if (s.roster) drawRoster();
+    drawTimeline();
     const auto toRight = [&](HudArt::Face face, float points, float x, float y, const std::string& text, const HudColor& color) {
-        art.text(face, points, {x - art.measure(face, points, text).x, y}, text, color);
+        art.text(face, points, {x - art.measure(face, points, text).x, y}, text, color, {0, 0, 0, .7f});
     };
-    // who it is, and what it has
-    if (v.flies) art.text(HudArt::Title, 22, {left + 20, kPanel + 8}, "FREE CAMERA", MenuKit::cream());
-    else {
-        const Fighter& f = m.fighters[size_t(v.seat)];
-        art.rect({left, kPanel}, {4, kTallPanel}, seatIsMine(v.seat) ? MenuKit::green() : MenuKit::red());
-        art.image(art.find("face:" + matchFighter(v.seat).face), {left + 14, kPanel + 8}, {40, 40});
-        const std::string name = f.me ? f.label + " (me)" : f.label;
-        art.text(HudArt::Title, 22, {left + 66, kPanel + 8}, name, MenuKit::cream());
-        std::string has = !who.there ? "dead" : isGun(who.thing) || who.thing == kKnifeThing ? thingName(who.thing) : who.thing == kSpikeThing ? "the spike in the hands" : who.thing == kAbilityThing ? "an ability in the hands" : "";
-        if (who.there && who.scoped) has += ", aiming";
-        art.text(HudArt::Medium, 13, {left + 82 + art.measure(HudArt::Title, 22, name).x, kPanel + 18}, has, MenuKit::cream(.75f));
-        if (who.there) toRight(HudArt::Medium, 15, right - 20, kPanel + 16, number(who.health) + " health   " + number(who.armour) + " shield", MenuKit::cream());
-    }
-    // the time: where in the round, and how fast
-    const std::string where = "ROUND " + std::to_string(r.number) + " OF " + std::to_string(m.rounds.size()) + "    " + (v.ms < 0 ? "-" : "") + clockText(std::fabs(v.ms)) + " / " + clockText(v.play.last());
-    art.text(HudArt::Medium, 12, {left + 20, kPanel + 54}, where, MenuKit::cream(.85f));
+    // who it is, where in the round, and how fast
+    constexpr float kLine = 1042;
     char speed[16];
     std::snprintf(speed, sizeof speed, "%gx", double(Viewer::kSpeeds[v.speed]));
-    toRight(HudArt::Medium, 12, right - 20, kPanel + 54, v.paused ? std::string("PAUSED    ") + speed : speed, v.paused ? MenuKit::green() : MenuKit::cream(.85f));
-    const float part = float((v.ms - v.play.first()) / std::max(1., v.play.last() - v.play.first()));
-    art.rect({left + 20, kPanel + 82}, {kWide - 40, 4}, MenuKit::cream(.2f));
-    art.rect({left + 20, kPanel + 82}, {(kWide - 40) * std::clamp(part, 0.f, 1.f), 4}, MenuKit::cream(.9f));
-    const std::string keys = v.flies ? "SPACE stop     LEFT RIGHT 5 seconds     UP DOWN speed     WASD E Q fly     SHIFT faster     F back to the player     C check     ESC menu"
-                                     : "SPACE stop     LEFT RIGHT 5 seconds     UP DOWN speed     1 to 0 or click: whose eyes     F fly     , . round     N names     C check     ESC menu";
-    art.text(HudArt::Regular, 9, {center - art.measure(HudArt::Regular, 9, keys).x / 2, kPanel + 99}, keys, MenuKit::cream(.75f));
-    if (s.film) {
-        const std::string back = "ENTER  back to the training";
-        art.text(HudArt::Medium, 13, {center - art.measure(HudArt::Medium, 13, back).x / 2, kPanel - 34}, back, MenuKit::green(), {0, 0, 0, .7f});
+    const std::string where = "ROUND " + std::to_string(r.number) + " OF " + std::to_string(m.rounds.size()) + "    " + (v.ms < 0 ? "-" : "") + clockText(std::fabs(v.ms)) + " / " + clockText(v.play.last()) + "    " + speed + (v.paused ? "    PAUSED" : "");
+    art.text(HudArt::Medium, 12, {20, kLine}, where, v.paused ? MenuKit::green() : MenuKit::cream(.9f), {0, 0, 0, .7f});
+    if (v.flies) art.text(HudArt::Title, 20, {20, kLine - 34}, "FREE CAMERA", MenuKit::cream(), {0, 0, 0, .7f});
+    else {
+        const Fighter& f = m.fighters[size_t(v.seat)];
+        const std::string name = (f.me ? "YOU (" + f.label + ")" : f.label) + (!who.there ? "   dead" : who.thing == kSpikeThing ? "   the spike in the hands" : who.thing == kAbilityThing ? "   an ability in the hands" : "");
+        art.rect({20, kLine - 30}, {3, 24}, seatIsMine(v.seat) ? MenuKit::green() : MenuKit::red());
+        art.text(HudArt::Title, 20, {30, kLine - 34}, name, f.me ? MenuKit::green() : MenuKit::cream(), {0, 0, 0, .7f});
     }
+    toRight(HudArt::Regular, 10, art.width() - 20, kLine + 3, s.film ? "ENTER back to the training     K keys     H hide everything" : "K keys     H hide everything     ESC menu", MenuKit::cream(.75f));
+    if (time < s.keysUntil && s.asking < 0) {
+        static constexpr std::pair<const char*, const char*> kKeys[]{{"SPACE", "stop and go on"}, {"LEFT  RIGHT", "5 seconds"}, {"UP  DOWN", "faster or slower"}, {"1 to 0, or click", "whose eyes"}, {"F", "fly, and back to the player"},
+            {",  .", "round before, round after"}, {"T", "the players at the sides"}, {"N", "names over everybody"}, {"M", "mark this fight, to play it later"}, {"C", "check the match"}, {"K", "these keys"}};
+        constexpr float kWide = 420, kRow = 24;
+        const float tall = 20 + kRow * float(std::size(kKeys)), x = center - kWide / 2, top = 250;
+        art.rect({x, top}, {kWide, tall}, MenuKit::dark(.78f));
+        for (size_t k = 0; k < std::size(kKeys); k++) {
+            art.text(HudArt::Medium, 12, {x + 18, top + 12 + kRow * float(k)}, kKeys[k].first, MenuKit::cream());
+            art.text(HudArt::Regular, 11, {x + 170, top + 13 + kRow * float(k)}, kKeys[k].second, MenuKit::cream(.8f));
+        }
+    }
+    if (!s.notice.empty() && !s.film) art.text(HudArt::Regular, 10, {20, kLine - 56}, s.notice, MenuKit::cream(.8f), {0, 0, 0, .7f});
 
     if (s.asking < 0) return;
     // the moment to look at, and its question
@@ -501,15 +520,6 @@ void App::drawPeople() {
     const Stage& s = *watch;
     const Viewer& v = *s.viewer;
     HudArt& art = gameHud.art;
-    const ImVec2 screen = ImGui::GetIO().DisplaySize;
-    float mv[16];
-    cameraMatrix(viewCamera(), renderer.aspect(), mv);
-    const auto onScreen = [&](const Vec3& p, ImVec2& at) {
-        const float w = mv[12] * p.x + mv[13] * p.y + mv[14] * p.z + mv[15];
-        if (w < 10) return false;
-        at = {(1 + (mv[0] * p.x + mv[1] * p.y + mv[2] * p.z + mv[3]) / w) * screen.x / 2, (1 - (mv[4] * p.x + mv[5] * p.y + mv[6] * p.z + mv[7]) / w) * screen.y / 2};
-        return true;
-    };
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
     const SpikeNow spike = v.play.spike(v.ms);
     for (int k = 0; k < kSeats; k++) {
@@ -533,8 +543,9 @@ void App::drawPeople() {
             join(eye, eye + directionOf(p.yaw, p.pitch) * 120);
         }
         ImVec2 at;
-        if (!(s.names || v.flies) || s.clean || !onScreen(p.feet + Vec3{0, 0, p.height + 22}, at)) continue;
-        const std::string name = v.match.fighters[size_t(k)].label + (spike.state == SpikeNow::Carried && spike.who == k ? "  (spike)" : "");
+        const bool me = v.match.fighters[size_t(k)].me;
+        if (!(s.names || v.flies || me) || s.clean || !onScreen(p.feet + Vec3{0, 0, p.height + 22}, at)) continue;
+        const std::string name = (me ? std::string("YOU") : v.match.fighters[size_t(k)].label) + (spike.state == SpikeNow::Carried && spike.who == k ? "  (spike)" : "");
         const float u = art.unit();
         art.text(HudArt::Medium, 11, {at.x / u - art.measure(HudArt::Medium, 11, name).x / 2, at.y / u - 18}, name, color, {0, 0, 0, .8f});
     }
@@ -559,12 +570,13 @@ void App::watchPage() {
     kit.sideGap(18);
     if (kit.confirm("quit", "QUIT GAME", "Close ValEngine? Your settings and your answers are saved.", "QUIT")) ui.quit = true;
     int& sub = subpage[MatchPage];
-    sub = std::clamp(sub, 0, 2);
+    sub = std::clamp(sub, 0, 3);
     if (s.film) {
         sub = 2;
         kit.subtabs({"KEYS"}, 0);
-    } else kit.subtabs({"ROUNDS", "CHECK", "KEYS"}, sub);
-    kit.beginList(sub == 0 ? "rounds" : sub == 1 ? "check" : "keys", MenuKit::kUnderSubtabs);
+    } else kit.subtabs({"ROUNDS", "CHECK", "KEYS", "FIGHTS"}, sub);
+    kit.beginList(sub == 0 ? "rounds" : sub == 1 ? "check" : sub == 2 ? "keys" : "fights", MenuKit::kUnderSubtabs);
+    if (sub == 3) return fightsPage();
     if (sub == 0) {
         const int me = v.match.me(), mine = me == kNobody ? 1 : v.match.fighters[size_t(me)].team;
         for (size_t i = 0; i < v.match.rounds.size(); i++) {
@@ -621,8 +633,75 @@ void App::watchPage() {
     } else
         for (const char* l : {"SPACE: stop and go on", "LEFT and RIGHT: 5 seconds back or on", "UP and DOWN: faster or slower, from 0.1x to 4x", "1 to 5: the eyes of my team. 6 to 0: the eyes of the enemies",
                  "Left and right click: the next player and the one before", "F: free camera, and back to the player", "W A S D, E up, Q down, SHIFT faster: the free camera",
-                 ", and .  (or PAGE UP and PAGE DOWN): the round before and the next one", "N: names over the heads", "C: the next moment to check. Y yes, N no, R see it again", "H: hide everything that is written"})
+                 ", and .  (or PAGE UP and PAGE DOWN): the round before and the next one", "N: names over the heads", "T: the players at the sides", "M: mark this fight, to play it later", "K: the keys on the screen", "C: the next moment to check. Y yes, N no, R see it again", "H: hide everything that is written"})
             kit.note(l);
+    kit.endList();
+}
+
+std::vector<Situation> App::situationsOf(int round) const {
+    const Stage& s = *watch;
+    std::vector<Situation> r = s.viewer->match.rounds[size_t(round)].situations;
+    for (const Marks::One& o : s.marks.all)
+        if (o.round == round + 1) r.push_back(o.what);
+    std::stable_sort(r.begin(), r.end(), [](const Situation& a, const Situation& b) { return a.from < b.from; });
+    return r;
+}
+
+// The last seconds, or the fight they are in: it ends with the next kill when one is about to come. It goes in a file next to the one of the match.
+void App::markFight() {
+    Stage& s = *watch;
+    const Viewer& v = *s.viewer;
+    Situation q;
+    q.id = s.marks.nextId();
+    q.mine = true;
+    q.who = v.match.me() == kNobody ? v.seat : v.match.me();
+    if (!v.flies && v.match.fighters[size_t(v.seat)].team != v.match.fighters[size_t(q.who)].team) q.who = v.seat;
+    q.from = int(v.ms) - 2500;
+    q.until = int(v.ms) + 1500;
+    std::string how = "Round " + std::to_string(v.play.round().number) + ", " + clockText(std::max(0., v.ms));
+    for (const Death& d : v.play.round().deaths)
+        if (d.ms > v.ms - 2500 && d.ms < v.ms + 3000 && (d.victim == q.who || d.killer == q.who)) {
+            const int other = d.victim == q.who ? d.killer : d.victim;
+            q.until = d.ms + 200;
+            if (other != kNobody) how = (d.victim == q.who ? "Killed by " : "Killed ") + v.match.fighters[size_t(other)].label + ", " + thingName(d.thing);
+            break;
+        }
+    q.title = how;
+    s.marks.match = v.match.id;
+    s.marks.all.push_back({v.play.index() + 1, q});
+    const bool kept = test.on || saveText(std::filesystem::path(options.match).replace_extension(L".marks"), marksText(s.marks));
+    s.notice = kept ? "Marked: " + q.title + ". It is in the menu, under FIGHTS." : "The mark could not be saved next to the match.";
+}
+
+// The fights worth playing again, of every round.
+void App::fightsPage() {
+    Stage& s = *watch;
+    Viewer& v = *s.viewer;
+    kit.note("Fights marked by Sightline, and the ones you mark with M while watching.");
+    bool any = false;
+    for (size_t k = 0; k < v.match.rounds.size(); k++)
+        for (const Situation& q : situationsOf(int(k))) {
+            any = true;
+            ImGui::PushID((q.id + std::to_string(k)).c_str());
+            std::vector<const char*> does{"WATCH"};
+            if (q.mine) does.push_back("DELETE");
+            const int press = kit.actions(q.title.empty() ? q.id : q.title, "round " + std::to_string(k + 1) + ", as " + v.match.fighters[size_t(q.who)].label + (q.mine ? ", mine" : ""), does);
+            ImGui::PopID();
+            if (press == 0) {
+                v.moment.reset();
+                s.asking = -1;
+                v.open(int(k));
+                v.seek(q.from - 2500);
+                v.look(q.who);
+                v.paused = false;
+                ui.menuOpen = false;
+            } else if (press == 1) {
+                std::erase_if(s.marks.all, [&](const Marks::One& o) { return o.what.id == q.id; });
+                saveText(std::filesystem::path(options.match).replace_extension(L".marks"), marksText(s.marks));
+                return kit.endList();
+            }
+        }
+    if (!any) kit.note("There are none in this match yet.");
     kit.endList();
 }
 
@@ -659,6 +738,32 @@ static std::filesystem::path askMatch(HWND owner) {
     o.lpstrTitle = L"Choose a match file";
     o.Flags = OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
     return GetOpenFileNameW(&o) ? name : L"";
+}
+
+// The rounds played in here, as films. They go away by themselves after two weeks; the ones that are kept go with the matches.
+void App::myRoundsRows() {
+    const auto folder = rootFolder() / L"rounds";
+    roundList.poll(folder, time);
+    kit.section("MY ROUNDS IN HERE");
+    if (roundList.rows().empty()) return kit.note("Every round you play in here is saved for two weeks, and shows here.");
+    size_t shown = 0;
+    for (const MatchList::Row& r : roundList.rows()) {
+        const MatchHead& h = r.head;
+        if (!h.error.empty()) continue;
+        if (++shown > 40) break;
+        const std::string id = textOf(r.file.filename());
+        ImGui::PushID(id.c_str());
+        const int press = kit.actions(mapTitle(pathFrom(h.map).wstring()) + "    " + (h.score[0] ? "won" : h.score[1] ? "lost" : ""), textOf(r.file.stem()), {"WATCH", "KEEP", "DELETE"});
+        ImGui::PopID();
+        std::error_code e;
+        if (press == 0) watchMatch(r.file, h.map);
+        else if (press == 1) {
+            std::filesystem::create_directories(matchesFolder(), e);
+            std::filesystem::rename(r.file, matchesFolder() / r.file.filename(), e);
+            matchList.soon();
+        } else if (press == 2) std::filesystem::remove(r.file, e);
+        if (press > 0) return roundList.soon();
+    }
 }
 
 void App::matchesPage() {
@@ -711,5 +816,6 @@ void App::matchesPage() {
         }
         ImGui::PopID();
     }
+    myRoundsRows();
     kit.endList();
 }

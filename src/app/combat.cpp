@@ -126,7 +126,7 @@ void App::connectCombat() {
     weapon.onKill = [this](int turn, bool head, int state) {
         return banner.show(sound, turn, head, state, now(), Weapon::match.victim);
     };
-    weapon.onShoot = [this](std::vector<Bullet>& bullets, const Damage& damage, bool isNew) { playerShot(bullets, damage, isNew); };
+    weapon.onShoot = [this](std::vector<Bullet>& bullets, const Damage& damage, bool isNew) { if (!watch) playerShot(bullets, damage, isNew); };  // watch: trainer
     knife.onKill = weapon.onKill;
     weapon.onSpeak = knife.onSpeak = [this](std::shared_ptr<SoundEvent> line, int priority) { narrator.speak(sound, std::move(line), priority, priority >= 3); };
     knife.onSwing = [this](const KnifeSwing& swing, int which) { knifeSwing(swing, which); };

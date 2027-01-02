@@ -105,6 +105,7 @@ public:
     std::vector<Veil> veils;
     bool sees(Vec3 from, Vec3 until) const;
     size_t triangles() const { return tri_.size(); }
+    template <class Each> void each(Each f) const { for (const Tri& t : tri_) f(t.a, t.b, t.c, int(t.who)); }  // trainer
 private:
 
     struct Tri {

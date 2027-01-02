@@ -2,6 +2,7 @@
 // file made from a replay of the game by another program (docs/TRAINER.md says how it is written). Only data: no video, sound or window.
 #pragma once
 #include "trainer/words.h"
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <string>
@@ -49,6 +50,33 @@ struct Mark { int ms = 0, who = 0; };  // something somebody does: coming back t
 struct Defuse { int ms = 0, who = 0; enum { Starts, Stops, Done } what = Starts; };
 struct Plant { int ms = -1, who = 0; Vec3 at; float yaw = 0; std::string site; };  // ms below 0 and no site: there was none
 
+// An ability used: which key, and its name.
+struct Cast { int ms = 0, who = 0; char key = 'C'; std::string name; };
+
+// What an ability leaves in the world: a smoke, a wall, something thrown. It works from one moment until another, and its path says where it was: also
+// before it worked, while it flew.
+struct Waypoint { int ms = 0; Vec3 at; };
+struct Object {
+    enum Kind { Smoke, Flash, Molly, Slow, Recon, Barrier, Trap, Heal, Other, kKinds };
+    int id = 0, from = 0, until = 0, who = 0;
+    Kind kind = Other;
+    float radius = 0;  // 0: the file does not say it
+    Vec3 at;
+    std::string name;
+    std::vector<Waypoint> path;
+    int begins() const { return path.empty() ? from : std::min(from, path.front().ms); }
+    Vec3 place(double ms) const;
+};
+const char* kindName(Object::Kind kind);
+
+// A fight worth playing again: marked by Sightline in the file, or by me while watching.
+struct Situation {
+    std::string id;  // S1, or M1 when it is mine
+    int from = 0, until = 0, who = 0;  // who: whose place I take
+    bool mine = false;
+    std::string title;
+};
+
 struct Round {
     int number = 1, attackers = 1, length = 0;  // length in ms
     std::array<int, 2> before{};  // rounds won by each team before this one
@@ -62,6 +90,9 @@ struct Round {
     std::vector<Held> held;
     std::vector<Health> health;
     std::vector<Defuse> defuses;
+    std::vector<Cast> casts;
+    std::vector<Object> objects;  // in the order they begin
+    std::vector<Situation> situations;
     Plant plant;
     bool planted = false;
     int exploded = -1;  // ms, or below 0
@@ -82,6 +113,17 @@ bool readMatch(Match& match, std::string_view text, std::string& error, std::vec
 
 // The same as a file. What was read and is written again says the same.
 std::string matchText(const Match& match);
+
+// The fights I marked, in a file next to the one of the match, which is never changed.
+struct Marks {
+    struct One { int round = 1; Situation what; };
+    std::string match;  // its id
+    std::vector<One> all;
+    std::string nextId() const;
+};
+bool readMarks(Marks& marks, std::string_view text, std::string& error);
+std::string marksText(const Marks& marks);
+void addMarks(Match& match, const Marks& marks);  // to its situations; those of another match are left alone
 
 // What a list shows of a match, without keeping all of it.
 struct MatchHead {

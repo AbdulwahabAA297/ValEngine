@@ -66,7 +66,9 @@ add_library(val_rules STATIC
   src/trainer/spot_drill.cpp
   src/trainer/spot_finder.cpp
   src/trainer/spots.cpp
+  src/trainer/belongings.cpp
   src/trainer/cards.cpp
+  src/trainer/utility.cpp
   src/trainer/exercise.cpp
   src/trainer/head_line.cpp
   src/trainer/history.cpp
@@ -84,6 +86,7 @@ add_library(val_rules STATIC
   src/trainer/match_file.cpp
   src/trainer/match_play.cpp
   src/trainer/order.cpp
+  src/trainer/passes.cpp
   src/trainer/recorder.cpp
   src/trainer/results.cpp
   src/trainer/stop_trainer.cpp
@@ -197,7 +200,9 @@ add_executable(ValEngine WIN32
   src/trainer/no_window.cpp
   src/trainer/read_all.cpp
   src/trainer/report.cpp
+  src/trainer/shapes.cpp
   src/trainer/show_match.cpp
+  src/trainer/show_eyes.cpp
   src/trainer/valorant_guard.cpp
   src/app/main.cpp
   src/app/narration.cpp

@@ -5,6 +5,7 @@
 #include "trainer/film.h"
 #include "trainer/head_line.h"
 #include "trainer/history.h"
+#include "trainer/passes.h"
 #include "trainer/pixels.h"
 #include "trainer/route.h"
 #include "trainer/shelf.h"
@@ -33,6 +34,9 @@ struct Guides {
     Film film;
     struct Kept { std::shared_ptr<const Match> match; std::vector<Film::Who> whos; std::array<int, kSeats> slots{}; };
     std::deque<Kept> films;
+    // somebody else at the angle one is learning, or oneself: looked for in the background
+    struct Ghost { std::shared_ptr<const Match> match; Pass pass; std::string from; };
+    std::future<Ghost> ghost;
     // worked out from the results, and again only when there are more of them
     struct Worked { size_t from = 0; std::map<std::string, Known> levels; };
     std::map<std::string, Worked> levels;

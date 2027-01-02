@@ -44,6 +44,10 @@ void App::drawHud() {
         gameHud.drawVersion(options.version);
         hudChat();
         if (valid[ActScoreboard]) hudBoard();
+    } else if (test.on && !rhythm) {  // trainer: the tests have no image of the game
+        gameHud.begin(screenSize(), time);
+        drawTraining();
+        drawGuides();
     }
     if (botsActive() && settings.botsHitboxes > 0) hudHitboxes();
     if (settings.showHud > 0 && settings.showInfo > 0) hudInfo();

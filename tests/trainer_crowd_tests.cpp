@@ -559,7 +559,7 @@ namespace {
             check(people >= 1 && !d.card.advice.todo.empty() && d.card.id == m.id, std::string("nobody there, or no card, in ") + m.id);
 const std::string id = m.id;
             check(shots > 0 || (id != "blitz" && id != "defender" && id != "waves" && id != "eco-round" && id != "trade"), "nobody ever shoots in " + id);
-            check(d.gun().has_value() == (std::string(m.id) == "pistol"), "and only the pistol round gives a gun");
+            check(d.gun().has_value() == (std::string(m.id) == "pistol" || std::string(m.id) == "gun-ladder"), "and only two of them give a gun");
             check(rounds >= 1, "rounds");
         }
 

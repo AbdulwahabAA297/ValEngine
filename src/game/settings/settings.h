@@ -51,6 +51,7 @@ struct Settings {
     float help = 0, guideLine = 1, guideMarker = 1, guideDegrees = 1, guidesEverywhere = 0, trainLevel = 0, showCards = 1, showPixels = 1, gameSpeed = 100, speedGrows = 1, keepRounds = 1, realBots = 1;
     float aimRank = 7, aimScore = 0, aimGuard = 0;  // the aim training
     float fullWho = 0, fullEnemies = 5, fullMates = 0, fullAttack = 0;  // the full match
+    float dayMinutes = 60, dayEach = 10, dayRanked = 0, dayParts = 16383;  // trainer: the plan of the day
     float dashGuide = 0, smokeGuide = 0;  // trainer: where the dash lands and where the smoke goes, also outside the spots
     // only for the tests: bots that appear around the player on an open map; see BotsMode
     float botsEnabled = 0, botsCount = 3, botsMode = 0;

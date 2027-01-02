@@ -15,7 +15,7 @@ namespace {
         {"session", "sessions", ".session"}, {"spots", "spots", ".spots"}, {"hold", "holds", ".holds"}}};
     // the kinds that are not: how many words each one needs, and whether the first one is a map
     struct Plain { const char* name; size_t needs; bool hasMap; };
-    constexpr std::array<Plain, 7> kPlain{{{"lesson", 1, false}, {"deathmatch", 2, true}, {"aim", 1, false}, {"training", 2, true}, {"weekly", 0, false}, {"today", 0, false}, {"ready", 0, false}}};
+    constexpr std::array<Plain, 10> kPlain{{{"lesson", 1, false}, {"deathmatch", 2, true}, {"aim", 1, false}, {"training", 2, true}, {"weekly", 0, false}, {"today", 0, false}, {"ready", 0, false}, {"page", 1, false}, {"do", 1, false}, {"set", 2, false}}};
 
     fs::path pathFrom(const std::string& utf8) { return fs::path(std::u8string(utf8.begin(), utf8.end())); }
 }

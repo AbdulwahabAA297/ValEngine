@@ -72,6 +72,7 @@ bool scenarioLine(Scenario& s, const std::string& what, Words& w, std::string& w
     else if (what == "heads") s.heads = w.flag();
     else if (what == "still") s.still = w.flag();
     else if (what == "high") s.high = w.flag();
+    else if (what == "until") s.until = std::clamp(w.number<int>(), 0, 1000);
     else if (what == "beam") s.beam = w.flag();
     else return true;  // of a later version
     return w.good() || fail("a value is missing or is not a number");
@@ -123,6 +124,7 @@ std::string scenarioLines(const Scenario& s) {
     if (s.heads) t << "heads 1\n";
     if (s.still) t << "still 1\n";
     if (s.high) t << "high 1\n";
+    if (s.until) t << "until " << s.until << '\n';
     if (s.beam && s.counts != S::TimeOn) t << "beam 1\n";
     t << "par " << s.par << '\n';
     return t.str();

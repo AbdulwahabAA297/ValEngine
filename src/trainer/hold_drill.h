@@ -9,9 +9,14 @@ namespace trainer {
 class HoldDrill : public CrowdDrill {
 public:
     // attackers: where people stand who come for it. known: the levels of each place, by its id
-    HoldDrill(std::vector<Hold> holds, std::string file, const World& world, std::shared_ptr<const Ways> ways, std::vector<Vec3> attackers, PlanDrill::Team team, std::map<std::string, Known> known, std::optional<Grade> fixed = {});
+    HoldDrill(std::vector<Hold> holds, std::string file, const World& world, std::shared_ptr<const Ways> ways, std::vector<Vec3> attackers, PlanDrill::Team team, std::map<std::string, Known> known, std::optional<Grade> fixed = {}, bool angles = false);
     const Hold& hold() const { return holds_[at_]; }
     std::string id() const { return hold().id; }
+    // Holding an angle: the same places, with long waits, and what counts is the first bullet when he comes out. It says where the crosshair was waiting.
+    static constexpr float kLeast = 2, kMost = 15;  // seconds
+    struct Shown { float side = 0, height = 0, cm = 0, reaction = 0; bool moving = false, flicked = false; };  // degrees; ms, 0: no bullet
+    const std::optional<Shown>& cameOut() const { return first_; }
+    void fired(bool first, bool moving) override;
     bool usesHabits() const override { return team_.habits && team_.habits->enough(team_.rank); }
     bool attacks() const override { return hold().side == "attack"; }
     std::vector<Hint> marks() const override;
@@ -38,6 +43,9 @@ private:
     std::map<size_t, HoldFacts> facts_;
     bool shot_ = false, left_ = false, nobody_ = false, dashed_ = false;
     float since_ = 0, hidden_ = 0, longest_ = 0;  // seconds since the shot, out of sight, and in the same place after it
+    const bool angles_;
+    std::optional<Shown> first_;  // when the first one of this round came into view
+    float shownAt_ = -1, yawThen_ = 0;
     int twice_ = 0;
     bool two_ = false;
 };

@@ -1,6 +1,10 @@
 content 1
 title What comes with the program
 
+# The ranked maps of now: Abyss, Bind, Corrode, Haven, Lotus, Sunset and Summit. Ascent is Ascent, Split is Bonsai, Fracture is Canyon, Breeze is Foxtrot,
+# Pearl is Pitt and Icebox is Port.
+pool Infinity Duality Rook Triad Jam Juliett Plummet
+
 # The words of every card: what to do, and the easy mistake.
 
 card stop
@@ -1324,6 +1328,20 @@ near 16 20
 far 26 45
 shows 1.9 0.9
 par 4
+
+scenario eliminate-100
+title Eliminate 100
+move strafe
+counts kills
+gun Vandal
+seconds 600
+enemies 3
+near 10 14
+far 22 34
+spread 30 45
+burst 2 0.3
+until 100
+par 40
 
 # The sets: what comes after what.
 

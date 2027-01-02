@@ -106,7 +106,7 @@ std::string App::aimPlace(const Order& o) const {
     std::error_code e;
     for (const auto& f : std::filesystem::directory_iterator(options.exe.parent_path() / L"packs" / L"drills", e)) {
         std::string name = textOf(f.path().stem());
-        name = name.substr(0, name.find('_'));
+        name = name.substr(0, name.find('-'));
         if (std::filesystem::exists(dataFolder / pathOf(name + ".map"), e) && std::find(all.begin(), all.end(), name) == all.end()) all.push_back(name);
     }
     return all.empty() ? "" : all[std::random_device{}() % all.size()];

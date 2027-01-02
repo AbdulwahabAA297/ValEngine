@@ -33,6 +33,9 @@ public:
     std::string summary() const override;
     std::optional<int> gun() const override;
     bool knives() const override { return is("blade-storm-round"); }
+    static constexpr int kRounds = 5;  // of the one try of the day
+    bool over() const override { return PlanDrill::over() && !(once_ && round_ >= kRounds); }
+    bool once() const { return once_; }
     void smokes(const std::vector<SmokeCloud>& all) override;
     void hitSomebody(int who, int region, bool killed) override;
     bool plantedByMe() const override { return mine_; }
@@ -56,6 +59,8 @@ private:
     const ModeInfo* info_;
     std::shared_ptr<const MapData> data_;
     int sidearm_;
+    const bool ladder_, once_;
+    int rungs_ = 0;  // kills, each one with another gun
     bool mine_ = true, rushes_ = false;
     std::string job_;
     bool jobDone_ = false;

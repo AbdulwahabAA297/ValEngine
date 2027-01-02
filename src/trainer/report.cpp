@@ -143,6 +143,7 @@ void App::pollRounds() {
     if (news.text.empty() || t.starts) return;
     t.ended = true;
     t.endedAt = time;
+    dayRound();
     Exercise* x = exercise();
     RoundEnd e;
     e.won = news.good;
@@ -174,6 +175,7 @@ void App::pollRounds() {
     c.agent = agentName();
     c.help = guidesOn() ? "learn" : settings.help == 2 ? "test" : "play";
     c.gameSpeed = t.speed;
+    c.plan = program.day.goes ? "today" : "";
     if (c.run.empty()) c.run = newRun();
     const std::string now = timeNow();
     if (!x || x->counts) {

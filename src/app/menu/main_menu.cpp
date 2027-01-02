@@ -292,15 +292,23 @@ void App::addMap(const std::wstring& map, ImVec2 at, ImVec2 size) {
 void App::playPage() {
     HudArt& art = kit.art;
     int& sub = subpage[MatchPage];
-    sub = std::clamp(sub, 0, 5);  // trainer: more of them
+    sub = std::clamp(sub, 0, 10);  // trainer: more of them
     if (kit.button(tr("QUIT GAME"), {kSide, 988}, {220, 52})) kit.ask("quit");
     updateButton(false);
     const std::string version = "ValEngine " + options.version;
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, version).x, 1010}, version, MenuKit::cream(.5f));
     const std::string modified = "Modified version of ValEngine, by koalabrezo";  // trainer
     art.text(HudArt::Regular, 9, {kit.width() - kSide - art.measure(HudArt::Regular, 9, modified).x, 1028}, modified, MenuKit::cream(.5f));
-    kit.subtabs({tr("MAPS"), tr("MODES"), "MATCHES", "MY FILES", "LESSONS", "AIM"}, sub);
+    // trainer: the order they are shown in
+    static constexpr int kShown[]{6, 7, 8, 5, 10, 0, 1, 2, 9, 4, 3};
+    kit.subtabs({"TODAY", "WHAT I NEED", "PREAIM", "AIM", "JETT", tr("MAPS"), tr("MODES"), "MATCHES", "PROGRESS", "LESSONS", "MY FILES"}, int(std::find(std::begin(kShown), std::end(kShown), sub) - std::begin(kShown)));
+    if (kit.picked() >= 0) kit.pick(kShown[kit.picked()]);
     if (sub == 0) mapsPage();
+    else if (sub == 6) todayPage();
+    else if (sub == 7) needPage();
+    else if (sub == 8) preaimPage();
+    else if (sub == 9) progressPage();
+    else if (sub == 10) jettPage();
     else if (sub == 2) matchesPage();  // trainer
     else if (sub == 3) myFilesPage();
     else if (sub == 4) lessonsPage();

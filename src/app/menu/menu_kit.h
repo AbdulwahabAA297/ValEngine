@@ -37,6 +37,7 @@ public:
     // What a page draws before them stays still when another one is chosen.
     void subtabs(const std::vector<const char*>& names, int current);
     int picked() const { return picked_; }
+    void pick(int k) { picked_ = k; }  // trainer
     bool back(const char* text);  // the arrow in the corner
 
     enum class Look { Plain, Main, Green };  // Main: the one that closes the menu
@@ -59,6 +60,9 @@ public:
     void endList();
     void section(const char* name);
     void note(const std::string& text);
+    void fold(const char* name, bool& open);  // trainer: a section that opens and closes
+    struct Space { float x, y, wide, tall; bool shows; };
+    Space space(float tall);  // trainer: of the list, to draw in it
     // hint: what the round "i" next to the name says
     bool onOff(const char* name, bool& on, const char* hint = nullptr);
     bool onOff(const char* name, float& on, const char* hint = nullptr);  // the settings are numbers

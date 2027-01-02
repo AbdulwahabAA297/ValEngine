@@ -1,6 +1,7 @@
 // The page "MY FILES" of the main menu: reading everything of the game at once, updating from a file, the copy of everything and the drills that come with
 // the program. And what was asked for from outside (trainer/order.h).
 #include "app/app.h"
+#include "trainer/content.h"
 #include "trainer/order.h"
 #include "update/install.h"
 #include <algorithm>
@@ -180,6 +181,19 @@ std::vector<Need> App::needs() {
         const int fights = people ? people->ranks[k].fights : 0;
         if (fights > 0 || int(k) == int(settings.botsRank) || std::string(kRanks[k].name) == "Immortal") r.push_back({"habits", kRanks[k].name, fights, Habits::kFights});
     }
+    const auto strafes = strafesNow();
+    const int rank = std::clamp(int(settings.aimRank), 0, 8);
+    r.push_back({"strafes", kRanks[size_t(rank)].name, strafes ? int(strafes->ranks[size_t(rank)].size()) : 0, 50});
+    std::error_code e;
+    for (const std::string& map : content().pool)
+        if (std::filesystem::exists(dataFolder / pathOf(map + ".map"), e)) {
+            const Holds* h = holdsOfFile(map);
+            r.push_back({"holds", map, h ? int(h->all.size()) : 0, 6});
+        }
+    int mine = 0;
+    matchList.poll(matchesFolder(), time);
+    for (const auto& row : matchList.rows()) mine += !row.head.agent.empty() && row.head.whole;
+    r.push_back({"matches", "mine", mine, 20});
     return r;
 }
 
@@ -187,6 +201,7 @@ std::vector<Need> App::needs() {
 
 // Opens it, also from another place. False: it could not.
 bool App::follow(const Order& order) {
+    if (const auto done = command(order)) return *done;
     const Target t = targetOf(order, rootFolder());
     if (t.ended != Opened) {
         matchNotice = t.why;

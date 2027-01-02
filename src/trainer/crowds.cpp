@@ -70,6 +70,8 @@ void App::pollCrowd() {
     pollPlaces();
     pollFull();
     pollAim();
+    pollPreaim();
+    pollDay();
     if (Exercise* x = exercise(); x && !watch) {
         // once in each round: then I may take out another one
         if (const auto g = x->gun(); g && (given.gun != *g || given.round != x->round())) lendGun(*g), given = {*g, x->round()};
@@ -135,6 +137,17 @@ bool App::startSituation(const Order& o) {
     if (!loadMatch(*match, t.file, error)) return tell("This match could not be opened. " + error);
     Marks marks;
     if (std::string text; readWholeFile(std::filesystem::path(t.file).replace_extension(L".marks"), text) && readMarks(marks, text, error)) addMarks(*match, marks);
+    // "at-12-51000": the fight around that moment of round 12, as me
+    if (int round = 0, ms = 0; std::sscanf(t.item.c_str(), "at-%d-%d", &round, &ms) == 2)
+        for (trainer::Round& r : match->rounds) {
+            if (r.number != round) continue;
+            Situation q;
+            q.id = t.item;
+            q.who = match->me() == kNobody ? 0 : match->me();
+            q.from = std::max(0, ms - 7000), q.until = ms + 200;
+            q.title = "Round " + std::to_string(round);
+            r.situations.push_back(q);
+        }
     for (size_t r = 0; r < match->rounds.size(); r++)
         for (const Situation& q : match->rounds[r].situations) {
             if (q.id != t.item) continue;

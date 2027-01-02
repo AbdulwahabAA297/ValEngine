@@ -1,4 +1,5 @@
 // What to open, said from outside: ValEngine.exe --open match a7f3c21e.match 12 51000. The launcher looks whether it can be opened, and the game opens it.
+// Orders that open nothing: "page need", "do skip", "set rank Immortal" (trainer/link.cpp).
 // Only names of files: each kind is looked for in its own folder. Nothing here uses the window, so both of them and the tests have the same rules.
 #pragma once
 #include <filesystem>

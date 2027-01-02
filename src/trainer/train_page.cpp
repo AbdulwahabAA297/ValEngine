@@ -45,9 +45,16 @@ void App::trainRows(const std::string& map) {
     guides.routes.poll(rootFolder() / L"routes", L".route", time, [](Route& r, const std::filesystem::path& f, std::string& e) { return loadRoute(r, f, e); });
     std::optional<Order> opens;
     std::filesystem::path doomed;
-    kit.section("ROUTES: CROSSHAIR BEFORE THE ANGLE OPENS");
+    const auto unfolds = [&](const char* name, bool first) {
+        bool& is = program.folds.try_emplace(name, first).first->second;
+        kit.fold(name, is);
+        return is;
+    };
+    if (unfolds("PREAIM: EVERY PART OF THIS MAP", true)) preaimRows(map, opens);
     bool any = false;
-    for (const auto* item : guides.routes.items()) {
+    const bool routes = unfolds("ROUTES", true);
+    if (routes) kit.note("Crosshair on him before the angle opens: your own routes, and the ones Sightline makes from your deaths.");
+    if (routes) for (const auto* item : guides.routes.items()) {
         const Route& r = item->thing;
         if (!item->error.empty() && here) {
             kit.actions(item->name, kit.shortened(HudArt::Regular, 11, item->error, 420), {});
@@ -64,8 +71,9 @@ void App::trainRows(const std::string& map) {
         if (press == 2) doomed = item->file;
         ImGui::PopID();
     }
-    if (!any) kit.note("None on this map yet. A drill that is open has AS A ROUTE, Sightline can write them from your deaths, and you can mark one yourself.");
-    if (here && !guides.draft) {
+    if (routes && !any) kit.note("None on this map yet. A drill that is open has AS A ROUTE, Sightline can write them from your deaths, and you can mark one yourself.");
+    if (!routes) {
+    } else if (here && !guides.draft) {
         if (kit.buttons({"MARK A NEW ROUTE", "OPEN FOLDER"}) == 0) return newRoute();
     } else if (here) {
         Route& r = *guides.draft;
@@ -98,15 +106,14 @@ void App::trainRows(const std::string& map) {
         if (changed) saveDraft();
         if (kit.buttons({"DONE"}) == 0) guides.draft.reset();
     }
-    fullRows(map, opens);
-    attackRows(map, opens);
-    modeRows(map, opens);
-    holdRows(map, opens);
-    spotRows(map, opens);
-    wallRows(map, opens);
-    if (here) {
+    if (routes) attackRows(map, opens);
+    if (unfolds("TRAINING MODES", true)) modeRows(map, opens);
+    if (unfolds("FULL MATCH", false)) fullRows(map, opens);
+    if (unfolds("HOLDING", false)) holdRows(map, opens);
+    if (unfolds("JETT", false)) spotRows(map, opens);
+    if (here && unfolds("WALLS", false)) wallRows(map, opens);
+    if (here && unfolds("MY MARKS", false)) {
         loadPixels();
-        kit.section("MY MARKS");
         if (guides.pixels.empty()) kit.note("Press F8 in the map to keep where you stand and where you aim. Good for Operator places and smokes.");
         for (size_t i = 0; i < guides.pixels.size(); i++) {
             ImGui::PushID(int(i) + 1000);
@@ -130,7 +137,7 @@ void App::trainRows(const std::string& map) {
             if (press == 1) break;
         }
     }
-    guideRows();
+    if (unfolds("HELP AND SPEED", false)) guideRows();
     if (!doomed.empty()) {
         std::error_code e;
         std::filesystem::rename(doomed, std::filesystem::path(doomed).replace_extension(L".deleted"), e);
@@ -148,6 +155,10 @@ void App::exercisePage() {
     }
     if (x && level.hasMap && kit.side("LEAVE THE TRAINING")) {
         leaveDrill();
+        ui.menuOpen = false;
+        return;
+    }
+    if (daySide()) {
         ui.menuOpen = false;
         return;
     }

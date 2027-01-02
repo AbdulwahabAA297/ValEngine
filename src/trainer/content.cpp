@@ -41,7 +41,7 @@ bool readContent(Content& into, std::string_view text, std::string& error) {
     Content c = into;
     c.changed.clear();
     c.title.clear();
-    enum { Nothing, OfCard, OfScenario, OfSet, Unknown } part = Nothing;
+    enum { Nothing, OfCard, OfScenario, OfSet, OfGuide } part = Nothing;
     std::string id;
     error.clear();
     const auto settle = [&] {
@@ -70,6 +70,22 @@ bool readContent(Content& into, std::string_view text, std::string& error) {
                 named(c.scenarios, id) = s;
             }
             c.changed.push_back(what + ' ' + id);
+            return true;
+        }
+        if (what == "guide") {
+            settle();
+            id = w.word();
+            const auto i = std::find_if(c.guides.begin(), c.guides.end(), [&](const MapGuide& g) { return g.map == id; });
+            if (i != c.guides.end()) c.guides.erase(i);
+            c.guides.push_back({id, {}, {}});
+            part = OfGuide;
+            c.changed.push_back("guide " + id);
+            return true;
+        }
+        if (what == "pool") {
+            c.pool.clear();
+            while (w.more()) c.pool.push_back(w.word());
+            c.changed.push_back("the ranked maps");
             return true;
         }
         if (part == Nothing) {
@@ -106,6 +122,10 @@ bool readContent(Content& into, std::string_view text, std::string& error) {
             if (what == "title") k.title = w.rest().substr(0, 80);
             else if (what == "todo" && !k.advice.todo.empty() && k.advice.todo.size() >= 3) return fail("a card has room for three steps");
             else k.advice.read(what, w);
+            return true;
+        }
+        if (part == OfGuide) {
+            if (what == "attack" || what == "defense") (what == "attack" ? c.guides.back().attack : c.guides.back().defense).push_back(w.rest().substr(0, 240));
             return true;
         }
         if (part == OfSet) {

@@ -363,6 +363,7 @@ bool App::frame() {
     advanceClock();
     pollReaders();
     pollMyFiles();  // trainer
+    tellNow(false);
     pollAreas();
     findSpots();
     if (!options.preview) pollUpdater();

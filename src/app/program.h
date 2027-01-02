@@ -7,12 +7,14 @@
 #include "engine/audio/sound.h"
 #include "engine/render/renderer.h"
 #include "game/weapons/skins.h"
+#include "trainer/day.h"
 #include "trainer/full_copy.h"
 #include "trainer/history.h"
 #include "trainer/read_all.h"
 #include "update/updater.h"
 #include <array>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -29,6 +31,8 @@ struct Program {
     std::unique_ptr<trainer::ReadAll> readAll;  // trainer
     std::shared_ptr<trainer::FullCopy> fullCopy;  // trainer: of its thread too
     std::shared_future<std::shared_ptr<trainer::History>> history;  // trainer: every result there is
+    trainer::Day day;  // trainer: the training of today, and what my matches say
+    std::map<std::string, bool> folds;  // trainer: the sections that are open
     bool trains = false;  // trainer: the page of a map shows its trainings
     std::string notOpened;  // a new version that the launcher had to take back
     bool restarted = false, pressed = false;  // for the update; pressed: by a test

@@ -295,6 +295,7 @@ private:
     const std::map<std::string, trainer::Known>& roundLevelsFor(const std::string& mode);
     bool startHold(const trainer::Order& order);
     bool startMode(const trainer::Order& order);
+    bool startAngles();
     void dressRoute(trainer::RouteDrill& drill);
     void modeRows(const std::string& map, std::optional<trainer::Order>& opens);
     void holdRows(const std::string& map, std::optional<trainer::Order>& opens);
@@ -351,6 +352,69 @@ private:
     void aimRows(std::optional<trainer::Order>& opens);
     void scenarioRows(const trainer::Scenario& s, const std::string& key, const trainer::AimScores& now);
     void makerRows(std::optional<trainer::Order>& opens);
+    // trainer/need_page.cpp
+    struct MyNeed {
+        size_t roundsFrom = 0;
+        std::vector<trainer::PreaimRound> rounds;
+        std::string map;  // open in the page
+        struct Preaim { trainer::Entry entry; int level = 0, times = 0; std::optional<trainer::PreaimLevel> told; double toldAt = 0; };
+        std::optional<Preaim> preaim;  // the one being played
+    } need;
+    std::vector<std::string> mapsNow() const;
+    const trainer::Mine* mineNow();
+    const std::vector<trainer::PreaimRound>& preaimNow();
+    bool startPreaim(const std::string& id);
+    const trainer::Weak* weakNear(const std::string& map, bool attack, const Vec3& at);
+    bool startWeak(const trainer::Order& order);
+    void pollPreaim();
+    void drawPreaim();
+    void preaimRows(const std::string& map, std::optional<trainer::Order>& opens);
+    void preaimPage();
+    std::string weakTitle(const trainer::Mine& mine, const trainer::Weak& w) const;
+    trainer::Order cureOf(const std::string& habit) const;
+    void needPage();
+    // trainer/today_page.cpp
+    struct TodayPage {
+        int open = -1;
+        bool parts = false;
+        char name[48]{};
+        trainer::Shelf<trainer::DayPlan> sessions, saved;
+    } todayView;
+    struct { bool has = false; std::filesystem::file_time_type when; trainer::RealProgress now; std::string error; } real;
+    std::string dayWas;  // the order that was started last
+    double dayEndsAt = 0;
+    std::pair<std::string, std::string> mainHabit();
+    const trainer::RealProgress* realProgress();
+    std::vector<trainer::Choice> dayChoices();
+    void makeDay();
+    void dayStart(trainer::DayPlan plan, size_t at);
+    void daySave();
+    void dayGo();
+    void dayDone();
+    std::string dayResult();
+    void dayNext(bool skipped);
+    void pollDay();
+    void dayRound();
+    void drawDay();
+    bool daySide();
+    void todayPage();
+    // trainer/progress_page.cpp
+    struct ProgressPage { int map = 0, share = 0; std::string jett; char find[48]{}; bool all = false; } progress;
+    void progressPage();
+    struct { std::future<std::filesystem::path> choice; bool saves = true; std::string notice; } backup;
+    void drawColours(const std::string& map, const trainer::Mine* mine);
+    void jettPage();
+    void findRows(std::optional<trainer::Order>& opens);
+    // trainer/link.cpp
+    static int playSubOf(const std::string& name);
+    std::optional<bool> command(const trainer::Order& order);
+    void tellNow(bool closes);
+    std::filesystem::path sightlineFile();
+    void seeInSightline(const std::string& match, int round, double ms);
+    std::filesystem::path sightline;
+    bool sightlineAsked = false;
+    std::string told;
+    double toldAt = -9;
     // trainer/texts.cpp
     struct Texts {
         double next = 0;
@@ -407,6 +471,7 @@ private:
     bool isShown() const;
     bool walksByItself(Command& c);
     bool startOrder(const trainer::Order& order);
+    bool startOf(const trainer::Order& order);
     void startExercise(std::unique_ptr<trainer::Exercise> e);
     void standAtStart();
     void showCard();

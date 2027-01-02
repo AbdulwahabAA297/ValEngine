@@ -48,6 +48,8 @@ void App::drawGuides() {
     if (guides.draft) drawDraft();
     drawFull();
     drawAim();
+    drawPreaim();
+    drawDay();
     drawStep();
     if (guides.card) drawCard();
 }

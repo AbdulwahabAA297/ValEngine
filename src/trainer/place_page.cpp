@@ -105,10 +105,29 @@ bool App::startHold(const Order& o) {
     return true;
 }
 
+// Holding an angle on this map: every place there is to hold on defense, with what I carry.
+bool App::startAngles() {
+    const auto data = mapNow(true);
+    std::vector<Hold> chosen;
+    if (const Holds* h = holdsOfFile(textOf(level.name)))
+        for (const Hold& q : h->all)
+            if (!q.mineOnly() && q.side == "defense") chosen.push_back(q);
+    for (const Hold& q : place.pro.all)
+        if (q.side == "defense") chosen.push_back(q);
+    for (Hold& h : chosen)
+        if (const auto feet = rest(level.world(), h.stand, 45, 100)) h.stand = *feet;
+    if (!data || chosen.empty()) return notify("The places to hold on this map are not worked out yet. Try again in a moment."), false;
+    const auto& who = data->places.attackers;
+    startExercise(std::make_unique<HoldDrill>(std::move(chosen), "", level.world(), waysNow(), who.empty() ? data->places.defenders : who, teamNow(), std::map<std::string, Known>{}, fixedLevel(), true));
+    return true;
+}
+
 bool App::startMode(const Order& o) {
     const std::string id = o.words.size() > 1 ? o.words[1] : o.words.empty() ? "" : o.words[0];
     const auto tell = [&](const std::string& why) { return notify(why), false; };
     if (id == "full-match") return startFull(o.words.size() > 2 ? o.words[2] : "");
+    if (id == "preaim") return startPreaim(o.words.size() > 2 ? o.words[2] : "");
+    if (id == "weak" || id == "at") return startWeak(o);
     const auto data = mapNow(true);
     if (!data) return tell("This is trained on a map.");
     if (id == "angle-trainer") {
@@ -135,6 +154,15 @@ bool App::startMode(const Order& o) {
         if (k >= place.walls.size()) return tell("Look for the walls of this map again.");
         startExercise(std::make_unique<WallDrill>(place.walls[k], id, level.world(), waysNow(), teamNow()));
         return true;
+    }
+    if (id == "eliminate-100") return open(Order{"aim", {id}}), true;
+    if (id == "angle-holding") return startAngles();
+    if (id == "one-try") {
+        // only once a day
+        const int today = dayOf(wallNow());
+        const auto& all = past().lines();
+        for (size_t k = all.size(); k-- > 0 && all[k].day() == today;)
+            if (past().is(all[k], "source", "one-try")) return tell("You had your try of today. The next one is tomorrow.");
     }
     const ModeInfo* m = modeNamed(id);
     if (!m) return tell("There is no mode called " + id + ".");

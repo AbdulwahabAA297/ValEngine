@@ -73,7 +73,10 @@ float AimDrill::points() const {
         case S::TimeOn: return result.onMs / 10;
         case S::Hurt: return result.hurt;
         case S::KillsByAccuracy: return result.bullets ? 100 * float(result.kills) * std::min(1.f, hits / float(result.bullets)) : 0;
-        default: return std::max(0.f, 100 * float(result.kills) + result.extra);
+        default:
+            // with a number to reach, what counts is how many in a minute
+            if (scenario.until) return 100 * float(result.kills) * 60 / std::max(10.f, played_);
+            return std::max(0.f, 100 * float(result.kills) + result.extra);
     }
 }
 
@@ -608,6 +611,7 @@ void AimDrill::watch(float dt) {
     }
     if (scenario.beam) beams(dt);
     if (ended()) return;
+    if (scenario.until && result.kills >= scenario.until) return finish(Ended{good() >= 1, std::to_string(scenario.until) + " KILLS", {}, "cleared"});
     if (played_ >= scenario.seconds) finish(good() >= 1, good() >= 1 ? "WELL DONE" : "TIME", "time");
 }
 

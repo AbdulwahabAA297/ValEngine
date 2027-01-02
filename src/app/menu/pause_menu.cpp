@@ -136,6 +136,7 @@ void App::matchPage() {
     matchSide();
     if (!hasWeapons) return;
     if (exercise() || level.name == trainer::kRoomName) return exercisePage();  // trainer
+    if (daySide()) return void(ui.menuOpen = false);  // trainer
     const char* own = rhythm ? tr("SONGS") : editor ? tr("DRILL") : takesDrills() ? tr("ATTACK") : level.isSkinsRange ? tr("BOTS") : nullptr;
     std::vector<const char*> names;
     if (own) names.push_back(own);

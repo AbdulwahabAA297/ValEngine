@@ -42,6 +42,17 @@ std::optional<Grade> App::fixedLevel() const { return settings.trainLevel > 0 ? 
 
 // In the place that is open now. False: it could not, and the notice says why.
 bool App::startOrder(const Order& o) {
+    if (const auto done = command(o)) return *done;
+    if (!startOf(o)) {
+        // in the plan of today, the next one comes
+        if (Day& d = program.day; d.run && d.goes && !d.run->over() && std::exchange(d.opening, false)) dayNext(true);
+        return false;
+    }
+    program.day.started = o.text();
+    return true;
+}
+
+bool App::startOf(const Order& o) {
     const auto tell = [&](const std::string& why) {
         guides.notice = why;
         guides.noticeAt = time;

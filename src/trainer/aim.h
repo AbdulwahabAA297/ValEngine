@@ -42,6 +42,7 @@ struct Scenario {
     Range waitsLeast{.5f, .5f}, waitsMost{3, 3};  // seconds before somebody comes past the edge
     std::array<float, kActs> acts{3, 0, 2, 1, 0, 0, 0, 0};  // how often each way
     int sides = 1, together = 1;  // the edges he can come from; and how many come
+    int until = 0;  // it ends after this many kills; then what counts is how fast
     float par = 20;  // a good result: kills, or hits of 100 damage, or seconds on him
     float life = 150;
 };

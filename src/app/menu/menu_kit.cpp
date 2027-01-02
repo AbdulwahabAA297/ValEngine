@@ -447,6 +447,27 @@ void MenuKit::section(const char* name) {
     y_ += slim_ ? 36 : 54;
 }
 
+// trainer: the two that follow
+void MenuKit::fold(const char* name, bool& open) {
+    if (y_ > 0) y_ += 16;
+    const float y = areaTop() + y_;
+    y_ += 54;
+    if (!shows(y, 54)) return;
+    bool over = false;
+    if (zone((std::string("fold") + name).c_str(), {left_, y}, {wide_, 48}, &over)) open = !open;
+    art.text(HudArt::Title, 25, {left_, y + 6}, name, over ? HudColor{} : cream());
+    const float x = left_ + wide_ - 26, middleY = y + 24;
+    art.rect({x - 8, middleY - 1}, {16, 2}, cream(over ? 1.f : .7f));
+    if (!open) art.rect({x - 1, middleY - 8}, {2, 16}, cream(over ? 1.f : .7f));
+    art.rect({left_, y + 47}, {wide_, 1}, cream(.2f));
+}
+
+MenuKit::Space MenuKit::space(float tall) {
+    const float y = areaTop() + y_;
+    y_ += tall + 8;
+    return {left_, y, wide_, tall, shows(y, tall)};
+}
+
 void MenuKit::note(const std::string& text) {
     y_ += paragraph(HudArt::Regular, slim_ ? 10.5f : kRowText, {left_ + 2, areaTop() + y_ + (slim_ ? 4.f : 9.f)}, wide_ - 4, text, cream(.6f)) + (slim_ ? 8.f : 20.f);
 }

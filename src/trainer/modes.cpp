@@ -7,8 +7,8 @@ namespace trainer {
 const std::vector<ModeInfo>& modes() {
     static const std::vector<ModeInfo> all{
         {"duels", "Duels"}, {"post-plant", "Post-plant"}, {"quickfire", "Quickfire"}, {"repeek", "Repeek"}, {"retake", "Retake", ModeInfo::Both}, {"clutch", "Clutch", ModeInfo::Both}, {"entry", "Entry", ModeInfo::Attack, true},
-        {"trade", "Trade"}, {"blitz", "Blitz", ModeInfo::Defense}, {"defender", "Defender", ModeInfo::Defense}, {"waves", "Waves", ModeInfo::Defense}, {"pistol", "Pistol round", ModeInfo::Both}, {"eco-round", "Their eco round", ModeInfo::Both},
-        {"beat-operator", "Beat the Operator", ModeInfo::Attack, true}, {"first-kill", "First kill of the round", ModeInfo::Both}, {"blade-storm-round", "Blade Storm round", ModeInfo::Attack, true}, {"kit-rounds", "Kit rounds", ModeInfo::Attack, true}};
+        {"trade", "Trade"}, {"blitz", "Blitz", ModeInfo::Defense}, {"defender", "Defender", ModeInfo::Defense}, {"waves", "Waves", ModeInfo::Defense}, {"angle-holding", "Angle holding", ModeInfo::Defense}, {"pistol", "Pistol round", ModeInfo::Both}, {"eco-round", "Their eco round", ModeInfo::Both},
+        {"beat-operator", "Beat the Operator", ModeInfo::Attack, true}, {"first-kill", "First kill of the round", ModeInfo::Both}, {"blade-storm-round", "Blade Storm round", ModeInfo::Attack, true}, {"kit-rounds", "Kit rounds", ModeInfo::Attack, true}, {"gun-ladder", "Gun ladder", ModeInfo::Both}, {"one-try", "One try", ModeInfo::Both}};
     return all;
 }
 
@@ -32,13 +32,19 @@ MapData mapData(const std::vector<std::filesystem::path>& folders, const std::st
 
 namespace {
     constexpr const char* kKit[]{"Smoke after the first kill", "Dash right after the first kill", "Updraft before the first shot", "Dash into your own smoke"};
+    // from the cheapest to the most expensive, and the knife of nobody
+    constexpr int kLadder[]{0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 15, 12, 13, 14, 18, 19, 16, 17};
+    constexpr const char* kTries[]{"duels", "retake", "defender", "entry", "clutch"};  // of the one try of the day
     constexpr const char* kOperator[]{"Show a shoulder so that he shoots, then peek", "Smoke him off and get close", "Dash past him"};
 }
 
 ModeDrill::ModeDrill(const ModeInfo& mode, std::shared_ptr<const MapData> data, Team team, int sidearm, const World& world, std::shared_ptr<const Ways> ways)
-    : PlanDrill(DrillPlan{}, std::move(team), "training", mode.id, cardFor(mode.id, mode.title), world, std::move(ways)), info_(&mode), data_(std::move(data)), sidearm_(sidearm) {}
+    : PlanDrill(DrillPlan{}, std::move(team), "training", mode.id, cardFor(mode.id, mode.title), world, std::move(ways)), info_(&mode), data_(std::move(data)), sidearm_(sidearm), ladder_(std::string_view(mode.id) == "gun-ladder"), once_(std::string_view(mode.id) == "one-try") {}
 
-std::optional<int> ModeDrill::gun() const { return is("pistol") ? std::optional(sidearm_) : std::nullopt; }
+std::optional<int> ModeDrill::gun() const {
+    if (ladder_) return kLadder[size_t(std::min<int>(rungs_, int(std::size(kLadder)) - 1))];
+    return is("pistol") ? std::optional(sidearm_) : std::nullopt;
+}
 
 const DrillPlan* ModeDrill::some(bool defense, bool spike) {
     std::vector<const DrillPlan*> all;
@@ -247,6 +253,8 @@ bool ModeDrill::make() {
 }
 
 DrillPlan ModeDrill::draw(std::mt19937& rng) {
+    if (ladder_) info_ = modeNamed("duels");
+    if (once_) info_ = modeNamed(kTries[size_t(std::clamp(round_ - 1, 0, kRounds - 1))]);
     for (int k = 0; k < 6; k++)
         if (make()) break;
     return PlanDrill::draw(rng);
@@ -321,6 +329,7 @@ void ModeDrill::hitSomebody(int who, int region, bool killed) {
 
 void ModeDrill::killed(int who, bool byMe) {
     PlanDrill::killed(who, byMe);
+    if (ladder_ && byMe) rungs_++;
     if (who == friend_) {
         friendDied_ = played_;
         killer_ = -1;
@@ -415,6 +424,8 @@ std::string ModeDrill::step() const {
 
 std::string ModeDrill::summary() const {
     if (!ended()) return {};
+    if (ladder_) return rungs_ >= int(std::size(kLadder)) ? "The whole ladder." : std::string("Next: ") + thingName(kLadder[size_t(rungs_)]) + ", " + std::to_string(rungs_ + 1) + " of " + std::to_string(std::size(kLadder)) + ".";
+    if (once_) return std::to_string(wins_) + " of " + std::to_string(round_) + " won" + (round_ >= kRounds ? ". That was your try of today. The next one is tomorrow." : ", and " + std::to_string(kRounds - round_) + " to go.");
     if (!job_.empty()) return job_ + (jobDone_ ? ": done." : ": not done.");
     if (is("trade") && friendDied_ >= 0) {
         char t[64];

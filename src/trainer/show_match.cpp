@@ -566,6 +566,7 @@ void App::watchPage() {
         return;
     }
     if (kit.side(s.film ? "MAIN MENU" : "OTHER MATCHES")) go(L"Menu");
+    if (!s.film && !sightlineFile().empty() && kit.side("SEE IT IN SIGHTLINE")) seeInSightline(v.match.id, v.play.round().number, v.ms);
     if (kit.side("QUIT GAME")) kit.ask("quit");
     kit.sideGap(18);
     if (kit.confirm("quit", "QUIT GAME", "Close ValEngine? Your settings and your answers are saved.", "QUIT")) ui.quit = true;

@@ -238,7 +238,7 @@ void BotRenderer::draw(Renderer& v, const Bots& bots, float k, const Camera& cam
             BoneMatrices os{};
             os.fill(place);
             for (bool t : {false, true}) pi_.draw(x, *defuser.model, os, *defuser.mat, *defuser.tex, *defuser.pin, place, t);
-        } else drawGun(x, gun, b, hand);
+        } else if (!b.bare) drawGun(x, gun, b, hand);
         if (agent && !agent->fx.places.empty()) {
             if (worn_.size() < all) worn_.resize(all);
             auto& worn = worn_[which];
@@ -261,7 +261,7 @@ void BotRenderer::draw(Renderer& v, const Bots& bots, float k, const Camera& cam
             pi_.bind(x);
             pi_.models(x);
         }
-        if (b.alive && highlight.on && highlight.strength > 0) {
+        if (b.alive && !b.plain && highlight.on && highlight.strength > 0) {
             // game colors, in linear light and 2.5 times stronger
             static const Vec3 colors[] = {{2.5f, .0631f, 0}, {.9907f, .0053f, 1.9374f}, {2.5f, 2.5f, 0}};
             const Vec3 color = colors[std::clamp(highlight.color, 0, 2)];

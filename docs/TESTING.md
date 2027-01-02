@@ -79,6 +79,7 @@ folder. It is `ValEngine.exe --test <folder> <fps> <menu> [map]` underneath. The
 | `VAL_HIDDEN` | `1` also draws what is behind the walls, to compare the image and the time |
 | `VAL_FX_LOG`, `VAL_FX_HIDE` | study: writes to that file which particles are drawn; does not draw the particles whose name (`action|effect|emitter#number|`) contains that text, or draws only those with a `!` before it |
 | `VAL_TRACE` | pose of every frame in `trace.txt` |
+| `VAL_WATCH` | a `.match` file: shows that match instead of playing. With `VAL_WATCH_AT="round seconds player moment"`, the numbers from 1, where it starts |
 
 `chat.txt`, in the folder of the results, has what the chat said.
 

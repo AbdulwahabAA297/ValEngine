@@ -16,6 +16,7 @@ void App::drawHud() {
     weapon.leftHanded = knife.leftHanded = settings.leftHanded > 0;
     weapon.noScopeDot = weapon.ready() && slotOf(weapon.name()) == 0
         && std::string(findWeapon(weapon.name())->category) == "Sniper Rifles";
+    if (watch) return drawWatchHud();  // trainer
     if (editor) {
         if (!ui.menuOpen && gameHud.art.ready()) {
             gameHud.begin(screenSize(), time);

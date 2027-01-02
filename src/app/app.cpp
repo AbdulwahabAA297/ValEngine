@@ -91,8 +91,13 @@ int App::run(HINSTANCE instance) {
     if (!gameHud.art.ready() && isCurrent(hudFile, HudArt::kVersion)) loadHud();
     hasSound = sound.init(soundError);
     bool isOpen = false;
-    whileLoading({[&] { isOpen = loadLevel(); }, [&] { startGear(); }});
+    whileLoading({[&] { isOpen = loadLevel(); }, [&] { startGear(); }, [&] { openMatch(); }});
     if (!isOpen || !startRhythm()) return 1;
+    if (watch && !startMatch()) {  // trainer: back to the list
+        close();
+        if (!test.on) program.next = Program::Next{L"Menu", {}, {}};
+        return 0;
+    }
     mode = makeGameMode(level);
     kit.say = [this](MenuKit::Cue cue) { say(cue); };
     pictures.init(renderer.dev(), dataFolder / L"icons");
@@ -329,6 +334,7 @@ void App::beginInterface() {
 }
 
 bool App::frame() {
+    if (closesForValorant()) return false;  // trainer
     limiter.waitFor(ui.menuOpen ? settings.menuFps : settings.gameFps);
     frameStart = now();
     MSG m;
@@ -379,11 +385,12 @@ bool App::frame() {
     }
     if (isPlaying && !editor && !(drill && drill->wait() > 0)) matchTime += dt;
     // the game goes on behind the buy menu, as in a round of the game, and the player walks with it open
-    if (editor) isPlaying ? editorFrame() : editor->release();
+    if (watch) watchFrame(isPlaying);  // trainer
+    else if (editor) isPlaying ? editorFrame() : editor->release();
     else if (isPlaying) simulate();
     else jumpRequested = false;
     placeCamera();
-    if (isPlaying && !editor) updateWeapons();
+    if (isPlaying && !editor && !watch) updateWeapons();
     else triggerReleased = false;  // the click on "Resume" does not become a shot
     seeSpike(isPlaying && drill && drill->wait() <= 0);
     if (rhythm) rhythmKills();
@@ -413,6 +420,7 @@ bool App::frame() {
     ImGui::Render();
     const double drawStart = now();
     gpuTimer.begin(renderer.dev(), renderer.ctx());
+    if (watch) dt *= watch->viewer->pace();  // trainer: what moves by itself goes as fast as the match
     renderWorld(isPlaying);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
     gpuTimer.end(renderer.ctx());

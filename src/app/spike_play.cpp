@@ -18,7 +18,7 @@ void App::pollSpike() {
         if (r) readingSpike = false;
         if (r == 2) spikeError = "could not be read from the game";
     }
-    if (spikeView.isReady() || readingSpike || !spikeError.empty() || !hasWeapons || !(spikeHere() || editor)) return;
+    if (spikeView.isReady() || readingSpike || !spikeError.empty() || !hasWeapons || !(spikeHere() || editor || watch)) return;
     if (!isCurrent(spikeFile, SpikeView::kVersion)) readingSpike = spikeReader.init({"spike", textOf(spikeFile)});
     else if (spikeView.init(renderer, spikeFile, spikeError)) botRenderer.defuser = spikeView.defuser();
 }
@@ -90,6 +90,7 @@ void App::feelExplosion() {
 }
 
 void App::seeSpike(bool runs) {
+    if (watch) return seeMatchSpike(runs);  // trainer
     if (editor && editor->plan.spike) spikeView.show(*editor->plan.spike);
     else spikeView.update(spikeHere(), runs, hasSound ? &sound : nullptr, spikeEar());
 }

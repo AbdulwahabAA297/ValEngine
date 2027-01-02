@@ -55,7 +55,7 @@ void App::readKeys() {
     wasValid = valid;
     if (clicked[ActChat] && chatShows()) chatOpen = !chatOpen;
     if (ui.captureAction >= 0) captureKey();
-    if (!ui.menuOpen && hasWeapons && clicked[ActShop]) ui.shopOpen = !ui.shopOpen && !editor;
+    if (!ui.menuOpen && hasWeapons && clicked[ActShop]) ui.shopOpen = !ui.shopOpen && !editor && !watch;
 }
 
 // Choosing a key in the menu: waits for everything to be released and takes the first.
@@ -239,6 +239,7 @@ void App::dieOfMap(const std::string& by) {
 }
 
 void App::placeCamera() {
+    if (watch) return watchCamera();  // trainer
     if (editor) {
         drawAlpha = float(stepTime / kStep);
         camera = {editor->eye, yaw, pitch};

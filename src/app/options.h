@@ -72,6 +72,7 @@ struct TestOptions {
     bool songVideo = false;
     std::string drill;  // one made in the editor: the name of its file; with editor, opens it there
     std::string clipboard;  // what was copied before; the one of the computer is never touched
+    std::array<float, 4> watchAt{};  // trainer, VAL_WATCH_AT: round, seconds, player and moment of the match of VAL_WATCH; the numbers from 1
     bool setup = false;  // reads what is missing before the map, as outside the tests
     bool editor = false, newSong = false;  // newSong: the editor places the first orbs, as in a new beatmap
 };
@@ -80,6 +81,7 @@ struct Options {
     bool preview = false;  // --preview: interactive settings and the built-in training room, no game files
     std::wstring map;  // --map <file>: a map converted by the extractor, or a built-in one by name; without it, the main menu
     std::filesystem::path drill;  // one made in the editor, to play as soon as the map opens
+    std::filesystem::path match;  // trainer: a real one, to watch as soon as the map opens
     std::filesystem::path exe;
     std::string version;  // of this delivery: tools/dev.ps1 leaves it in version.txt, next to the application
     TestOptions test;

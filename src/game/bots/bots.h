@@ -80,6 +80,7 @@ struct Bot {
     std::optional<float> lean;  // of a dead one: how much it turns up or down to lie on the ground, once that is known
     Vec3 falls;  // to where, on the map
     int trips = 0;  // moves between A and B; a peeking bot hides at A and shows up at B
+    bool bare = false, plain = false;  // trainer: nothing in the hands; without the outline
 };
 
 struct Hit {
@@ -173,6 +174,10 @@ public:
     BotPilot* pilot = nullptr;  // empty: they move by the rules
     BotSkeleton skeleton;
     size_t points() const { return points_.size(); }
+    // trainer: a match that already happened. Nobody decides anything: where each one is comes from outside, and here it only moves like a person.
+    void follow(Bot& b, const World& m, const Player& now, const MovementSettings& mov, bool quiet, float dt = kStep);
+    void flinch(Bot& b, int region, const Vec3& dir) const;  // dir: of the bullet
+    void drop(Bot& b, int region, const Vec3& dir, float since = 0);  // it dies, or died some seconds ago
 private:
     void hurt(Bot& target, Hit& a, const Vec3& dir);
     void walk(Bot& b, const World& m, const Vec3& eye, bool looks, float dt, Command& c);

@@ -49,7 +49,29 @@ bool AgentPool::start(size_t place) {
     return true;
 }
 
+// trainer: the agents of a match. Two players with the same one share it.
+void AgentPool::stepCast(bool wait) {
+    places_.resize(cast_.size());
+    worn_.resize(places_.size());
+    for (size_t i = 0; i < cast_.size(); i++) if (places_[i] && places_[i]->file != cast_[i]) places_[i] = nullptr;
+    do {
+        if (load_.valid()) {
+            if (!wait && load_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+            try {
+                const std::shared_ptr<const AgentBody> fresh = load_.get();
+                for (size_t i = 0; i < cast_.size(); i++) if (cast_[i] == loadingFile_) places_[i] = fresh;
+            } catch (const std::exception&) { bad_.push_back(loadingFile_); }
+        }
+        size_t next = 0;
+        while (next < cast_.size() && (places_[next] || cast_[next].empty() || std::find(bad_.begin(), bad_.end(), cast_[next]) != bad_.end())) next++;
+        if (next == cast_.size()) return;
+        loadingFile_ = cast_[next];
+        load_ = std::async(std::launch::async, [d = d_, file = folder_ / (loadingFile_ + ".agent"), name = loadingFile_] { return readAgent(d, file, name); });
+    } while (wait);
+}
+
 void AgentPool::step(const std::vector<int>& used, int living, bool wait) {
+    if (!cast_.empty()) return stepCast(wait);
     constexpr int kNext = 3;
     living = std::min(living, kMost);
     if (places_.size() < size_t(living + kNext)) {
@@ -79,6 +101,7 @@ void AgentPool::step(const std::vector<int>& used, int living, bool wait) {
 }
 
 bool AgentPool::ready(int living) const {
+    if (!cast_.empty()) return true;
     const auto n = std::count_if(places_.begin(), places_.end(), [](const auto& p) { return bool(p); });
     return n >= std::min(living, kMost) || !load_.valid();
 }

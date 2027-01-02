@@ -1,0 +1,63 @@
+# trainer: the builds to try before a release. Every push to the branch "trainer" builds and tests, looks at a made-up match, and leaves the .zip as a
+# pre-release, which the update button never offers. What the tests said and the pictures go to the branch "trainer-results".
+name: Test build
+on:
+  push:
+    branches: [trainer]
+permissions:
+  contents: write
+concurrency:
+  group: test-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: No key and nothing of the game
+        shell: powershell
+        run: tools/check_clean.ps1
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p results
+          set -o pipefail
+          powershell -File tools/dev.ps1 build 2>&1 | tee results/build.txt
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          powershell -File tools/dev.ps1 test 2>&1 | tee results/test.txt
+      - name: Look at it
+        shell: powershell
+        timeout-minutes: 15
+        run: tools/look_at_match.ps1 results
+      - name: Package
+        shell: bash
+        run: |
+          set -o pipefail
+          powershell -File tools/dev.ps1 package 2>&1 | tail -n 40 | tee results/package.txt
+      - name: The results
+        if: always()
+        shell: bash
+        run: |
+          cp build/package/SHA256SUMS.txt results/ 2>/dev/null || true
+          echo "$GITHUB_SHA ${{ job.status }}" > results/status.txt
+          cd results
+          git init -q -b trainer-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Results of $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" trainer-results
+      - name: The .zip to try
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test-build --yes --cleanup-tag 2>/dev/null || true
+          { echo 'A build to try, not a release: the update button does not offer it.'; echo; echo 'SHA-256:'; echo '```'; cat build/package/SHA256SUMS.txt; echo '```'; } > notes.md
+          gh release create test-build build/package/*.zip build/package/SHA256SUMS.txt --prerelease --target "$GITHUB_SHA" --title "Test build" --notes-file notes.md

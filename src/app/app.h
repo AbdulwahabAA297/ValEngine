@@ -38,6 +38,7 @@
 #include "game/weapons/impacts.h"
 #include "game/weapons/skins.h"
 #include "game/weapons/weapon.h"
+#include "trainer/stage.h"
 #include <atomic>
 #include <array>
 #include <filesystem>
@@ -216,6 +217,39 @@ private:
     void renderWorld(bool advance);  // advance: effects only move while playing
 
     // hud.cpp: what is over the image while playing
+    // trainer/show_match.cpp: watching a real match
+    std::filesystem::path matchesFolder() const;
+    std::filesystem::path sharedFolder() const;
+    void openMatch();
+    bool startMatch();
+    bool seatIsMine(int seat) const;
+    GameHud::Fighter matchFighter(int seat) const;
+    void castAgents();
+    void placeSeat(int k, double ms, bool quiet);
+    void matchEvents(double after, double until);
+    void jumpToMoment();
+    void stepMatch(bool quiet);
+    void watchFrame(bool isPlaying);
+    void watchCamera();
+    void seeMatchSpike(bool runs);
+    int nextMoment() const;
+    void askMoment(int which);
+    void answerMoment(int said);
+    std::string matchReport() const;
+    void saveReport();
+    void drawWatchHud();
+    void drawPeople();
+    void watchPage();
+    void matchesPage();
+    void watchMatch(const std::filesystem::path& file, const std::string& map);
+    bool closesForValorant();
+    std::unique_ptr<trainer::Stage> watch;  // null: nobody is watching a match
+    trainer::MatchList matchList;
+    std::future<std::filesystem::path> matchChoice;
+    std::pair<std::wstring, std::filesystem::path> matchWaits;  // for its map to be read
+    std::string matchNotice;
+    double valorantLooked = 0;
+
     void drawHud();
     float squeeze() const;
     void hudCrosshair();
@@ -225,7 +259,7 @@ private:
     void stopRoundSounds();
     void narrate();  // narration.cpp: once per frame, while playing
     void narrateKill(const Hit& hit, bool knifed, int later = 0);
-    bool narrates() const { return hasSound && settings.narration > 0 && !rhythm && !editor; }
+    bool narrates() const { return hasSound && settings.narration > 0 && !rhythm && !editor && !watch; }
     void pollVoices();
     void hudTop();
     void hudBoard();

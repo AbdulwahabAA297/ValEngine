@@ -6,14 +6,15 @@
 
 [简体中文](README.zh-CN.md)
 
+**This is a modified version of [ValEngine](https://github.com/koalabrezo/ValEngine), which is made by koalabrezo.** Changed by AbdulwahabAA297 since 2 January 2027
+([what changed](docs/TRAINER.md)). The original, with its own releases, is at [koalabrezo/ValEngine](https://github.com/koalabrezo/ValEngine).
+
 An aim and skins trainer for Windows, with the feel, weapons and look of VALORANT, on its own engine in C++ and Direct3D 11.
 
-[![Version](https://img.shields.io/github/v/release/koalabrezo/ValEngine?label=version&color=ff4655)](https://github.com/koalabrezo/ValEngine/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/koalabrezo/ValEngine/total?label=downloads&color=ff4655)](https://github.com/koalabrezo/ValEngine/releases)
-[![Check](https://github.com/koalabrezo/ValEngine/actions/workflows/check.yml/badge.svg)](https://github.com/koalabrezo/ValEngine/actions/workflows/check.yml)
-[![License](https://img.shields.io/github/license/koalabrezo/ValEngine?color=lightgrey)](LICENSE)
+[![Check](https://github.com/AbdulwahabAA297/ValEngine/actions/workflows/check.yml/badge.svg)](https://github.com/AbdulwahabAA297/ValEngine/actions/workflows/check.yml)
+[![License](https://img.shields.io/github/license/AbdulwahabAA297/ValEngine?color=lightgrey)](LICENSE)
 
-**[Download](https://github.com/koalabrezo/ValEngine/releases/latest)**
+**[Download](https://github.com/AbdulwahabAA297/ValEngine/releases/latest)**
 
 <img src="assets/screenshot.jpg" width="900" alt="Jett holding the gold Forsaken Operator on Ascent, with an enemy ahead">
 
@@ -29,7 +30,7 @@ Riot Games.
 
 You need 64-bit Windows 10 or 11 and VALORANT installed.
 
-1. Download the `.zip` of the [latest release](https://github.com/koalabrezo/ValEngine/releases/latest) and extract it to a folder of its own.
+1. Download the `.zip` of the [latest release](https://github.com/AbdulwahabAA297/ValEngine/releases/latest) and extract it to a folder of its own.
 2. Copy `.env.example` to `.env` and fill in the key of the installed game version. Put its type mappings in `local/valorant.usmap`. This project does not
    provide either, and some game updates change them.
 3. Open `ValEngine.exe`.
@@ -57,7 +58,7 @@ Get-FileHash ValEngine-*.zip
 Releases are built by GitHub from the code of this repository. With the [GitHub CLI](https://cli.github.com), this checks it:
 
 ```powershell
-gh attestation verify <file.zip> --repo koalabrezo/ValEngine
+gh attestation verify <file.zip> --repo AbdulwahabAA297/ValEngine
 ```
 
 ## In the game
@@ -113,7 +114,7 @@ page. Smokes also hide you from the bots.
 You need Git, Visual Studio with C++ and the .NET 10 SDK, besides the `.env` of "Play".
 
 ```powershell
-git clone https://github.com/koalabrezo/ValEngine.git
+git clone https://github.com/AbdulwahabAA297/ValEngine.git
 cd ValEngine
 powershell -ExecutionPolicy Bypass -File tools/dev.ps1 setup
 powershell -ExecutionPolicy Bypass -File tools/dev.ps1 build
@@ -138,7 +139,7 @@ runs it on every change.
 
 ## Helping
 
-Problems and ideas go in [Issues](https://github.com/koalabrezo/ValEngine/issues), and changes in a pull request. Never send a key, a mappings file or anything
+Problems and ideas go in [Issues](https://github.com/AbdulwahabAA297/ValEngine/issues), and changes in a pull request. Never send a key, a mappings file or anything
 extracted from the game, not even in an issue.
 
 ## License

@@ -36,6 +36,7 @@ void App::startBots() {
 
 // In tests the bots only appear when asked for.
 bool App::botsActive() const {
+    if (watch) return botRenderer.isReady();  // trainer
     return botRenderer.isReady() && botRenderer.agents.ready(bots.rules.living) && mode->hasBots(settings) && (!test.on || settings.botsEnabled > 0);
 }
 

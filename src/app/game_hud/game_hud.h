@@ -15,6 +15,7 @@ public:
     struct Fighter {
         std::string name, face;  // face: file of the agent
         bool me = false;
+        bool ally = false;  // trainer: of my team
     };
 
     struct Kill {
@@ -32,6 +33,7 @@ public:
     struct Side {
         int score = 0;
         std::vector<std::string> alive;  // files of the agents
+        std::vector<float> lives;  // trainer: of each one, from 0 to 1; empty: only the one of the player is known
     };
 
     enum class Role { None, Attacker, Defender };

@@ -265,7 +265,7 @@ void App::pollAgents() {
         pool.refresh();
     }
     pool.wear(agentInUse);  // the body of the player is seen when it falls, with bots or without them
-    if (!mode->hasBots(settings)) return;
+    if (!mode->hasBots(settings) && !watch) return;
     std::vector<int> used;
     for (const Bot& b : bots.list)
         if (b.exists) used.push_back(b.agent);

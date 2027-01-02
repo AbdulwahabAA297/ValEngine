@@ -56,9 +56,10 @@ void GameHud::drawTop(const Top& top) {
             if (!enemy) drawUltimate(top, at(x + .6f, 44));
             art.image(art.find("face:" + team.alive[k]), {at(x + 2.6f, 40), 29.7f}, {40, 40});
             art.image("top_life", {at(x + .6f, 44), 74}, {44, 10}, kWhite.faded(.25f));
-            if (enemy) continue;  // their life is not known
+            if (enemy && team.lives.empty()) continue;  // their life is not known
+            const float life = k < team.lives.size() ? team.lives[k] : top.life;
             art.image("top_life", {at(x + .6f, 44), 74}, {44, 10}, kWhite.faded(.5f));
-            art.part("top_life", {at(x + 2.6f, 40), 76}, {40, 6}, top.life, top.life < .5f ? kLow : kWhite.faded(.9f));
+            art.part("top_life", {at(x + 2.6f, 40), 76}, {40, 6}, life, life < .5f ? kLow : kWhite.faded(.9f));
         }
         if (top.role != Role::None && team.alive.size() <= kSeats)
             art.image((top.role == Role::Attacker) != enemy ? "attackers" : "defenders", {at(533, 20), 40}, {20, 20}, bar.faded(2));

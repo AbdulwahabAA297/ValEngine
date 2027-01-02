@@ -37,8 +37,11 @@ public:
     void wear(const std::string& file);  // once per frame; reads it in the background
     std::vector<int> bodies() const;  // for Bots::agents
     std::string only;  // tests: just this agent
+    void cast(std::vector<std::string> files) { cast_ = std::move(files); }  // trainer: these, each in its place, and no others. Empty: nobody there
     static constexpr int kMost = 12;  // on the map at the same time; more bots than this repeat them
 private:
+    void stepCast(bool wait);  // trainer
+    std::vector<std::string> cast_;
     bool start(size_t place);
     std::shared_ptr<const AgentBody> find(int place) const {
         return place == kPlayer ? player_ : place < 0 || size_t(place) >= places_.size() ? nullptr : places_[size_t(place)];

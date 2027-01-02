@@ -131,6 +131,7 @@ void App::matchSide() {
 }
 
 void App::matchPage() {
+    if (watch) return watchPage();  // trainer
     matchSide();
     if (!hasWeapons) return;
     const char* own = rhythm ? tr("SONGS") : editor ? tr("DRILL") : takesDrills() ? tr("ATTACK") : level.isSkinsRange ? tr("BOTS") : nullptr;

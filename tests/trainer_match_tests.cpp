@@ -1,0 +1,348 @@
+// Real matches: reading the file, seeing any of its moments and checking it on a map. The match here is made up.
+#include "trainer/viewer.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <string>
+
+using namespace trainer;
+
+namespace {
+    int failures = 0;
+    void check(bool ok, const char* what) {
+        if (!ok) {
+            std::printf("FAIL %s\n", what);
+            failures++;
+        }
+    }
+    bool near(float a, float b, float off = .1f) { return std::fabs(a - b) <= off; }
+
+    struct Maker {
+        std::string text;
+        int samples = 0;
+        void line(const std::string& l) { text += l + "\n"; }
+        void sample(int ms, float x, float y, float z, float yaw, float pitch = 0, int flags = 0) {
+            char t[160];
+            std::snprintf(t, sizeof t, "%d %.2f %.2f %.2f %.2f %.2f %d", ms, double(x), double(y), double(z), double(yaw), double(pitch), flags);
+            line(t);
+            samples++;
+        }
+        std::string end() { return text + "end " + std::to_string(samples) + "\n"; }
+    };
+
+    // Two rounds on a flat floor at 0. In the first one player 1 stands at the origin looking at player 6, who walks along x = 1000 and dies.
+    Maker madeUp() {
+        Maker m;
+        for (const char* l : {"match 1", "id test1", "map Range", "mode other", "date 2027-01-02", "player 1 1 Jett 1 Jett 1", "player 2 1 Sova 0 Sova 1",
+                 "player 3 1 Sage 0 Sage 1", "player 4 1 Omen 0 Omen 1", "player 5 1 KAY/O 0 KAY/O 1", "player 6 2 Jett 0 Jett 2", "player 7 2 Breach 0 Breach 1",
+                 "player 8 2 Raze 0 Raze 1", "player 9 2 Viper 0 Viper 1", "player 10 2 Cypher 0 Cypher 1"})
+            m.line(l);
+        m.line("round 1 2 20000");
+        m.line("score 0 0");
+        m.line("track 1");
+        for (int t = -5000; t <= 20000; t += 50) m.sample(t, 0, 0, 100.3f, 0);
+        m.line("track 6");
+        for (int t = -5000; t <= 8000; t += 50) m.sample(t, 1000, float(t) / 10 - 800, 100.3f, 180);
+        m.line("track 7");
+        // stands, crouches at 2000 and stands again at 4000, as in the replays: the middle comes down little by little
+        for (int t = -5000; t <= 20000; t += 50) {
+            const float down = std::clamp(std::min(float(t - 2000), float(4275 - t)) / 275, 0.f, 1.f);
+            m.sample(t, -900, 300, 100.3f - 20 * down, t < 1000 ? 170.f : -170.f, 0, t >= 2000 && t < 4000 ? 1 : 0);
+        }
+        m.line("track 8");
+        for (int t = -5000; t <= 20000; t += 50) m.sample(t, t < 3000 ? 2000.f : 3000.f, 0, 100.3f, 0, 0, t == 3000 ? 16 : 0);
+        m.line("weapon -5000 1 Vandal");
+        m.line("weapon 1000 1 Knife");
+        m.line("weapon 5000 1 Vandal");
+        m.line("weapon 9000 1 SomethingNew");
+        m.line("life -5000 1 100 50");
+        m.line("life 6000 1 60 10");
+        m.line("shot 8000 1 Vandal 0.00 0.00");
+        m.line("shot 7900 1 Vandal - -");
+        m.line("hit 8000 1 6 Vandal head 156 0");
+        m.line("kill 8000 1 6 Vandal 1 0");
+        m.line("revive 11000 6");
+        m.line("somethinglater 5 6 7");
+        m.line("cast 31200 7 E Dark Cover");
+        m.line("carry -5000 7");
+        m.line("carry 5000 0");
+        m.line("carry 6000 7");
+        m.line("weapon 9000 7 Spike");
+        m.line("plantstart 9000 7");
+        m.line("plant 13000 7 -860.0 300.0 0.5 - A");
+        m.line("defusestart 15000 1");
+        m.line("defusestop 16000 1");
+        m.line("won 2 time");
+        m.line("round 2 2 5000");
+        m.line("score 0 1");
+        m.line("won 2 elimination");
+        return m;
+    }
+
+    std::string errorOf(const std::string& text) {
+        Match m;
+        std::string e;
+        return readMatch(m, text, e) ? "" : e.empty() ? "no reason" : e;
+    }
+    std::string with(std::string text, const std::string& from, const std::string& to) {
+        const size_t at = text.find(from);
+        check(at != text.npos, from.c_str());
+        return at == text.npos ? text : text.replace(at, from.size(), to);
+    }
+
+    void reading() {
+        const std::string text = madeUp().end();
+        Match m;
+        std::string e;
+        check(readMatch(m, text, e), e.c_str());
+        check(m.map == "Range" && m.rounds.size() == 2 && m.me() == 0, "the top of the file");
+        check(m.fighters[4].agent == "KAY/O" && m.fighters[4].label == "KAY/O 1" && m.fighters[9].team == 2, "the players");
+        const Round& r = m.rounds[0];
+        check(r.attackers == 2 && r.length == 20000 && r.winner == 2 && r.how == "time", "the round");
+        check(r.shots.size() == 2 && r.shots[0].ms == 7900 && !r.shots[0].known && r.shots[1].known, "the shots, by time");
+        check(r.blows.size() == 1 && r.blows[0].region == 1 && r.blows[0].damage == 156, "the hits");
+        check(r.planted && r.plant.site == "A" && r.plant.who == 6 && near(r.plant.at.z, .5f), "the plant");
+        check(r.held.size() == 5 && r.held[3].thing + r.held[4].thing == kAbilityThing + kSpikeThing, "a weapon nobody knows is an ability");
+        check(thingOf("Operator") == 17 && std::string(thingName(13)) == "Vandal" && thingOf("-") == kNothing && isGun(0) && !isGun(kKnifeThing), "the weapons");
+        std::string crlf = "\xef\xbb\xbf";
+        for (const char c : text) crlf += c == '\n' ? "\r\n" : std::string(1, c);
+        check(errorOf(crlf).empty(), "the ends of the lines of Windows");
+        const MatchHead h = headOf(text);
+        check(h.whole && h.error.empty() && h.map == "Range" && h.agent == "Jett" && h.score[1] == 2 && h.rounds == 2 && h.date == "2027-01-02", "the head");
+    }
+
+    void refusing() {
+        const std::string text = madeUp().end();
+        check(errorOf("drill 1\n").starts_with("Line 1:"), "another file");
+        check(errorOf(with(text, "match 1", "match 2")).find("newer") != std::string::npos, "a newer file");
+        check(errorOf(text.substr(0, text.find('\n', text.size() / 2) + 1)).find("not whole") != std::string::npos, "half a file");
+        check(!errorOf(with(text, "\nend ", "\nend 1")).empty(), "another number of places");
+        check(!errorOf(text + "round 3 1 5\n").empty(), "something after the end");
+        check(!errorOf(with(text, "kill 8000 1 6", "kill 8000 1 11")).empty(), "a player 11");
+        check(!errorOf(with(text, "kill 8000 1 6 Vandal 1 0", "kill 8000 1 6")).empty(), "a kill with something missing");
+        check(!errorOf(with(text, "player 9 2 Viper 0 Viper 1\n", "")).empty(), "nine players");
+        check(!errorOf(with(text, "map Range", "map ../Range")).empty(), "a map that is a way out of the folder");
+        check(!errorOf(with(text, "-5000 0.00 0.00", "-5000 nan 0.00")).empty(), "a place that is no number");
+        check(!errorOf(with(text, "round 2 2", "round 3 2")).empty(), "a round that is missing");
+        check(headOf("match 1\nmap Range\n").error.find("whole") != std::string::npos, "the head of half a file");
+        check(!headOf("").error.empty() && !headOf("hello").error.empty(), "the head of another file");
+    }
+
+    void seeing() {
+        Match m;
+        std::string e;
+        readMatch(m, madeUp().end(), e);
+        Playback p(m);
+        p.open(0);
+        check(p.first() == Playback::kBefore && p.last() == 20000, "where a round starts and ends");
+        const Seen a = p.at(5, 4025);
+        check(a.there && near(a.feet.y, 402.5f - 800) && near(a.feet.z, 0) && near(a.vel.y, 100, 1), "between two places");
+        check(near(a.eye(), 175) && near(a.height, 196), "standing");
+        check(near(p.at(6, 975).yaw, 3.14159f, .01f) || near(p.at(6, 975).yaw, -3.14159f, .01f), "the short way round");
+        const Seen down = p.at(6, 3000), middle = p.at(6, 2137.5), up = p.at(6, 5000);
+        check(near(down.height, 156) && near(down.eye(), 135) && near(down.feet.z, 0), "crouched");
+        check(middle.height > 166 && middle.height < 186 && near(middle.feet.z, 0, 2), "on the way down the feet stay on the floor");
+        check(near(up.height, 196) && near(up.feet.z, 0), "and up again");
+        check(near(p.at(7, 2990).feet.x, 2000) && near(p.at(7, 3000).feet.x, 3000), "a leap is not a walk");
+        check(p.alive(5, 7999) && !p.alive(5, 8000) && !p.at(5, 9000).there, "dies");
+        check(p.alive(5, 11000) && p.living(2, 9000) == 2 && p.living(2, 11000) == 3, "comes back");
+        check(p.lastDeath(5, 9000) && p.lastDeath(5, 9000)->killer == 0 && !p.lastDeath(0, 9000), "who killed it");
+        check(!p.at(1, 0).there && !p.alive(1, 0), "somebody without places");
+        check(p.holds(0, 0) == 13 && p.holds(0, 1000) == kKnifeThing && p.holds(0, 5000) == 13 && p.holds(0, 9500) == kAbilityThing, "what is in the hands");
+        check(p.life(0, 5999)[1] == 50 && p.life(0, 6000)[0] == 60, "the life");
+        check(p.spike(0).state == SpikeNow::Carried && p.spike(0).who == 6, "the spike in the hands of somebody");
+        const SpikeNow fallen = p.spike(5500);
+        check(fallen.state == SpikeNow::Dropped && near(fallen.at.x, -900) && near(fallen.at.z, 0), "on the floor, where it fell");
+        check(p.spike(10000).state == SpikeNow::Planting && near(p.spike(10000).since, 1), "being planted");
+        check(p.spike(14000).state == SpikeNow::Planted && p.spike(14000).who == kNobody, "planted");
+        check(p.spike(15500).who == 0 && p.spike(17000).who == kNobody, "being defused, and not any more");
+        int shots = 0;
+        Playback::between(p.round().shots, 7900, 8000, [&](const Shot& s) { shots += s.ms; });
+        check(shots == 8000, "each thing that happens is seen once");
+        p.open(7);
+        check(p.index() == 1 && !p.at(0, 0).there, "the last round, which nobody played");
+        check(near(turned(170, -170, .5f), 180) && near(turned(-170, 170, .5f), -180) && near(turned(10, 20, .5f), 15), "turning");
+    }
+
+    void checking() {
+        Match m;
+        std::string e;
+        readMatch(m, madeUp().end(), e);
+        World open;
+        open.add(Box{{-5000, -5000, -50}, {5000, 5000, 0}});
+        open.prepare();
+        std::atomic<bool> stop{false};
+        const Measures good = measure(m, open, stop);
+        check(good.done && good.standing > 20 && good.onFloor == good.standing && good.inWalls == 0 && good.throughWalls == 0, "on the floor of the map");
+        check(good.gunKills == 1 && good.aimed == 1 && good.clear == 1 && good.plantsOnFloor == 1 && good.plantsNear == 1, "the kill and the plant");
+        check(good.defuses == 1 && good.defusesNear == 0, "somebody cannot defuse from so far");
+        World wrong;
+        wrong.add(Box{{-5000, -5000, -70}, {5000, 5000, -20}});
+        wrong.add(Box{{400, -3000, -20}, {450, 3000, 400}});
+        wrong.add(Box{{2500, -500, -20}, {2550, 500, 400}});
+        wrong.prepare();
+        const Measures bad = measure(m, wrong, stop);
+        check(bad.onFloor == 0 && near(bad.floorMiddle, 20, .5f) && bad.clear == 0, "20 cm over the floor, with a wall between them");
+        check(!wrongIn(bad).empty() && wrongIn(bad).size() >= 3, "it says what is wrong");
+        stop = true;
+        check(!measure(m, open, stop).done, "it stops when asked");
+
+        const std::vector<Moment> all = momentsOf(m);
+        bool kill = false, plant = false, crouch = false;
+        for (const Moment& x : all) {
+            check(!x.title.empty() && !x.question.empty() && x.round == 0 && x.seat >= 0 && x.seat < kSeats, "a moment is whole");
+            kill |= x.ms == 7991 && x.seat == 0;
+            plant |= x.title == "Breach 1 plants on A";
+            crouch |= x.title == "Breach 1 crouches";
+        }
+        check(kill && plant && crouch, "the moments to look at");
+        std::vector<int> said(all.size(), NotYet);
+        said[0] = Yes, said[1] = No;
+        const std::string report = reportOf(m, "test1.match", "2.0", all, said, good);
+        check(saidIn(report, all) == said, "the answers come back from the file");
+        std::vector<Moment> others = all;
+        others[0].title = "Something else";
+        check(saidIn(report, others)[0] == NotYet && saidIn("", all)[1] == NotYet, "the answers are of the same moments");
+        check(report.find("Jett 1") == report.npos && report.find("Your own eyes") != report.npos, "the report names nobody");
+    }
+}
+
+namespace {
+    void watching() {
+        Match m;
+        std::string e;
+        readMatch(m, madeUp().end(), e);
+        Viewer v(m, "test1.match");
+        World open;
+        open.add(Box{{-5000, -5000, -50}, {5000, 5000, 0}});
+        open.add(Box{{-1500, -2000, 0}, {-1000, 2000, 500}});
+        open.prepare();
+        const auto go = [&](auto change, float seconds = 1.f / 64) {
+            Viewer::Input in;
+            in.dt = seconds;
+            change(in);
+            v.update(in, open);
+        };
+        const auto wait = [&](float seconds) { for (float t = 0; t < seconds; t += 1.f / 64) go([](auto&) {}); };
+        check(v.seat == 0 && v.ms == -4000 && v.jumped && !v.flies, "it starts in my eyes, a little before the round");
+        wait(1);
+        check(near(float(v.ms), -3000, 20), "the time runs");
+        go([](auto& i) { i.pause = true; });
+        const double stopped = v.ms;
+        wait(1);
+        check(v.ms == stopped && v.pace() == 0, "and stops");
+        go([](auto& i) { i.pause = true; });
+        v.jumped = false;
+        go([](auto& i) { i.on = true; });
+        check(near(float(v.ms), float(stopped) + 5000, 40) && v.jumped, "five seconds on");
+        go([](auto& i) { i.back = true; });
+        go([](auto& i) { i.back = true; });
+        check(near(float(v.ms), -4000, 40), "back, not before the start");
+        for (int k = 0; k < 9; k++) go([](auto& i) { i.slower = true; });
+        check(near(v.pace(), .1f, .001f), "the slowest");
+        for (int k = 0; k < 9; k++) go([](auto& i) { i.faster = true; });
+        check(near(v.pace(), 4, .001f), "the fastest");
+        for (int k = 0; k < 2; k++) go([](auto& i) { i.slower = true; });
+        go([](auto& i) { i.seat = 5; });
+        check(v.seat == 5, "the eyes of an enemy");
+        go([](auto& i) { i.nextSeat = true; });
+        check(v.seat == 6, "the next one");
+        go([](auto& i) { i.nextSeat = true; });
+        go([](auto& i) { i.nextSeat = true; });
+        check(v.seat == 0, "who has no places is skipped");
+        go([](auto& i) { i.seat = 5; });
+        v.seek(7990);
+        wait(1);
+        check(v.seat == 5 && !v.play.at(5, v.ms).there, "stays a moment with who died");
+        wait(1);
+        check(v.seat == 6, "and goes on with one of its team");
+        go([](auto& i) { i.free = true; });
+        check(v.flies && near(v.eye.x, -900) && near(v.eye.z, 175, 1), "flies from the eyes it had");
+        go([](auto& i) { i.forward = 1; i.yaw = 1.5707963f; }, 1);
+        check(near(v.eye.y, 300 + 900, 2), "and flies ahead");
+        go([](auto& i) { i.free = true; });
+        check(!v.flies && v.seat == 6, "and comes back");
+        go([](auto& i) { i.nextRound = true; });
+        check(v.play.index() == 1, "the next round");
+        go([](auto& i) { i.previousRound = true; });
+        check(v.play.index() == 0, "and the one before");
+
+        const auto all = momentsOf(m);
+        const auto kill = std::find_if(all.begin(), all.end(), [](const Moment& x) { return x.ms == 7991; });
+        v.show(*kill, open);
+        check(near(float(v.ms), 5491) && v.seat == 0 && v.pace() == 1, "a moment starts before it");
+        wait(4);
+        check(v.ms == 7991 && v.stopped && v.paused && v.play.at(5, v.ms).there, "and stops when the one who dies is still there");
+        go([](auto& i) { i.pause = true; });
+        wait(1);
+        check(v.ms > 8900 && !v.stopped, "from there it can go on");
+        const auto crouch = std::find_if(all.begin(), all.end(), [](const Moment& x) { return x.title == "Breach 1 crouches"; });
+        v.show(*crouch, open);
+        const Vec3 target{-900, 300, 70}, d = target - v.eye;
+        check(v.flies && !open.raycast(v.eye, target).found && std::sqrt(dot(d, d)) > 200, "looked at from outside, with no wall in the way");
+
+        SpikeReplay s;
+        v.play.open(0);
+        s.set(v.play, 12000);
+        check(!s.spike(), "no spike before it is planted");
+        s.step(v.play, 14000);
+        check(s.spike() && near(s.spike()->elapsed(), 1, .05f) && s.spike()->beeps() > 0, "planted for a second");
+        s.set(v.play, 15500);
+        check(s.spike() && s.spike()->holder() == 0 && near(s.spike()->progress(), .5f, .05f), "being defused");
+        s.set(v.play, 17000);
+        check(s.spike()->holder() == Spike::kNobody && s.spike()->state() == Spike::Planted, "and given up");
+        check(sameName("KAY/O", "KAYO") && !sameName("Jett", "Sage"), "the names of the agents");
+        check(clockText(67400) == "1:07" && clockText(-5) == "0:00", "the clock");
+    }
+}
+
+namespace {
+    // For looking at: ten players in the training room, which walk, aim at each other, shoot, die, and plant and defuse the spike.
+    std::string demo() {
+        Maker m;
+        m.line("match 1\nid demo\nmap Range\nmode other\ndate 2027-01-02");
+        const char* agents[]{"Jett", "Sova", "Sage", "Omen", "KAY/O", "Jett", "Breach", "Raze", "Viper", "Cypher"};
+        for (int k = 0; k < 10; k++)
+            m.line("player " + std::to_string(k + 1) + (k < 5 ? " 1 " : " 2 ") + agents[k] + (k ? " 0 " : " 1 ") + agents[k] + (k == 5 ? " 2" : " 1"));
+        const auto place = [](int k, int t) {
+            const float s = float(std::clamp(t, -3000, 20000)) / 1000;
+            return k < 5 ? Vec3{-1700 + 60 * s, -1200.f + 600 * float(k), 0} : Vec3{2700 - 50 * s, -1200.f + 600 * float(k - 5) + 120 * std::sin(s + float(k)), 0};
+        };
+        for (int round = 1; round <= 2; round++) {
+            m.line("round " + std::to_string(round) + " 1 30000");
+            m.line(round == 1 ? "score 0 0" : "score 1 0");
+            for (int k = 0; k < 10; k++) {
+                m.line("track " + std::to_string(k + 1));
+                for (int t = -6000; t <= (k == 6 ? 6000 : 30000); t += 16) {
+                    // each one looks at the one in front; the third crouches for a while
+                    const Vec3 a = place(k, t), b = place((k + 5) % 10, t);
+                    const float down = k == 2 ? std::clamp(std::min(float(t - 3000), float(9275 - t)) / 275, 0.f, 1.f) : 0;
+                    m.sample(t, a.x, a.y, 100.3f - 20 * down, std::atan2(b.y - a.y, b.x - a.x) * 57.29578f, 0, k == 2 && t >= 3000 && t < 9000 ? 1 : 0);
+                }
+                m.line("weapon -6000 " + std::to_string(k + 1) + (k % 5 == 1 ? " Operator" : k % 5 == 3 ? " Knife" : " Vandal"));
+                m.line("life -6000 " + std::to_string(k + 1) + " 100 50");
+            }
+            for (int q = 0; q < 6; q++) m.line("shot " + std::to_string(5400 + 110 * q) + " 2 Vandal - -");
+            m.line("hit 5510 2 7 Vandal body 39 0\nlife 5510 7 74 37\nhit 6000 2 7 Vandal head 156 0\nlife 6000 7 0 0\nkill 6000 2 7 Vandal 1 0");
+            m.line("carry -6000 4\nplantstart 20500 4\nplant 24500 4 -450.0 600.0 0.5 - A\nwon 1 elimination");
+        }
+        return m.end();
+    }
+}
+
+int main(int count, char** words) {
+    if (count == 3 && std::string(words[1]) == "--write") {
+        std::ofstream f(words[2], std::ios::binary);
+        f << demo();
+        return f.flush() ? 0 : 1;
+    }
+    watching();
+    check(errorOf(demo()).empty(), "the match to look at");
+    reading();
+    refusing();
+    seeing();
+    checking();
+    std::printf(failures ? "%d failures\n" : "All good\n", failures);
+    return failures;
+}

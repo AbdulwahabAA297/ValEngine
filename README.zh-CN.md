@@ -1,5 +1,7 @@
 # ValEngine 简体中文指南
 
+> 这是 koalabrezo 的 [ValEngine](https://github.com/koalabrezo/ValEngine) 的修改版，由 AbdulwahabAA297 自 2027 年 1 月 2 日起修改。
+
 [English](README.md) · [项目主页](https://github.com/koalabrezo/ValEngine) · [反馈问题](https://github.com/koalabrezo/ValEngine/issues)
 
 ValEngine 是一款面向 Windows 的瞄准训练和武器皮肤预览工具，使用 C++ 和 Direct3D 11 开发。它从本机安装的《无畏契约》（VALORANT）读取模型、音效和武器数据，无需启动或修改游戏。

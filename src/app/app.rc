@@ -14,7 +14,7 @@ BEGIN
         BEGIN
             VALUE "FileDescription", "ValEngine"
             VALUE "ProductName", "ValEngine"
-            VALUE "LegalCopyright", "GNU GPL 3.0, github.com/koalabrezo/ValEngine"
+            VALUE "LegalCopyright", "GNU GPL 3.0, github.com/koalabrezo/ValEngine. Modified version: github.com/AbdulwahabAA297/ValEngine"
         END
     END
     BLOCK "VarFileInfo"

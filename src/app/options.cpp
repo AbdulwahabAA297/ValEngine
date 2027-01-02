@@ -117,9 +117,12 @@ Options readOptions() {
             t.yaw = float(_wtof(argv[9])) * 0.0174532925f;
         }
         readEnvironment(t);
+        o.match = env("VAL_WATCH");  // trainer
+        sscanf_s(env("VAL_WATCH_AT").c_str(), "%f %f %f %f", &t.watchAt[0], &t.watchAt[1], &t.watchAt[2], &t.watchAt[3]);
     } else if (argc >= 3 && std::wstring(argv[1]) == L"--map") {
         o.map = argv[2];
         if (argc >= 5 && std::wstring(argv[3]) == L"--drill") o.drill = argv[4];
+        if (argc >= 5 && std::wstring(argv[3]) == L"--match") o.match = argv[4];  // trainer
     }
     o.preview = (argc == 2 && std::wstring(argv[1]) == L"--preview") || (t.on && o.map == L"--preview");
     if (o.preview) o.map.clear();  // use the same built-in room as a test without a map

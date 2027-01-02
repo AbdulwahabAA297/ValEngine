@@ -197,7 +197,7 @@ void App::chatRounds() {
 }
 
 // Whether the chat has its place: over the game, but not over a menu or the editor of drills.
-bool App::chatShows() const { return gameHud.art.ready() && !ui.menuOpen && !editor && !(rhythm && rhythm->isEditing()); }
+bool App::chatShows() const { return gameHud.art.ready() && !ui.menuOpen && !editor && !watch && !(rhythm && rhythm->isEditing()); }
 
 // Whether new messages come up: as in the game, not without the HUD.
 bool App::chatPopups() const { return settings.showHud > 0 && settings.showChat > 0; }

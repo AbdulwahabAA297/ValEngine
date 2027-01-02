@@ -33,7 +33,7 @@ void App::renderWorld(bool advance) {
     else if (abilityInHand() && abilityView.isReady() && weapon.hands && !bots.fallen)
         abilityView.drawHands(renderer, inHands, *weapon.hands, *abilities,
             handsPace, slowly || player.height < settings.mov.height - 1, player.onGround);
-    else if (!editor && !bots.fallen && !level.isMenu) (hand == 2 ? knife : weapon).draw(renderer, view, light, air, sunVisible, sun);
+    else if (!editor && !watch && !bots.fallen && !level.isMenu) (hand == 2 ? knife : weapon).draw(renderer, view, light, air, sunVisible, sun);
     if (usesAbilities() && !bots.fallen) abilityView.drawOver(renderer, spikeFrame);
     renderShowcase(light.exposure);
     const bool raw = Scene::study() > 0 && Scene::study() < 10;
@@ -41,5 +41,5 @@ void App::renderWorld(bool advance) {
     const float bloom = rhythm && !rhythm->showsVideo() ? light.bloom : 0.f;
     const auto finish = raw ? Renderer::Finish::Raw : rhythm && !ui.menuOpen ? Renderer::Finish::Soft : Renderer::Finish::Game;
     renderer.close(light.exposure, finish, test.on && test.bloom >= 0 ? test.bloom : bloom);
-    if (!editor && !level.isMenu && showsBanner()) banner.draw(renderer.ctx(), renderer.screenWidth(), renderer.screenHeight(), now());
+    if (!editor && !watch && !level.isMenu && showsBanner()) banner.draw(renderer.ctx(), renderer.screenWidth(), renderer.screenHeight(), now());
 }

@@ -860,3 +860,37 @@ Hit Bots::shoot(const Vec3& from, const Vec3& dir, float until, const Damage& da
     hurt(list[which], a, dir);
     return a;
 }
+
+// trainer: src/trainer/show_match.cpp
+void Bots::follow(Bot& b, const World& m, const Player& now, const MovementSettings& mov, bool quiet, float dt) {
+    if (!b.alive) {
+        b.tDeath += dt;
+        b.motion.death = b.tDeath;
+        if (b.exists && !b.lean) lie(b, m);
+        b.ant = b.j;
+        b.before = b.motion;
+        return;
+    }
+    b.ant = b.j;
+    b.before = b.motion;
+    b.j = now;
+    b.j.peakFeet = now.onGround && b.ant.onGround ? now.pos.z : std::max(b.ant.peakFeet, now.pos.z);
+    b.tFlash += dt;
+    b.feet.pace = pace;
+    b.feet.landing = landing;
+    if (const Foot foot = b.feet.step(b.ant, b.j, mov, dt); foot != Foot::None && !quiet) steps.push_back({b.j.pos, foot, b.agent});
+    animate(b, dt);
+}
+
+void Bots::flinch(Bot& b, int region, const Vec3& dir) const {
+    b.motion.hit = 0;
+    b.motion.hitClip = sideClip("HitReact", region, dir, b.motion.feet);
+}
+
+void Bots::drop(Bot& b, int region, const Vec3& dir, float since) {
+    b.alive = b.defuses = b.zoomed = b.dissolves = false;
+    b.life = 0;
+    b.lean.reset();
+    b.tDeath = b.motion.death = since;
+    b.motion.deathClip = sideClip("Death", region, dir, b.motion.feet, region != Leg && rng_() & 1 ? "_Small" : "");
+}

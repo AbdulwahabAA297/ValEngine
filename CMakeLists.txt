@@ -61,6 +61,9 @@ add_library(val_rules STATIC
   src/trainer/match_file.cpp
   src/trainer/match_play.cpp
   src/trainer/order.cpp
+  src/trainer/recorder.cpp
+  src/trainer/results.cpp
+  src/trainer/stop_trainer.cpp
   src/trainer/viewer.cpp
   src/game/weapons/recoil.cpp
   src/game/weapons/weapon_stats.cpp)
@@ -165,6 +168,7 @@ add_executable(ValEngine WIN32
   src/trainer/my_files.cpp
   src/trainer/no_window.cpp
   src/trainer/read_all.cpp
+  src/trainer/report.cpp
   src/trainer/show_match.cpp
   src/trainer/valorant_guard.cpp
   src/app/main.cpp
@@ -192,7 +196,7 @@ target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
   target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")

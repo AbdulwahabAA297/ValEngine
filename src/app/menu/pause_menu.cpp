@@ -138,16 +138,18 @@ void App::matchPage() {
     std::vector<const char*> names;
     if (own) names.push_back(own);
     const bool hasOptions = takesDrills() && !editor;
-    if (hasOptions) names.insert(names.end(), {tr("DEFENSE"), tr("OPTIONS")});
+    if (hasOptions) names.insert(names.end(), {tr("DEFENSE"), tr("OPTIONS"), "REPORT"});  // trainer: the report
     names.push_back(tr("SKIN TEST"));
     int& sub = subpage[MatchPage];
     sub = std::clamp(sub, 0, int(names.size()) - 1);
     kit.subtabs(names, sub);
     if (sub == int(names.size()) - 1) return skinTestRows();
+    if (hasOptions && sub == 3) return reportPage();  // trainer
     if (sub == 2) {
         kit.beginList("options", MenuKit::kUnderSubtabs);
         kit.section(tr("DRILLS"));
         drillRows();
+        trainerRows();  // trainer
         return kit.endList();
     }
     if (rhythm) {

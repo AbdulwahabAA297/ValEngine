@@ -65,3 +65,13 @@ foreach ($page in 0, 1, 2) { Show "menu$page" 1 @{ VAL_WATCH = $match; VAL_WATCH
 Show 'matches' 1 @{ VAL_TIME = '4'; VAL_TAB = '0'; VAL_SUBTAB = '2' } "$($work.FullName)\data\Menu.map"
 Show 'maps' 1 @{ VAL_TIME = '4'; VAL_TAB = '0'; VAL_SUBTAB = '0' } "$($work.FullName)\data\Menu.map"
 Show 'files' 1 @{ VAL_TIME = '5'; VAL_TAB = '0'; VAL_SUBTAB = '3' } "$($work.FullName)\data\Menu.map"
+
+# In a made-up world: bodies, a rifle and a drill, with nothing of the game.
+python "$PSScriptRoot\make_world.py" "$($work.FullName)\world\data"
+if ($LASTEXITCODE) { throw 'The made-up world was not written' }
+$world = "$($work.FullName)\world\data\Ascent.map"
+Show 'bodies' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 4.5 7 0'; VAL_TIME = '4' } $world
+Show 'bodies_plant' 0 @{ VAL_WATCH = $match; VAL_WATCH_AT = '1 0 1 3'; VAL_TIME = '5' } $world
+Show 'drill' 0 @{ VAL_DRILL = 'test'; VAL_BOTS = '6'; VAL_BOTS_MODE = 'a'; VAL_ACTION = 'hunt'; VAL_WEAPON = 'Vandal'; VAL_TIME = '25' } $world
+$lines = Get-ChildItem "$($work.FullName)\drill\results" -Filter *.jsonl -ErrorAction SilentlyContinue
+if ($lines) { Copy-Item $lines.FullName "$Folder\drill.jsonl" } else { 'FAIL the drill wrote no results' | Add-Content "$Folder\look.txt" }

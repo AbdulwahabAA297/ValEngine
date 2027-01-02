@@ -40,6 +40,7 @@
 #include "game/weapons/weapon.h"
 #include "trainer/order.h"
 #include "trainer/stage.h"
+#include "trainer/training.h"
 #include <atomic>
 #include <array>
 #include <filesystem>
@@ -243,6 +244,22 @@ private:
     void drawPeople();
     void watchPage();
     void matchesPage();
+    // trainer/report.cpp
+    bool records() const;
+    trainer::StopTrainer::Mode stopMode() const;
+    bool tooFast() const;
+    bool stopAllows(bool wants);
+    void freshRound();
+    void freshVisit();
+    void recordStep();
+    bool recordShot();
+    void pollRounds();
+    void drawTraining();
+    void drawErrorGraph();
+    void drawSummary();
+    void reportPage();
+    void trainerRows();
+    trainer::Training training;
     // trainer/my_files.cpp
     std::filesystem::path rootFolder() const;
     void pollMyFiles();

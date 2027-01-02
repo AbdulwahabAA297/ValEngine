@@ -152,7 +152,7 @@ void App::simulate() {
         if (drill) drill->confine(player);
         playSteps(mov);
         stepPortals();
-        if (botsActive()) bots.step(world, player, settings.mov);
+        if (botsActive()) bots.step(world, player, settings.mov), recordStep();  // trainer
         else bots.stepFallen(world, player, kStep);
     }
     feelExplosion();
@@ -303,14 +303,15 @@ WeaponButtons App::handsButtons(bool fire) const {
 void App::updateWeapons() {
     changeHand();
     const World& world = level.world();
-    const bool fire = !(drill && drill->holds()) && (test.on ? testFires() : !ui.shopOpen && valid[ActFire]);
+    const bool pulls = !(drill && drill->holds()) && (test.on ? testFires() : !ui.shopOpen && valid[ActFire]);
+    const bool fire = stopAllows(pulls) && pulls;  // trainer
     if (botsActive()) {
         hearSteps(camera.eye);
         const bool stood = !bots.fallen;
         suffer(camera.eye);
         if (stood && bots.fallen) placeCamera();  // in this same image the eyes are already out of the head
     }
-    if (!fire) triggerReleased = true;
+    if (!pulls) triggerReleased = true;
     const WeaponButtons buttons = test.on && test.keys.empty() ? testButtons(fire) : handsButtons(fire);
     const auto state = [&](float weaponSpeed) {
         const float speed = player.rope ? std::sqrt(dot(player.vel, player.vel)) : horizontalSpeed(player);

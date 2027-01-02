@@ -55,6 +55,10 @@ template <class F> static void fields(Settings& a, F f) {
     f("outline", a.outline, 0.f, 1.f);
     f("outline_color", a.outlineColor, 0.f, 2.f);
     f("bots_shoot", a.botsShoot, 0.f, 1.f);
+    f("stop_trainer", a.stopTrainer, 0.f, 4.f);  // trainer
+    f("stop_level", a.stopLevel, 1.f, 3.f);
+    f("error_graph", a.errorGraph, 0.f, 3.f);
+    f("round_summary", a.roundSummary, 0.f, 1.f);
 }
 
 bool loadSettings(Settings& a, const std::filesystem::path& file) {

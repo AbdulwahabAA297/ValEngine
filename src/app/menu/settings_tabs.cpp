@@ -180,6 +180,8 @@ void App::videoPage() {
     fps(tr("Max FPS in Menus"), settings.menuFps);
     kit.section(tr("STATS"));
     kit.onOff(tr("Show FPS and Speed"), settings.showInfo);
+    if (int graph = int(settings.errorGraph); kit.dropdown("Shooting Error", graph, {"Hide", "Text Only", "Graph Only", "Show Both"},
+            "Of each bullet in the last 5 seconds. Yellow is the error of the gun itself, and blue what moving adds to it.")) settings.errorGraph = float(graph);  // trainer
     kit.endList();
 }
 

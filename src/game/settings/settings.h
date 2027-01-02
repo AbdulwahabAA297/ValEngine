@@ -45,6 +45,8 @@ struct Settings {
     float botsRank = 3;  // see kRanks
     float drillAmmo = 1;  // in drills: 0 the magazine never empties, 1 only the reserve, 2 as in a match
     float outline = 1, outlineColor = 0;  // see BotHighlight
+    // trainer: see StopTrainer::Mode, and the level Automatic is at; the graph of the error: 0 hidden, 1 text, 2 graph, 3 both
+    float stopTrainer = 0, stopLevel = 1, errorGraph = 0, roundSummary = 1;
     // only for the tests: bots that appear around the player on an open map; see BotsMode
     float botsEnabled = 0, botsCount = 3, botsMode = 0;
     bool botsNear = false;

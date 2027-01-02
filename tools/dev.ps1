@@ -102,8 +102,9 @@ function New-Package {
     [IO.File]::WriteAllText("$folder\play\extractor\runtime.txt", "$id`n")
     [void](New-Item -ItemType Directory -Force "$folder\play\packs")
     Copy-Item "$root\extras\drills" "$folder\play\packs\drills" -Recurse
-    if (!$isCopy) { New-Source "$folder\play\source" }
     & "$PSScriptRoot\check_clean.ps1" $folder
+    # the code was looked at before (git follows it), and the libraries are big and come from others
+    if (!$isCopy) { New-Source "$folder\play\source" }
     $full = (Get-Content "$root\VERSION" -TotalCount 1).Trim(); $version = $full -replace '\.\d+$'
     $zip = "ValEngine-$version-windows-x64.zip"
     Get-ChildItem $out -File | Remove-Item

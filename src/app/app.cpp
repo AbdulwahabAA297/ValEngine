@@ -108,6 +108,7 @@ int App::run(HINSTANCE instance) {
     restartBots();
     startReaders();
     connectCombat();
+    training.stop.level = int(settings.stopLevel);  // trainer
     hands = !test.on || !test.keys.empty() || test.mouse || test.mouseDown;
     startClock();
     startChat();
@@ -400,6 +401,7 @@ bool App::frame() {
     seeSpike(isPlaying && drill && drill->wait() <= 0);
     if (rhythm) rhythmKills();
     if (drill) drillKills();
+    pollRounds();  // trainer
     if (isPlaying && (drill || !ui.shopOpen)) narrate();
     if (test.on) testSequence();
     updateChat();

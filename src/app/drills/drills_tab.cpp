@@ -48,6 +48,7 @@ void App::playDrill(const std::filesystem::path& file) {
     if (plan.defense) drill = std::make_unique<DefenseDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
     else drill = std::make_unique<AttackDrill>(plan, level.world(), ways.valid() ? ways.get() : nullptr);
     changeMatch(&plan);
+    freshVisit();  // trainer
     chatDrill();
     ui.menuOpen = ui.shopOpen = false;
 }

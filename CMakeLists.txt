@@ -87,6 +87,9 @@ add_library(val_rules STATIC
   src/trainer/route_drill.cpp
   src/trainer/walls.cpp
   src/trainer/real_rounds.cpp
+  src/trainer/content.cpp
+  src/trainer/aim.cpp
+  src/trainer/aim_drill.cpp
   src/trainer/full_match.cpp
   src/trainer/words.cpp
   src/trainer/film.cpp
@@ -245,10 +248,10 @@ target_compile_definitions(launcher PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN
 
 enable_testing()
 set(STATS_FILE "${CMAKE_SOURCE_DIR}/tests/weapon_stats.txt")
-foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides trainer_jett trainer_crowd)
+foreach(name language abilities chat movement recoil bots crosshair rhythm light attack_drill defense_drill drill_code spike narration walls ways scene valorant_config trainer_match trainer_files trainer_recorder trainer_guides trainer_jett trainer_crowd trainer_aim)
   add_executable(${name}_tests tests/${name}_tests.cpp)
   target_link_libraries(${name}_tests PRIVATE val_rules)
-  target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}")
+  target_compile_definitions(${name}_tests PRIVATE STATS_FILE="${STATS_FILE}" CONTENT_FILE="${CMAKE_SOURCE_DIR}/assets/content/trainer.content")
   add_test(NAME ${name} COMMAND ${name}_tests)
   target_link_options(${name}_tests PRIVATE /STACK:8388608)  # they keep whole matches in main
 endforeach()

@@ -9,6 +9,9 @@
 
 namespace trainer {
 
+// Where a ray meets a body: the head, the chest or the legs, and how far away. 1e9: nowhere.
+float touches(const Vec3& from, const Vec3& dir, const Vec3& feet, float height, int& region);
+
 class Crowd {
 public:
     struct Member {

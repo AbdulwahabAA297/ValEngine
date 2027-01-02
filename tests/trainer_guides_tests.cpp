@@ -3,6 +3,7 @@
 #include "game/player/movement.h"
 #include "trainer/angles.h"
 #include "trainer/cards.h"
+#include "trainer/content.h"
 #include "trainer/head_line.h"
 #include "trainer/history.h"
 #include "trainer/lesson.h"
@@ -437,6 +438,8 @@ static void cards() {
 }
 
 int main() {
+    std::string texts;
+    check(readWholeFile(CONTENT_FILE, texts) && loadContent(texts, "nowhere").empty(), "the texts of the program");
     const World w = world();
     const auto ways = waysIn(w);
     check(ways->size() > 1000, "the map was walked");

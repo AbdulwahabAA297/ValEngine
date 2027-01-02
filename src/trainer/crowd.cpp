@@ -22,6 +22,16 @@ namespace {
     }
 }
 
+// The same three capsules for everybody.
+float touches(const Vec3& o, const Vec3& way, const Vec3& feet, float height, int& region) {
+    const float eye = 135 + (height - kCrouchedHeight);
+    const struct { Vec3 a, b; float r; int reg; } c[] = {{feet + Vec3{0, 0, eye - 17}, feet + Vec3{0, 0, eye - 13}, 13, Head}, {feet + Vec3{0, 0, height * .5f}, feet + Vec3{0, 0, eye - 38}, 19, Body}, {feet + Vec3{0, 0, 14}, feet + Vec3{0, 0, height * .42f}, 14, Leg}};
+    float least = 1e9f;
+    for (const auto& q : c)
+        if (const float d = capsuleRadius(o, way, q.a, q.b, q.r); d >= 0 && d < least) least = d, region = q.reg;
+    return least;
+}
+
 Crowd::Crowd(const World& world, std::shared_ptr<const Ways> ways, unsigned seed) : world_(&world), ways_(std::move(ways)), rng_(seed) {
     scene_.world = world_;
     scene_.ways = ways_.get();
@@ -249,15 +259,6 @@ std::optional<Crowd::Shot> Crowd::fire(size_t which, Bots& bots, const Player& p
     t.dist = meant >= 0 ? std::max(1.f, std::sqrt(dot(scene_.actors[size_t(meant)].chest() - from, scene_.actors[size_t(meant)].chest() - from))) : 2000;
     t.blind = true;  // it leaves its marks on the walls
 
-    // the same three capsules for everybody: the head, the chest and the legs
-    const auto touches = [](const Vec3& o, const Vec3& way, const Vec3& feet, float height, int& region) {
-        const float eye = 135 + (height - kCrouchedHeight);
-        const struct { Vec3 a, b; float r; int reg; } c[] = {{feet + Vec3{0, 0, eye - 17}, feet + Vec3{0, 0, eye - 13}, 13, Head}, {feet + Vec3{0, 0, height * .5f}, feet + Vec3{0, 0, eye - 38}, 19, Body}, {feet + Vec3{0, 0, 14}, feet + Vec3{0, 0, height * .42f}, 14, Leg}};
-        float least = 1e9f;
-        for (const auto& q : c)
-            if (const float d = capsuleRadius(o, way, q.a, q.b, q.r); d >= 0 && d < least) least = d, region = q.reg;
-        return least;
-    };
     std::map<int, Shot> damage;
     std::map<int, int> regions;
     bool through = false;

@@ -4,6 +4,7 @@
 #include "trainer/modes.h"
 #include "trainer/plan_drill.h"
 #include "trainer/sight.h"
+#include "trainer/content.h"
 #include "trainer/full_match.h"
 #include "trainer/situation.h"
 #include "trainer/walls.h"
@@ -806,6 +807,8 @@ namespace {
 }
 
 int main() {
+    std::string texts;
+    check(readWholeFile(CONTENT_FILE, texts) && loadContent(texts, "nowhere").empty(), "the texts of the program");
     playing();
     drills();
     again();

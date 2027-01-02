@@ -73,6 +73,7 @@ public:
         std::optional<bool> dashReady;
         float accurate = 148;  // accurateSpeed of what is in the hands
         float fov = 103;  // degrees across the screen
+        float scope = 1;  // how open the scope is, with a gun that has one
     };
     struct Enemy {
         Vec3 feet;

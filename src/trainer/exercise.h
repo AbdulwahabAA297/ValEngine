@@ -47,6 +47,12 @@ public:
     virtual std::string job() const { return {}; }
     virtual std::optional<bool> jobDone() const { return {}; }
     virtual bool tellsFights() const { return true; }
+    virtual bool tellsRound() const { return true; }
+    virtual bool endlessMagazine() const { return false; }
+    virtual bool mayFire() const { return true; }
+    virtual bool wantsDash() const { return false; }  // it comes back by itself
+    virtual float black() const { return 0; }  // how dark the screen is
+    virtual std::optional<float> rhythm() const { return {}; }  // a ring around the crosshair, from 1 to 0
     virtual Puppet* shownBy() { return nullptr; }  // who plays instead, while it is being shown
     virtual std::vector<Prop> props() const { return {}; }  // simple shapes in the world: abilities, and who shows the way
     virtual std::vector<World::Veil> veils() const { return {}; }  // and the smokes that hide
@@ -59,6 +65,7 @@ public:
     // what the program tells it
     void see(const Recorder::Me& me) { me_ = me, sees_ = true; }  // once per step
     virtual void fired(bool /*first*/, bool /*moving*/) {}
+    virtual void damaged(int /*who*/, int /*region*/, float /*damage*/) {}  // before the next one
     virtual void hitSomebody(int /*who*/, int /*region*/, bool /*killed*/) {}
 
     void reset(unsigned seed) override;

@@ -1,0 +1,1401 @@
+content 1
+title What comes with the program
+
+# The words of every card: what to do, and the easy mistake.
+
+card stop
+title Stop trainer
+todo Strafe until a target shows
+todo Let go of the key, wait one beat, fire one burst, strafe again
+todo Click when the bar is green
+avoid Clicking the moment you let go. You need another 0.13 seconds
+
+card strafers
+title Strafing duel
+todo Strafe too
+todo When he stops or turns, stop yourself and shoot his head
+avoid Chasing him with the mouse while you're both running
+
+card op-hold
+title Operator holds
+todo Scope in, stand still, and aim at chest height about 1 m past the edge
+todo Shoot when he swings, then dash out at once, hit or miss
+avoid Staying to see if it hit
+
+card warm-up
+title Warm-up
+todo Start slowly and stop before every shot
+todo The score doesn't matter here
+avoid Tiring yourself out before ranked
+
+card weekly
+title Weekly test
+todo Play it like a ranked round
+todo No guides and no retries
+avoid Playing it half asleep. It only means something if you try
+
+card route
+title Preaim route
+todo Walk along the line
+todo Before an angle opens, put the crosshair on the marker, at the height of the line
+todo Then step out
+avoid Stepping out first and aiming after
+
+card lesson
+title Lessons
+todo Watch the bot do it, then do the same
+todo Take the test when it feels easy
+avoid Going to the test after one good try
+
+card jett-dash-in
+title Dash in
+todo Choose the side you'll clear first
+todo Dash, and have the crosshair there as you land
+todo Then clear the other side
+avoid Landing with your crosshair on nothing
+
+card jett-smoke-peek
+title Smoke, then dash
+todo Press E so the dash is ready
+todo Throw the smoke and dash into it in one move
+todo It hides you for about 2.5 seconds
+avoid Standing still between the smoke and the dash
+
+card jett-smoke-kill
+title Smoke after a kill
+todo Smoke yourself right after the kill, then leave or change place before it's gone
+avoid Peeking again from the same place
+
+card jett-peek-dash-out
+title Peek, shoot, dash back
+todo Press E first
+todo Peek, stop, shoot, and dash back, hit or miss
+avoid Keeping the dash until you've already been hit
+
+card jett-updraft
+title Updraft, then dash
+todo Look at the place where you want to land before you go up
+todo Updraft, then dash to it
+avoid Looking for a place while you're in the air
+
+card hold
+title Places to hold
+todo Stand in the marked place and watch the red angles
+todo Get a kill or a shot, then leave along the line on the floor
+avoid Staying for a second kill
+
+card attack-route
+title Attack routes
+todo Follow the line from the barrier and clear each angle in order
+todo Smoke and dash where it's marked, plant, then go to the last place
+avoid Running past an angle because nobody was there last time
+
+card sound
+title Sound trainer
+todo Stand still and listen
+todo Put the crosshair where he'll come out, at head height, before you see him
+avoid Moving. Your own steps cover his
+
+card nyx-strafe-tracking
+title Nyx Strafe Tracking
+todo Hold fire and keep the crosshair on his upper body
+todo Keep strafing yourself
+todo React when he turns
+avoid Guessing when he'll turn
+
+card nyx-vandal-duel
+title Nyx Vandal Duel
+todo Strafe, stop, two bullets at the head, strafe again
+avoid Firing while you're still sliding to a stop
+
+card nyx-guardian-duel
+title Nyx Guardian Duel
+todo Strafe, stop, one bullet at the head, strafe again
+avoid Shooting again before the gun has settled
+
+card nyx-crouch-strafer
+title Nyx Crouch Strafer
+todo Only heads count
+todo Follow his head down when he crouches, and tap once at a time
+avoid Rushing. Every miss lowers the whole score
+
+card nyx-target-switch
+title Nyx Target Switch
+todo Two bullets at the first one
+todo Move to the other one while you reload, stop, shoot
+avoid Waiting for the reload before you move the crosshair
+
+card nyx-sheriff
+title Nyx Sheriff
+todo Turn to the nearest one, stop fully, one bullet at the head
+todo Then the next one
+avoid Turning and shooting in the same moment
+
+card micro
+title Micro
+todo Move only a little, stop on the head, click once
+avoid Clicking while the crosshair is still moving
+
+card micro-sprint
+title Micro sprint
+todo Go as fast as you can for 20 seconds, always to the nearest head
+todo A few misses are fine here
+avoid Playing it safe. That's what Micro is for
+
+card wide-wall
+title Wide wall
+todo One big move to get close, one small one onto the head, then click
+avoid Trying to land it in one move
+
+card head-line
+title Head line
+todo Move only sideways
+todo Near heads sit a little lower on your screen than far ones
+avoid Looking at the floor or the sky between targets
+
+card flick-and-back
+title Flick and back
+todo Rest in the middle
+todo Flick to the head, click, come back
+todo Keep the same rhythm
+avoid Waiting on the last head instead of coming back
+
+card body-to-body
+title Body to body
+todo Stay on him until he's dead, then go straight to the next one
+avoid Leaving one bullet too early
+
+card pressure
+title Pressure
+todo Kill the closest one first, then the next closest
+avoid Taking the easy one while another reaches you
+
+card slow-drift
+title Slow drift
+todo Follow the head until your crosshair moves with it
+todo Then click
+avoid Clicking as soon as you get near
+
+card crowd
+title Crowd
+todo Take the nearest one each time and keep a steady tempo
+avoid Changing your mind halfway
+
+card bouncers
+title Bouncers
+todo Follow him and click at the top of his jump or right after he turns
+avoid Chasing him when he's at his fastest
+
+card track-and-switch
+title Track and switch
+todo Stay on one until he's done, then move to the next in one clean move
+avoid Leaving too early and having to come back
+
+card runners
+title Runners
+todo Hold the crosshair in front of him at head height and click when he gets there
+avoid Following behind him
+
+card first-move
+title First move
+todo One shot at his head
+todo He runs off, so follow him at once and finish him
+avoid Watching the hit instead of where he goes
+
+card opposite-strafe
+title Opposite strafe
+todo When he goes left on your screen, you go right
+todo Keep the crosshair on him the whole time
+avoid Strafing the same way as him
+
+card dodge-and-track
+title Dodge and track
+todo Change side with short strafes so he can't stay on you, and keep your crosshair on him
+avoid Always strafing in the same rhythm
+
+card strafe-stop-tap
+title Strafe, stop, tap
+todo Strafe to the next target, let go of the key, wait one beat, one bullet
+avoid Shooting before you've stopped
+
+card peek-and-tap
+title Peek and tap
+todo Crosshair at head height before you peek
+todo Out, stop, one bullet, back in
+avoid Staying out for a second bullet
+
+card all-around
+title All around
+todo Turn to the nearest one, stop, shoot
+todo If somebody comes with a knife, kill him first
+avoid Staring at one side. Somebody is always behind you
+
+card map-peekers
+title Map peekers
+todo Aim where the next one can come out, not at the wall
+todo After a kill, go to the next place at once
+avoid Waiting where the last one came out
+
+card spray-control
+title Spray control
+todo Stand still
+todo Pull down as the bullets climb, and follow him sideways
+avoid Moving while you spray
+
+card blade-storm
+title Blade Storm
+todo Updraft, then throw one knife at a time at the head while you're in the air
+avoid Throwing all the knives at once from far away
+
+card find-the-shooter
+title Find the shooter
+todo See who is aiming at you and kill him first
+todo Then the others
+avoid Shooting the first one you notice
+
+card hold-the-corner
+title Hold the corner
+todo Aim a little off the corner, at head height, and keep your hand still
+todo If nobody comes, don't shoot
+avoid Aiming right at the edge. He's past it before you click
+
+card tight-or-wide
+title Tight or wide
+todo Keep the crosshair at head height, a little off the edge, and let him walk into it
+todo After each one it tells you how far off the edge your own place is
+avoid Flicking back to the edge when he's already past it
+
+card long-wait
+title Long wait
+todo Nothing happens for a long time
+todo Keep your eyes on the edge and your hand loose, and look at it again every few seconds
+avoid Letting the crosshair sink while you wait
+
+card two-angles
+title Two angles
+todo He can come from either side
+todo Hold the one where he'd be closest to your crosshair, and turn to the other in one move
+avoid Aiming in the middle, at nobody
+
+card double-swing
+title Double swing
+todo Kill the first one, stay at head height, and move to the second
+todo He comes the same way
+avoid Spraying at the first one for too long
+
+card hold-and-leave
+title Hold and leave
+todo Take the kill, then get behind the wall at once
+todo Come back out on the other side
+avoid Staying to look for the next one
+
+card angle-holding
+title Angle holding
+todo Aim where his head will be, a little off the edge
+todo Wait
+todo After a kill, don't hold the same place again
+avoid Holding so close to the edge that he's past it before you click
+
+card spray-transfer
+title Spray transfer
+todo Two stand close together
+todo Kill the first, keep spraying, and pull over to the second
+avoid Moving on before the first one is dead
+
+card gun-timing
+title Gun timing
+todo Tap or burst, and wait until the ring closes before the next one
+todo Later the ring is gone and you know the rhythm
+avoid Shooting before the gun has settled
+
+card fast-movers
+title Fast movers
+todo Follow with your arm, and shoot when he lands or stops
+todo That's where he's easiest to hit
+avoid Spraying while he's at full speed
+
+card high-and-low
+title High and low
+todo Look at what he would stand on, and aim at head height above it before you step out
+avoid Keeping the crosshair at the height of your own floor
+
+card behind-you
+title Behind you
+todo You hear a step
+todo Turn in one move, stop, and shoot his head
+avoid Turning in many small moves
+
+card your-gap
+title Your gap
+todo Aim at the mark and click the moment he shows
+todo After each shot it tells you how far off the edge your own place is
+avoid Moving the crosshair after him. Let him come to it
+
+card doorway
+title Doorway
+todo Aim at the middle of the gap at chest height
+todo Click when he enters it
+todo If he turns back, wait
+avoid Following him with the scope
+
+card real-or-bait
+title Real or bait
+todo A shoulder isn't a target
+todo Shoot when his whole body comes out
+avoid Shooting at the first thing that moves
+
+card long-line
+title Long line
+todo Only his head and shoulder show
+todo Put the crosshair just over the box and wait
+avoid Scoping in and out
+
+card op-peek
+title Op peek
+todo Put the crosshair on the place before you step out
+todo Let go and scope in together, one shot, back behind cover
+avoid Staying out to look for him
+
+card quick-scope
+title Quick scope
+todo Walk without the scope
+todo When he shows: let go, scope and shoot in one move
+avoid Scoping first and stopping after
+
+card op-duel
+title Op duel
+todo Show a shoulder so he shoots
+todo Peek right after his shot
+todo He can't shoot again for 1.7 seconds
+avoid Peeking before he has shot
+
+card shoot-and-leave
+title Shoot and leave
+todo One shot, then dash or step out of sight at once, even if you missed
+avoid Waiting for the next bullet in the open
+
+card shoot-and-swap
+title Shoot and swap
+todo Shoot the first one
+todo Swap to the pistol right away and finish the second
+avoid Waiting 1.7 seconds for the next Operator bullet
+
+card shot-dash-shot
+title Shot, dash, shot
+todo Shoot, dash, turn back while you land, scope in and hit the one who follows
+avoid Landing with your back to him
+
+card new-angle
+title New angle
+todo After each shot, go to one of the other two places before you scope in again
+avoid Shooting twice from the same place
+
+card five-bullets
+title Five bullets
+todo Five enemies, five bullets, one life
+todo Take only the shots you're sure of
+avoid Rushing because there are five of them
+
+card angle-trainer
+title Angle Trainer
+todo Clear every angle on the path, the near one before the far one
+todo Crosshair first, then step out
+avoid Opening two angles with one step
+
+card duels
+title Duels
+todo One enemy is ahead, in a place people really use
+todo Get close, stop, and shoot first
+avoid Running into the fight
+
+card post-plant
+title Post-plant
+todo The spike is yours and time is on your side
+todo Stay where you can hear it, and peek when somebody starts to defuse
+avoid Looking for a fight you don't need
+
+card quickfire
+title Quickfire
+todo Stay in your place
+todo After each kill, put the crosshair back where the next one can come from
+avoid Reloading after one kill
+
+card repeek
+title Repeek
+todo Peek for a moment to see where he is, then go back
+todo Swing again with the crosshair already on him
+avoid Peeking twice in the same way
+
+card retake
+title Retake
+todo Clear the site from one side to the other
+todo Then hold 4 for 7 seconds to defuse, and watch the clock
+avoid Skipping a corner to reach the spike
+
+card blitz
+title Blitz
+todo Five of them come fast
+todo Kill the one in front and step back behind cover after every kill
+avoid Standing in the open against all five
+
+card defender
+title Defender
+todo Watch the main way in, but know the second one
+todo After one or two kills, change place
+avoid Looking at one side only
+
+card waves
+title Waves
+todo They don't stop coming
+todo Short bursts, and reload only behind cover
+avoid Emptying the whole magazine into one
+
+card clutch
+title Clutch
+todo Turn it into one fight after another
+todo Stand where only one of them can see you
+avoid Fighting two at the same time
+
+card entry
+title Entry
+todo Smoke the first angle and dash in
+todo Clear the near side, then the far side, and keep going until the site is yours
+avoid Stopping in the open after the dash
+
+card trade
+title Trade
+todo Stay right behind your teammate
+todo When he dies, swing at once and kill the one who did it
+todo You have 2 seconds
+avoid Waiting to see what happens
+
+card pistol
+title Pistol round
+todo Buy what you'd buy in a real match
+todo Aim at the head, and stop before every shot
+avoid Firing fast while you run
+
+card eliminate-100
+title Eliminate 100
+todo 100 kills with taps or two bullets
+todo Stop before each one and keep the same rhythm
+avoid Turning it into spraying
+
+card gun-ladder
+title Gun ladder
+todo Each kill gives you a new gun
+todo Just have fun
+avoid None. It doesn't count
+
+card beat-operator
+title Beat the Operator
+todo Don't walk into his angle
+todo Show a shoulder and peek after his shot, smoke him off, or dash past
+avoid Peeking the same angle again after he missed once
+
+card first-kill
+title First kill of the round
+todo Go to the marked place when the barrier drops
+todo Dash ready, one fight, then back or away
+avoid Staying for a second fight when you're alone
+
+card blade-storm-round
+title Blade Storm round
+todo Knives out before you go in
+todo Updraft or dash, one knife at a time at the head, and land behind cover
+avoid Landing in the open with no knives left
+
+card eco-round
+title Their eco round
+todo They have pistols and shotguns
+todo Stay far away, clear the close corners first, and fight one at a time
+avoid Running in because it should be easy
+
+card slow
+title Slow to full speed
+todo Do everything cleanly at half speed
+todo It gets faster by itself after each clean round
+avoid Asking for more speed while you still make the same mistake
+
+card think
+title Think while you aim
+todo Clear the route as usual and answer the questions
+todo Your crosshair stays at head height the whole time
+avoid Letting it drop while you think
+
+card one-try
+title One try
+todo Five rounds, once a day, and they count
+todo Play them like the last rounds of a ranked match
+avoid Saying it was only practice
+
+card kit-rounds
+title Kit rounds
+todo Read the job before the round starts, and decide where you'll do it
+todo The round only counts with the job done
+avoid Using the ability just to get rid of it
+
+card flash-turn
+title Turn from the flash
+todo When you see or hear it, turn away
+todo Turn back at once, with the crosshair where he peeks
+avoid Looking at the flash to see where it goes
+
+card quick-look
+title Quick look
+todo Look from one side to the other, not at one point
+todo Then mark who stood where
+avoid Looking only at the first one you see
+
+card updraft
+title Where to updraft
+todo Stand in the mark, go up, land, and look at the first angle before you do anything else
+avoid Staying up there after the first shot
+
+card walls
+title Through walls and smoke
+todo Aim at the mark
+todo When you hear him behind it, shoot a short burst, then move
+avoid Shooting without having heard or seen anything
+
+card ready
+title Ready for ranked?
+todo Two minutes, as you normally play
+todo It compares you with yourself, not with others
+avoid Trying harder than usual to get a yes
+
+card situation
+title A situation from a match
+todo The card says what was known at that moment: the score, who is alive, the spike and the time
+todo Then it says what wins the round
+avoid Forgetting the clock
+
+card deathmatch
+title Deathmatch
+todo Pick one thing to work on, such as stopping before you shoot
+todo After a kill, go to another angle
+avoid Counting kills instead of clean fights
+
+card rhythm
+title Rhythm
+todo Shoot each orb when its ring closes
+todo On the long ones, keep firing until they're gone
+avoid Shooting as soon as you see the orb
+
+card full-match
+title Full match against five
+todo Make it one fight at a time
+todo Get one, leave with the dash, and show up somewhere else
+todo On attack, listen before you choose a site
+avoid Holding the same place every round. They remember it
+
+# The aim scenarios. Two numbers are the ones of level 1 and of level 5; one number is for all of them.
+# enemies: at once. near, far: metres. spread: degrees to each side. pace: 1 is somebody who runs with a rifle. shows: seconds he can be seen, or waits.
+# closer: degrees from the one before. par: a good result, in kills, hundreds of damage or seconds. acts: how often he comes in each way.
+
+scenario nyx-strafe-tracking
+title Nyx Strafe Tracking
+makers boON, zip
+move strafe
+counts time
+gun Vandal
+seconds 45
+near 17 23
+far 17 23
+par 24
+
+scenario nyx-vandal-duel
+title Nyx Vandal Duel
+makers boON, quetucirujano, zip
+move strafe
+counts damage
+gun Vandal
+seconds 45
+near 17 23
+far 17 23
+burst 2 0.35
+par 25
+
+scenario nyx-guardian-duel
+title Nyx Guardian Duel
+makers boON, quetucirujano, zip
+move strafe
+counts damage
+gun Guardian
+seconds 45
+near 17 23
+far 17 23
+par 18
+
+scenario nyx-crouch-strafer
+title Nyx Crouch Strafer
+makers StarkLN, zip
+move strafe
+counts kills_by_accuracy
+gun Vandal
+seconds 60
+near 8 12
+far 28 38
+spread 20 35
+burst 1 0.22
+heads 1
+par 12
+
+scenario nyx-target-switch
+title Nyx Target Switch
+makers boON, zip
+move strafe
+counts kills
+gun Vandal
+seconds 45
+enemies 2
+near 4 6
+far 26 36
+spread 35 60
+burst 2 0.9
+par 22
+
+scenario nyx-sheriff
+title Nyx Sheriff
+makers boON, zip
+flow around
+move strafe
+counts kills
+gun Sheriff
+seconds 60
+enemies 5
+near 20 27
+far 27 34
+spread 180
+par 25
+
+scenario micro
+title Micro
+makers the makers of RawMouseControlClicking3, 1wall 1targets far smaller denserer and Reflex Micro++ Flick
+floor stand
+move still
+counts kills
+gun Vandal
+seconds 60
+near 14 30
+far 20 46
+spread 12 16
+closer 4 2.2
+heads 1
+still 1
+par 55
+
+scenario micro-sprint
+title Micro sprint
+makers the maker of 1 wall 6 targets Micro++
+floor stand
+move still
+counts kills
+gun Vandal
+seconds 20
+enemies 6
+near 14 17
+far 16 24
+spread 12 15
+heads 1
+still 1
+par 24
+
+scenario wide-wall
+title Wide wall
+makers Voltaic, BardPill
+floor stand
+move still
+counts kills
+gun Vandal
+seconds 60
+enemies 4
+near 17 26
+far 24 36
+spread 26 34
+heads 1
+still 1
+par 48
+
+scenario head-line
+title Head line
+makers uv, and the makers of Horizontal flicks small only, Valorant Small Horizontal Flicks and Valorant Horizontal Flicks Far
+move still
+counts kills
+gun Vandal
+seconds 60
+enemies 3
+near 12 17
+far 20 32
+spread 28 42
+heads 1
+still 1
+par 48
+
+scenario flick-and-back
+title Flick and back
+makers the makers of Cooler TAF and Jango TAF Close Flick 300
+flow return
+move still
+counts kills
+gun Vandal
+seconds 60
+near 13 17
+far 18 28
+spread 18 34
+shows 1.6 0.8
+heads 1
+still 1
+par 38
+
+scenario body-to-body
+title Body to body
+makers devTS, Miru
+move still
+counts kills
+gun Vandal
+seconds 60
+enemies 3
+near 7 10
+far 10 18
+spread 30 45
+still 1
+par 42
+
+scenario pressure
+title Pressure
+makers the maker of Pressure Aiming 7
+move come
+counts kills
+gun Vandal
+seconds 60
+enemies 3 5
+near 20
+far 30 26
+spread 35 50
+pace 0.55 0.95
+still 1
+par 42
+
+scenario slow-drift
+title Slow drift
+makers waldo, and the makers of 1w2ts Pasu Perfected Goated and beanClick
+floor stand
+move drift
+counts kills
+gun Vandal
+seconds 60
+enemies 2
+near 14 17
+far 16 26
+spread 18 24
+pace 0.18 0.38
+heads 1
+still 1
+par 34
+
+scenario crowd
+title Crowd
+makers the makers of BeanClick Wide 8 Bots and VoxTargetSwitch Click Small
+move drift
+counts kills
+gun Vandal
+seconds 60
+enemies 7
+near 8 11
+far 11 18
+spread 40 55
+pace 0.3 0.7
+heads 1
+still 1
+par 44
+
+scenario bouncers
+title Bouncers
+makers Voltaic, psalmTS, and the maker of 1wall5targets_pasu
+move bounce
+counts kills
+gun Vandal
+seconds 60
+enemies 3
+near 6 9
+far 9 14
+spread 30 40
+pace 0.5 1.1
+still 1
+par 28
+
+scenario track-and-switch
+title Track and switch
+makers Voltaic
+flow switch
+move drift
+counts kills
+gun Vandal
+seconds 60
+enemies 3 4
+near 6 8
+far 8 14
+spread 30 40
+pace 0.5 1
+still 1
+par 32
+beam 1
+
+scenario runners
+title Runners
+makers the maker of Valorant Fireworks Flick Horizontal
+move cross
+counts kills
+gun Vandal
+seconds 60
+enemies 1 2
+near 11 14
+far 15 24
+pace 0.8 1
+still 1
+par 24
+
+scenario first-move
+title First move
+makers eth
+move flee
+counts kills
+gun Vandal
+seconds 60
+near 14 20
+far 18 28
+spread 20 30
+pace 0.9 1
+life 200
+still 1
+par 20
+
+scenario opposite-strafe
+title Opposite strafe
+makers the makers of Close Mid Strafes Dodge Anti-Mirror and Anti-Mirror LS Gallery
+flow opposite
+move strafe
+counts time
+gun Vandal
+seconds 45
+near 5 3
+far 6 4
+spread 10
+par 18
+
+scenario dodge-and-track
+title Dodge and track
+makers the makers of Ball Dodge and Colosseum Thin
+flow dodge
+move strafe
+counts time
+gun Vandal
+seconds 45
+near 5 7
+far 7 9
+spread 10
+par 16
+
+scenario strafe-stop-tap
+title Strafe, stop, tap
+makers uv
+flow stop_tap
+move still
+counts kills
+gun Vandal
+seconds 60
+enemies 3
+near 14 18
+far 18 26
+spread 25 35
+heads 1
+par 26
+
+scenario peek-and-tap
+title Peek and tap
+makers the maker of Peek and Click
+floor yard
+flow peek
+move still
+counts kills
+gun Vandal
+seconds 60
+near 16
+far 22 40
+shows 1.5 0.8
+heads 1
+par 17
+
+scenario all-around
+title All around
+makers the makers of Valorant 360 botmap horizontal and VALORANT 360 AIM TRAINING SMALL
+flow around
+move strafe
+counts kills
+gun Vandal
+seconds 60
+enemies 3 5
+near 14 20
+far 22 30
+spread 180
+shows 4 2
+par 26
+
+scenario map-peekers
+title Map peekers
+makers the makers of Valorant botmap Ascent mid CT and WPV Multipeek Ascent
+floor map
+move strafe
+counts kills
+gun Vandal
+seconds 60
+enemies 1 2
+near 10 12
+far 35 45
+shows 1.8 0.9
+par 20
+
+scenario spray-control
+title Spray control
+move strafe
+counts damage
+gun Vandal
+seconds 45
+near 8 15
+far 10 20
+still 1
+par 38
+
+scenario blade-storm
+title Blade Storm
+flow knives
+move strafe
+counts kills
+gun Vandal
+seconds 60
+enemies 2
+near 8 14
+far 14 26
+spread 30 50
+par 16
+
+scenario find-the-shooter
+title Find the shooter
+flow shooter
+move still
+counts kills
+gun Vandal
+seconds 60
+enemies 3
+near 12 16
+far 20 28
+spread 30 45
+shows 1.5 0.75
+par 24
+
+scenario hold-the-corner
+title Hold the corner
+floor gaps
+flow hold
+move cross
+counts kills
+gun Vandal
+seconds 75
+near 12 22
+far 12 22
+pace 0.8 1
+shows 1 0.7
+waits_most 3 4.5
+acts run 3 step 3 walk 1 low 1 nobody 2
+par 11
+
+scenario spray-transfer
+title Spray transfer
+flow transfer
+move strafe
+counts kills
+gun Vandal
+seconds 60
+enemies 2
+near 8 13
+far 10 18
+spread 20 35
+pace 0.3 0.8
+par 24
+
+scenario gun-timing
+title Gun timing
+flow timing
+move still
+counts kills
+gun Vandal
+seconds 75
+near 15 24
+far 20 34
+spread 12 22
+still 1
+par 38
+
+scenario fast-movers
+title Fast movers
+move dash
+counts kills
+gun Vandal
+seconds 60
+near 14 18
+far 20 26
+spread 30 50
+pace 0.8 1.2
+par 15
+
+scenario high-and-low
+title High and low
+floor yard
+flow peek
+move still
+counts kills
+gun Vandal
+seconds 60
+near 12 16
+far 28 40
+shows 1.6 0.9
+heads 1
+high 1
+par 16
+
+scenario behind-you
+title Behind you
+flow behind
+move strafe
+counts kills
+gun Vandal
+seconds 60
+near 6 8
+far 10 14
+shows 2 1.1
+par 14
+
+scenario tight-or-wide
+title Tight or wide
+floor gaps
+flow hold
+move cross
+counts kills
+gun Vandal
+seconds 75
+near 12 24
+far 12 24
+pace 0.85 1
+shows 1.1 0.6
+waits_most 3
+acts run 4 step 3 walk 2 low 2 jump 1
+par 13
+
+scenario long-wait
+title Long wait
+floor gaps
+flow hold
+move cross
+counts kills
+gun Vandal
+seconds 150
+near 14 24
+far 14 24
+pace 0.85 1
+shows 1 0.6
+waits_least 5
+waits_most 11 20
+acts run 4 step 3 walk 2 low 1
+par 9
+
+scenario two-angles
+title Two angles
+floor gaps
+flow hold
+move cross
+counts kills
+gun Vandal
+seconds 75
+near 11 18
+far 11 18
+pace 0.8 1
+shows 1.1 0.7
+waits_most 3.5
+acts run 3 step 3 walk 1 low 1
+sides 2
+par 12
+
+scenario double-swing
+title Double swing
+floor gaps
+flow hold
+move cross
+counts kills
+gun Vandal
+seconds 75
+near 12 20
+far 12 20
+pace 0.8 1
+shows 1.5 0.9
+waits_most 3.5
+acts run 3 step 3
+together 2
+par 18
+
+scenario hold-and-leave
+title Hold and leave
+floor yard
+flow leave
+move cross
+counts kills
+gun Vandal
+seconds 75
+near 14 17
+far 22 34
+shows 1.5 0.8
+par 11
+
+scenario your-gap
+title Your gap
+floor gaps
+flow hold
+move cross
+counts kills
+gun Operator
+seconds 75
+near 20 38
+far 20 38
+pace 0.9 1
+shows 1.2 0.8
+waits_most 3
+acts run 3 step 2 walk 2
+par 11
+
+scenario doorway
+title Doorway
+floor gaps
+flow hold
+move cross
+counts kills
+gun Operator
+seconds 75
+near 18 34
+far 18 34
+pace 0.85 1
+shows 1.1 0.7
+waits_most 3
+acts run 4 turn 2 step 1 nobody 2
+par 10
+
+scenario real-or-bait
+title Real or bait
+floor gaps
+flow hold
+move cross
+counts kills
+gun Operator
+seconds 75
+near 20 35
+far 20 35
+pace 0.85 1
+shows 1.2 0.8
+waits_most 3
+acts run 3 step 3 walk 1 shoulder 3 jump 2
+par 9
+
+scenario long-line
+title Long line
+floor boxes
+flow hold
+move cross
+counts kills
+gun Operator
+seconds 75
+near 30 60
+far 30 60
+pace 0.35 0.6
+shows 1.6 0.9
+waits_most 3
+acts run 2 step 4 walk 2
+par 11
+
+scenario op-peek
+title Op peek
+floor yard
+flow peek
+move still
+counts kills
+gun Operator
+seconds 75
+near 16 20
+far 24 45
+shows 1.7 1
+par 13
+
+scenario quick-scope
+title Quick scope
+floor yard
+flow quick
+move cross
+counts kills
+gun Operator
+seconds 60
+near 14 18
+far 24 40
+shows 0.9 0.5
+par 14
+
+scenario op-duel
+title Op duel
+floor yard
+flow duel
+move still
+counts kills
+gun Operator
+seconds 75
+near 18 24
+far 28 42
+shows 0.42 0.28
+par 8
+
+scenario shoot-and-leave
+title Shoot and leave
+floor yard
+flow leave
+move cross
+counts kills
+gun Operator
+seconds 60
+near 16 20
+far 26 40
+shows 1.3 0.7
+par 11
+
+scenario shoot-and-swap
+title Shoot and swap
+floor yard
+flow swap
+move cross
+counts kills
+gun Operator
+seconds 60
+near 12 16
+far 20 28
+shows 1.2 0.5
+par 14
+
+scenario shot-dash-shot
+title Shot, dash, shot
+flow dash_shot
+move come
+counts kills
+gun Operator
+seconds 75
+near 18 20
+far 24 32
+spread 14 20
+pace 0.8 1
+shows 3.2 1.9
+par 12
+
+scenario new-angle
+title New angle
+floor yard
+flow new_angle
+move still
+counts kills
+gun Operator
+seconds 75
+near 18 20
+far 26 42
+shows 1.8 1
+par 11
+
+scenario five-bullets
+title Five bullets
+floor yard
+flow five
+move still
+counts kills
+gun Operator
+seconds 120
+near 16 20
+far 26 45
+shows 1.9 0.9
+par 4
+
+# The sets: what comes after what.
+
+set set
+title The short one, between games
+has nyx-strafe-tracking
+has nyx-vandal-duel
+has nyx-target-switch
+has nyx-sheriff
+
+set control
+title Control
+has micro
+has micro-sprint
+has wide-wall
+has head-line
+has flick-and-back
+has body-to-body
+has pressure
+has crowd
+has runners
+
+set dynamic
+title Dynamic
+has slow-drift
+has bouncers
+has track-and-switch
+
+set main
+title Main
+has nyx-strafe-tracking
+has nyx-vandal-duel
+has nyx-target-switch
+has nyx-sheriff
+has micro
+has wide-wall
+has head-line
+has slow-drift
+has crowd
+has bouncers
+has first-move
+
+set static
+title Static
+has micro
+has head-line
+has bouncers
+
+set movement
+title Movement
+has nyx-vandal-duel
+has head-line
+has opposite-strafe
+has dodge-and-track
+has strafe-stop-tap
+has peek-and-tap
+has all-around
+has map-peekers
+
+set oping
+title Oping
+has your-gap
+has real-or-bait
+has op-peek
+has shoot-and-swap
+has five-bullets
+
+set holding
+title Holding an angle
+has hold-the-corner
+has tight-or-wide
+has long-wait
+has two-angles
+has double-swing
+has hold-and-leave
